@@ -1,0 +1,43 @@
+service: projectile
+image: <%= ENV.fetch("KAMAL_IMAGE").to_json %>
+
+servers:
+  web:
+    - <%= ENV.fetch("KAMAL_HOST").to_json %>
+
+proxy:
+  ssl: true
+  host: <%= ENV.fetch("APP_HOST").to_json %>
+  forward_headers: true
+
+registry:
+  server: <%= ENV.fetch("KAMAL_REGISTRY", "ghcr.io").to_json %>
+  username: <%= ENV.fetch("KAMAL_REGISTRY_USERNAME").to_json %>
+  password:
+    - KAMAL_REGISTRY_PASSWORD
+
+env:
+  clear:
+    BASE_URL: <%= "https://#{ENV.fetch("APP_HOST")}".to_json %>
+<% %w[SMTP_ADDRESS SMTP_PORT SMTP_USERNAME SMTP_DOMAIN MAILER_FROM_ADDRESS].each do |name| %>
+<% if ENV[name] && !ENV[name].empty? %>
+    <%= name %>: <%= ENV[name].to_json %>
+<% end %>
+<% end %>
+  secret:
+    - SECRET_KEY_BASE
+<% if ENV["SMTP_PASSWORD"] && !ENV["SMTP_PASSWORD"].empty? %>
+    - SMTP_PASSWORD
+<% end %>
+
+ssh:
+  user: <%= ENV.fetch("KAMAL_SSH_USER", "root").to_json %>
+
+volumes:
+  - projectile_storage:/rails/storage
+
+asset_path: /rails/public/assets
+
+builder:
+  arch: <%= ENV.fetch("KAMAL_ARCH", "amd64").to_json %>
+  context: .

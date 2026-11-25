@@ -1,0 +1,15 @@
+#!/bin/bash
+set -euo pipefail
+
+cd "${STORAGE_PATH:-/rails/storage}"
+
+for database in production.sqlite3 production_{cache,queue,cable}.sqlite3; do
+  snapshot="backups/once/$database"
+  if [ -f "$snapshot" ]; then
+    cp "$snapshot" "$database.restore"
+    mv "$database.restore" "$database"
+    rm -f "$database-wal" "$database-shm"
+  fi
+done
+
+rm -rf backups/once

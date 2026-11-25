@@ -41,6 +41,7 @@
 
 # Ignore Kamal files.
 /config/deploy*.yml
+/config/deploy*.yml.example
 /.kamal
 
 # Ignore development files

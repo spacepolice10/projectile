@@ -1,0 +1,17 @@
+#!/bin/bash
+set -euo pipefail
+
+cd "${STORAGE_PATH:-/rails/storage}"
+mkdir -p backups
+rm -rf backups/once
+
+staging_path=$(mktemp -d backups/.once.XXXXXX)
+trap 'rm -rf "$staging_path"' EXIT
+
+for database in production.sqlite3 production_{cache,queue,cable}.sqlite3; do
+  if [ -f "$database" ]; then
+    sqlite3 -batch -cmd '.timeout 5000' "$database" ".backup '$staging_path/$database'"
+  fi
+done
+
+mv "$staging_path" backups/once
