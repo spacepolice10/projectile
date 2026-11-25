@@ -26,6 +26,9 @@ env:
 <% end %>
   secret:
     - SECRET_KEY_BASE
+<% if ENV["RAILS_MASTER_KEY"] && !ENV["RAILS_MASTER_KEY"].empty? %>
+    - RAILS_MASTER_KEY
+<% end %>
 <% if ENV["SMTP_PASSWORD"] && !ENV["SMTP_PASSWORD"].empty? %>
     - SMTP_PASSWORD
 <% end %>

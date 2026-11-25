@@ -1,0 +1,15 @@
+<% content_for(:title, "Enter code · Projectile") %>
+
+<main>
+  <h1>Check your email</h1>
+  <p>If you have a Projectile account, you’ll receive a one-time sign-in code.</p>
+  <% if flash[:alert] %><p role="alert"><%= flash[:alert] %></p><% end %>
+
+  <%= form_with url: authentication_confirmation_path do |form| %>
+    <%= form.label :code, "Sign-in code" %>
+    <%= form.text_field :code, required: true, autofocus: true, autocomplete: "one-time-code", maxlength: AuthCode::CODE_LENGTH %>
+    <%= form.submit "Verify code" %>
+  <% end %>
+
+  <%= link_to "Request a new code", new_authentication_path %>
+</main>

@@ -63,15 +63,23 @@ Rails.application.configure do
     config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
   end
 
-  if (smtp_address = ENV["SMTP_ADDRESS"].presence)
+  smtp_address = ENV["SMTP_ADDRESS"].presence
+  if smtp_address && ENV["MAILER_FROM_ADDRESS"].present?
+    smtp_credentials = ENV["RAILS_MASTER_KEY"].present? ? Rails.application.credentials.smtp || {} : {}
+    smtp_port = Integer(ENV["SMTP_PORT"].presence || 587)
+    smtp_username = ENV["SMTP_USERNAME"].presence || smtp_credentials[:user_name]
+
+    config.action_mailer.raise_delivery_errors = true
     config.action_mailer.delivery_method = :smtp
     config.action_mailer.smtp_settings = {
       address: smtp_address,
-      port: Integer(ENV["SMTP_PORT"].presence || 587),
+      port: smtp_port,
       domain: ENV["SMTP_DOMAIN"].presence,
-      user_name: ENV["SMTP_USERNAME"].presence,
-      password: ENV["SMTP_PASSWORD"].presence,
-      enable_starttls_auto: true
+      user_name: smtp_username,
+      password: ENV["SMTP_PASSWORD"].presence || smtp_credentials[:password],
+      authentication: (:plain if smtp_username),
+      ssl: smtp_port == 465,
+      enable_starttls_auto: smtp_port != 465
     }.compact
   else
     config.action_mailer.perform_deliveries = false

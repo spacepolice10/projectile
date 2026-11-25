@@ -1,0 +1,20 @@
+<main>
+  <h1>Access codes</h1>
+  <%= link_to "Create access code", new_access_code_path %>
+
+  <% if @access_codes.any? %>
+    <ul>
+      <% @access_codes.each do |access_code| %>
+        <li>
+          <strong><%= access_code.description.presence || "Access code" %></strong>
+          <code><%= access_code.code_prefix %>…</code>
+          <%= button_to "Revoke", access_code_path(access_code), method: :delete %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p>You haven’t created any access codes.</p>
+  <% end %>
+
+  <%= link_to "Back to Projectile", root_path %>
+</main>

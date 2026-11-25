@@ -13,6 +13,18 @@ bin/setup
 
 Open http://localhost:3000. To prepare the database without starting the server, run `bin/setup --skip-server`.
 
+## Create an account
+
+Projectile signs users in with a one-time email code. To provision an account, run `bin/rails console` from `web/` locally or inside the deployed app container.
+
+```ruby
+User.create!(email_address: "you@example.com")
+```
+
+Sign in at `/`. In development, read the email under `web/tmp/mails/`. In production, configure outgoing mail and a sender address before signing in.
+
+After signing in, open **Access codes** to create or revoke credentials for tools. Copy each credential when it is created. To check a credential, send `Authorization: Bearer <access_code>` to `GET /access_codes/current`.
+
 ## Release and install with ONCE
 
 Push a stable version tag such as `v1.0.0` to GitHub. The release workflow publishes `:1.0.0` and `:latest` to `ghcr.io/<owner>/<repository>` for Linux AMD64 and ARM64. Make the GHCR package public if it should be installable without registry credentials.
@@ -25,7 +37,7 @@ once deploy "$IMAGE:latest" --host "$APP_HOST"
 
 ONCE supplies `BASE_URL` and a persistent `SECRET_KEY_BASE`, manages TLS, and mounts the volume at `/rails/storage`. The volume holds SQLite databases and uploads. Projectile’s ONCE backup and restore hooks use SQLite snapshots to back up running databases.
 
-Configure outgoing mail in ONCE’s Email Settings when needed. Projectile reads `SMTP_ADDRESS`, `SMTP_PORT` (default `587`), `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_DOMAIN`, and `MAILER_FROM_ADDRESS`. Mail delivery is disabled when `SMTP_ADDRESS` is unset. For direct HTTP runs, set `DISABLE_SSL=true` and use an HTTP `BASE_URL`.
+Configure outgoing mail in ONCE’s Email Settings. Projectile requires `SMTP_ADDRESS` and `MAILER_FROM_ADDRESS` for sign-in and also reads `SMTP_PORT` (default `587`), `SMTP_USERNAME`, `SMTP_PASSWORD`, and `SMTP_DOMAIN`. SMTP credentials can also come from Rails encrypted credentials under `smtp.user_name` and `smtp.password` when `RAILS_MASTER_KEY` is provided. Environment values take precedence. For direct HTTP runs, set `DISABLE_SSL=true` and use an HTTP `BASE_URL`.
 
 ## Deploy with Kamal
 

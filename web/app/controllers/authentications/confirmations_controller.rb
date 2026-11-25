@@ -1,0 +1,29 @@
+module Authentications
+  class ConfirmationsController < ApplicationController
+    allow_unauthenticated_access
+    before_action :require_pending_authentication
+
+    rate_limit to: 10, within: 3.minutes, only: :create, with: -> {
+      redirect_to new_authentication_confirmation_path, alert: "Try again in a few minutes.", status: :see_other
+    }
+
+    def new
+    end
+
+    def create
+      if (user = AuthCode.consume!(challenge: session[:login_challenge], code: params[:code]))
+        path = stashed_authentication_path
+        reset_session
+        create_session_of(user)
+        redirect_to path, status: :see_other
+      else
+        redirect_to new_authentication_confirmation_path, alert: "Invalid or expired code.", status: :see_other
+      end
+    end
+
+    private
+      def require_pending_authentication
+        redirect_to new_authentication_path unless session[:login_challenge].present?
+      end
+  end
+end

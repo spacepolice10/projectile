@@ -1,0 +1,14 @@
+<main>
+  <h1>Create an access code</h1>
+
+  <%= form_with model: @access_code do |form| %>
+    <%= form.label :description, "Description" %>
+    <%= form.text_field :description, maxlength: 255 %>
+    <% @access_code.errors.full_messages.each do |error| %>
+      <p role="alert"><%= error %></p>
+    <% end %>
+    <%= form.submit "Create access code" %>
+  <% end %>
+
+  <%= link_to "Back to access codes", access_codes_path %>
+</main>
