@@ -78,8 +78,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_012000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "role", default: 1, null: false
-    t.index ["project_id"], name: "index_project_memberships_on_creator", unique: true, where: "role = 3"
     t.index ["project_id", "user_id"], name: "index_project_memberships_on_project_id_and_user_id", unique: true
+    t.index ["project_id"], name: "index_project_memberships_on_creator", unique: true, where: "role = 3"
     t.index ["user_id"], name: "index_project_memberships_on_user_id"
     t.check_constraint "role IN (0, 1, 2, 3)", name: "project_memberships_role_check"
   end
