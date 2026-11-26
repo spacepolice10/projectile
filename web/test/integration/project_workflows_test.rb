@@ -1,4 +1,5 @@
 require "test_helper"
+require "base64"
 
 class ProjectWorkflowsTest < ActionDispatch::IntegrationTest
   test "a public follower retains private access until leaving, without being able to manage the project" do
@@ -6,12 +7,15 @@ class ProjectWorkflowsTest < ActionDispatch::IntegrationTest
     follower = users(:two)
 
     sign_in_as(owner)
-    post projects_path, params: { project: { name: "Workspace", description: "Project description", visibility: "public", user_id: follower.id } }
+    image = Base64.decode64("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jr1sAAAAASUVORK5CYII=")
+    upload = Rack::Test::UploadedFile.new(StringIO.new(image), "image/png", original_filename: "avatar.png")
+    post projects_path, params: { project: {
+      name: "Workspace", description: "Project description", avatar: upload, visibility: "public", user_id: follower.id
+    } }
     project = owner.projects.find_by!(name: "Workspace")
     assert_redirected_to project_path(project)
     creator = project.project_memberships.find_by!(user: owner)
     assert creator.creator?
-    project.avatar.attach(io: StringIO.new(Base64.decode64("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jr1sAAAAASUVORK5CYII=")), filename: "avatar.png", content_type: "image/png", identify: false)
     assert_includes Project.created_by(owner), project
 
     sign_out
@@ -24,7 +28,7 @@ class ProjectWorkflowsTest < ActionDispatch::IntegrationTest
     assert_nil project.permissions_of(follower).membership
     assert_not_includes Project.joined_by(follower), project
     assert_select "h1", text: "Workspace"
-    assert_includes response.body, "avatar.png"
+    assert_select "img[src=?]", project_avatar_path(project)
     assert_select "button", text: "Join project"
     assert_includes response.body, "Project description"
     assert_select "p", text: /Members:/, count: 0
@@ -64,7 +68,7 @@ class ProjectWorkflowsTest < ActionDispatch::IntegrationTest
     get project_path(project)
     assert_response :success
     assert_includes response.body, "Project description"
-    assert_includes response.body, "avatar.png"
+    assert_select "img[src=?]", project_avatar_path(project)
 
     delete project_following_path(project)
     assert_redirected_to project_path(project)
@@ -81,6 +85,11 @@ class ProjectWorkflowsTest < ActionDispatch::IntegrationTest
     assert_not_includes response.body, "Project description"
     assert_not_includes response.body, "avatar.png"
     assert_select "button", text: "Join project", count: 0
+    assert_select "img[src=?]", project_avatar_path(project)
+    get project_avatar_path(project)
+    assert_response :success
+    assert_equal "image/webp", response.media_type
+
     post project_following_path(project)
     assert_response :not_found
   end

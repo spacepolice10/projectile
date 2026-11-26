@@ -1,8 +1,9 @@
 class Project < ApplicationRecord
+  include Avatarable
+
   belongs_to :user
 
   has_rich_text :description
-  has_one_attached :avatar
 
   has_many :records, dependent: :destroy
   has_many :project_memberships, dependent: :destroy
@@ -14,7 +15,6 @@ class Project < ApplicationRecord
   enum :visibility, { private: 0, public: 1 }, default: :private, prefix: true, validate: true
 
   validates :name, presence: true
-  validate :acceptable_avatar
 
   scope :joined_by, ->(user) do
     user&.id ? where(id: ProjectMembership.where(user: user).select(:project_id)) : none
@@ -39,17 +39,5 @@ class Project < ApplicationRecord
   private
     def create_creator_membership
       project_memberships.create!(user: user, role: :creator)
-    end
-
-    def acceptable_avatar
-      return unless avatar.attached?
-
-      unless avatar.blob.content_type.in?(%w[ image/jpeg image/png image/gif image/webp ])
-        errors.add(:avatar, "must be a JPEG, PNG, GIF or WebP image")
-      end
-
-      if avatar.blob.byte_size > 5.megabytes
-        errors.add(:avatar, "must be smaller than 5 MB")
-      end
     end
 end

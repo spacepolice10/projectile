@@ -1,9 +1,9 @@
 <main>
   <%= link_to "All projects", projects_path %>
   <% membership = project_permissions.membership %>
+  <%= avatar @project, size: 96, fresh: !!membership&.creator? %>
   <% if @project.visibility_public? || membership %>
     <h1><%= @project.name %></h1>
-    <%= image_tag @project.avatar, alt: "", width: 96, height: 96 if @project.avatar.attached? %>
     <section>
       <h2>Description</h2>
       <%= @project.description %>
