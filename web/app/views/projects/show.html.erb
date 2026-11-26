@@ -1,6 +1,6 @@
 <main>
   <%= link_to "All projects", projects_path %>
-  <% membership = project_permissions.membership %>
+  <% membership = current_project_membership %>
   <%= avatar @project, size: 96, fresh: !!membership&.creator? %>
   <% if @project.visibility_public? || membership %>
     <h1><%= @project.name %></h1>
@@ -28,7 +28,7 @@
     <p>Only members can access this private project. Ask the creator to invite you.</p>
   <% end %>
 
-  <% if membership&.creator? %>
+  <% if membership&.allowed_update_project? %>
     <section>
       <h2>Manage members</h2>
       <ul>
@@ -53,6 +53,8 @@
       <% end %>
     </section>
     <%= link_to "Edit project", edit_project_path(@project) %>
+  <% end %>
+  <% if membership&.allowed_destroy_project? %>
     <%= button_to "Delete project", @project, method: :delete, form: { data: { turbo_confirm: "Delete this project?" } } %>
   <% end %>
 </main>

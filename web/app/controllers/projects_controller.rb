@@ -2,7 +2,8 @@ class ProjectsController < ApplicationController
   include ProjectAuthorization, AvatarUpload
 
   before_action :set_project, only: %i[ show edit update destroy ]
-  before_action :require_project_creator, only: %i[ edit update destroy ]
+  before_action :require_project_update, only: %i[ edit update ]
+  before_action :require_project_destroy, only: :destroy
 
   def index
     @projects = Project.order(created_at: :desc)

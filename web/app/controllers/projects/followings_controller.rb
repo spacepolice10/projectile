@@ -1,8 +1,10 @@
 class Projects::FollowingsController < ApplicationController
+  include ProjectAuthorization
+
   before_action :set_project
 
   def create
-    raise ActiveRecord::RecordNotFound unless @project.visibility_public? || @project.permissions_of(Current.user).membership.present?
+    raise ActiveRecord::RecordNotFound unless @project.visibility_public? || current_project_membership
 
     @project.project_memberships.find_or_create_by!(user: Current.user)
     redirect_to @project, notice: "Following project.", status: :see_other

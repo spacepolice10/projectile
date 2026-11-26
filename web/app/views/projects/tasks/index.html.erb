@@ -4,7 +4,7 @@
   <% if notice.present? %>
     <p><%= notice %></p>
   <% end %>
-  <% if project_contributor_or_creator? %>
+  <% if current_project_membership.allowed_create_record? %>
     <%= link_to "New task", new_project_task_path(@project) %>
   <% end %>
   <% if @records.any? %>
