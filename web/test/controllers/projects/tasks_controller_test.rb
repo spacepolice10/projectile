@@ -70,9 +70,9 @@ class Projects::TasksControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
-  test "followers can read tasks but cannot modify them" do
+  test "tasks remain read-only after a follower becomes a viewer" do
     record = create_task
-    @project.project_memberships.create!(user: users(:two), role: :follower)
+    membership = @project.project_memberships.create!(user: users(:two), role: :follower)
     sign_out
     sign_in_as users(:two)
 
@@ -102,21 +102,38 @@ class Projects::TasksControllerTest < ActionDispatch::IntegrationTest
       delete project_task_path(@project, record)
       assert_response :not_found
     end
+
+    sign_in_as @user
+    patch project_membership_path(@project, membership), params: { role: "viewer" }
+    assert_redirected_to project_path(@project)
+
+    sign_in_as users(:two)
+    get project_task_path(@project, record)
+    assert_response :success
+    patch project_task_path(@project, record), params: { task: { completed: "1" } }
+    assert_response :not_found
+    assert_not record.task.reload.completed?
   end
 
-  test "contributors can create and update tasks" do
+  test "contributors can create tasks and update and delete another member's task" do
+    shared_record = create_task
     @project.project_memberships.create!(user: users(:two), role: :contributor)
     sign_out
     sign_in_as users(:two)
 
     post project_tasks_path(@project), params: { task: { body: "Contributor task" } }
-    record = @project.records.tasks.sole
+    record = @project.records.tasks.find_by!(user: users(:two))
     assert_redirected_to project_task_path(@project, record)
     assert_equal users(:two), record.user
 
-    patch project_task_path(@project, record), params: { task: { completed: "1" } }
-    assert_redirected_to project_task_path(@project, record)
-    assert record.task.reload.completed?
+    patch project_task_path(@project, shared_record), params: { task: { completed: "1" } }
+    assert_redirected_to project_task_path(@project, shared_record)
+    assert shared_record.task.reload.completed?
+
+    delete project_task_path(@project, shared_record)
+    assert_redirected_to project_tasks_path(@project)
+    assert_not Record.exists?(shared_record.id)
+    assert Record.exists?(record.id)
   end
 
   test "a task cannot be accessed through another project" do

@@ -2,8 +2,8 @@ class Projects::TasksController < ApplicationController
   include ProjectAuthorization
 
   before_action :set_project
-  before_action :require_project_member
-  before_action :require_project_contributor, except: %i[ index show ]
+  before_action :require_project_member, only: %i[ index show ]
+  before_action :require_project_contributor_or_creator, except: %i[ index show ]
   before_action :set_record, only: %i[ show edit update destroy ]
 
   def index

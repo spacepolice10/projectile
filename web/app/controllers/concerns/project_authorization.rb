@@ -2,7 +2,7 @@ module ProjectAuthorization
   extend ActiveSupport::Concern
 
   included do
-    helper_method :project_permissions, :project_contributor?
+    helper_method :project_permissions, :project_contributor_or_creator?
   end
 
   private
@@ -14,12 +14,13 @@ module ProjectAuthorization
       raise ActiveRecord::RecordNotFound unless project_permissions.membership
     end
 
-    def project_contributor?
-      project_permissions.membership&.role.in?(%w[ contributor creator ])
+    def project_contributor_or_creator?
+      membership = project_permissions.membership
+      membership&.contributor? || membership&.creator?
     end
 
-    def require_project_contributor
-      raise ActiveRecord::RecordNotFound unless project_contributor?
+    def require_project_contributor_or_creator
+      raise ActiveRecord::RecordNotFound unless project_contributor_or_creator?
     end
 
     def require_project_creator
