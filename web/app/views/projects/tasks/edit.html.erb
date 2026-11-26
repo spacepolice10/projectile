@@ -1,0 +1,5 @@
+<main>
+  <%= link_to "Back to task", project_task_path(@project, @record) %>
+  <h1>Edit task</h1>
+  <%= render "form", project: @project, record: @record, task: @task %>
+</main>
