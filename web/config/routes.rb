@@ -7,6 +7,13 @@ Rails.application.routes.draw do
     get :current, on: :collection, defaults: { format: :json }
   end
 
+  resources :projects do
+    scope module: :projects do
+      resources :memberships, only: %i[ create update destroy ]
+      resource :following, only: %i[ create destroy ]
+    end
+  end
+
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
   # Can be used by load balancers and uptime monitors to verify that the app is live.
   get "up" => "rails/health#show", as: :rails_health_check

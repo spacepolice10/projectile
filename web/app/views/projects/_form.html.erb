@@ -1,0 +1,26 @@
+<%= form_with model: project do |form| %>
+  <% if project.errors.any? %>
+    <ul>
+      <% project.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  <% end %>
+  <div>
+    <%= form.label :name %>
+    <%= form.text_field :name, required: true %>
+  </div>
+  <div>
+    <%= form.label :description %>
+    <%= form.rich_text_area :description %>
+  </div>
+  <div>
+    <%= form.label :avatar %>
+    <%= form.file_field :avatar, accept: "image/jpeg,image/png,image/gif,image/webp" %>
+  </div>
+  <div>
+    <%= form.label :visibility %>
+    <%= form.select :visibility, Project.visibilities.keys.map { |visibility| [ visibility.humanize, visibility ] } %>
+  </div>
+  <%= form.submit %>
+<% end %>

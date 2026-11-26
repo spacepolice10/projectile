@@ -1,6 +1,7 @@
 <main>
   <h1>Projectile</h1>
   <p>Signed in as <%= Current.user.email_address %></p>
+  <%= link_to "Projects", projects_path %>
   <%= link_to "Access codes", access_codes_path %>
   <%= button_to "Sign out", authentication_path, method: :delete %>
 </main>
