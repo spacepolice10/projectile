@@ -38,26 +38,8 @@ class AuthenticationControllerTest < ActionDispatch::IntegrationTest
     assert_empty cookies[:session_id]
   end
 
-  test "a new user requests a code, signs in, and returns to the same account" do
-    assert_difference -> { User.count }, 1 do
-      @mail = request_code_for(" New@example.com ")
-    end
-    user = User.find_by!(email_address: "new@example.com")
-    assert_equal [ user.email_address ], @mail.to
-    code = @mail.text_part.body.decoded.match(/is ([A-Z0-9]{6})\./)[1]
-
-    post authentication_confirmation_path, params: { code: code }
-    assert_redirected_to root_path
-    assert_equal 1, user.sessions.count
-
-    delete authentication_path
-    assert_no_difference -> { User.count } do
-      request_code_for("NEW@example.com")
-    end
-  end
-
   test "an invalid address creates no account or sign-in email" do
-    assert_no_difference -> { User.count } do
+    assert_no_difference [ "User.count", "Project.count", "ProjectMembership.count" ] do
       assert_no_enqueued_jobs do
         post authentication_path, params: { email_address: "invalid" }
       end

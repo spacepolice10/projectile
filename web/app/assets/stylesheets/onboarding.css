@@ -1,0 +1,48 @@
+.onboarding {
+  --gutter: 1rem;
+  --content: 28rem;
+  --breakout: 28rem;
+  display: grid;
+  grid-template-columns:
+    [full-width-start] minmax(var(--gutter), 1fr)
+    [breakout-start] minmax(0, calc((var(--breakout) - var(--content)) / 2))
+    [content-start] min(100% - var(--gutter) * 2, var(--content)) [content-end]
+    minmax(0, calc((var(--breakout) - var(--content)) / 2)) [breakout-end]
+    minmax(var(--gutter), 1fr) [full-width-end];
+  padding-block: clamp(2rem, 8svh, 5rem);
+  gap: 1.5rem;
+  font-family: system-ui, sans-serif;
+
+  > * { grid-column: content; }
+
+  header, form, .onboarding-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-inline-size: 0;
+  }
+
+  header > * { margin-block: 0; }
+  h1 { font-size: clamp(1.75rem, 5vw, 2.25rem); }
+  p { line-height: 1.5; }
+  form { gap: 1.5rem; }
+  input { font: inherit; max-inline-size: 100%; box-sizing: border-box; }
+  input[type="text"] { padding-block: 0.75rem; padding-inline: 0.875rem; }
+  img { border-radius: 50%; }
+
+  input[type="submit"], button {
+    align-self: start;
+    min-block-size: 2.75rem;
+    padding-block: 0.5rem;
+    padding-inline: 1rem;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  :is(input, button):focus-visible {
+    outline: 2px solid oklch(50% 0.18 260);
+    outline-offset: 3px;
+  }
+
+  :is(input[type="submit"], button):active { opacity: 0.7; }
+}

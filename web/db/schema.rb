@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_26_173000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_26_180000) do
   create_table "access_codes", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "code_digest", null: false
@@ -90,6 +90,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_173000) do
     t.integer "visibility", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "default", default: false, null: false
+    t.index ["user_id"], name: "index_projects_on_default_owner", unique: true, where: "\"default\" = 1"
     t.index ["user_id"], name: "index_projects_on_user_id"
     t.index ["visibility"], name: "index_projects_on_visibility"
     t.check_constraint "visibility IN (0, 1)", name: "projects_visibility_check"
@@ -126,6 +128,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_173000) do
     t.string "email_address", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "name"
+    t.datetime "onboarding_finished_at"
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 

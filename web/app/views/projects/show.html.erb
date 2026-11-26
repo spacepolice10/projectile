@@ -1,4 +1,5 @@
 <main>
+  <% if flash[:alert] %><p role="alert"><%= flash[:alert] %></p><% end %>
   <%= link_to "All projects", projects_path %>
   <% membership = project_permissions.membership %>
   <%= avatar @project, size: 96, fresh: !!membership&.creator? %>
@@ -53,6 +54,8 @@
       <% end %>
     </section>
     <%= link_to "Edit project", edit_project_path(@project) %>
-    <%= button_to "Delete project", @project, method: :delete, form: { data: { turbo_confirm: "Delete this project?" } } %>
+    <% unless @project.default? %>
+      <%= button_to "Delete project", @project, method: :delete, form: { data: { turbo_confirm: "Delete this project?" } } %>
+    <% end %>
   <% end %>
 </main>

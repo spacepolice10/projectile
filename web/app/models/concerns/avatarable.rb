@@ -15,7 +15,7 @@ module Avatarable
     validate :acceptable_avatar
   end
 
-  def save_with_avatar(file:, filename:)
+  def save_with_avatar(file:, filename:, context: nil)
     return avatar_error("must be smaller than 5 MB") if file.size > MAXIMUM_SIZE
 
     content_type = Marcel::MimeType.for(file)
@@ -31,7 +31,7 @@ module Avatarable
     blob.variant(THUMBNAIL).processed
 
     self.avatar = blob
-    save
+    save(context: context)
   rescue Vips::Error, ActiveStorage::InvariableError
     avatar_error("could not be processed")
   ensure

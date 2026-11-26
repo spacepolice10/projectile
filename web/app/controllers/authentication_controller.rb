@@ -15,8 +15,8 @@ class AuthenticationController < ApplicationController
     end
 
     session[:login_challenge] = SecureRandom.hex(16)
-    @user = User.find_or_initialize_by(email_address: email_address)
-    if @user.save
+    @user = User.find_by(email_address: email_address) || User.register(email_address: email_address)
+    if @user.persisted?
       challenge, code = AuthCode.create_for(@user)
       SendAuthCodeJob.deliver(challenge, code)
       session[:login_challenge] = challenge

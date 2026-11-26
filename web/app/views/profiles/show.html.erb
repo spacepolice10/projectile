@@ -1,14 +1,21 @@
 <main>
   <h1>Profile</h1>
+  <% if flash[:notice] %><p role="status"><%= flash[:notice] %></p><% end %>
   <p><%= @user.email_address %></p>
   <%= avatar @user, size: 96, fresh: true %>
 
   <% if @user.errors.any? %>
-    <ul>
+    <ul role="alert">
       <% @user.errors.full_messages.each do |message| %>
         <li><%= message %></li>
       <% end %>
     </ul>
+  <% end %>
+
+  <%= form_with model: @user, url: profile_path do |form| %>
+    <%= form.label :name, "Your name" %>
+    <%= form.text_field :name, autocomplete: "name", maxlength: 240 %>
+    <%= form.submit "Save name" %>
   <% end %>
 
   <%= form_with url: user_avatar_path(@user), method: :patch do |form| %>

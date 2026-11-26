@@ -2,6 +2,51 @@ require "test_helper"
 require "base64"
 
 class ProjectWorkflowsTest < ActionDispatch::IntegrationTest
+  test "a default project can be renamed and used but neither owner nor another user can delete it" do
+    owner = User.register(email_address: "owner@example.com")
+    project = owner.default_project
+    other = users(:two)
+    sign_in_as owner
+
+    get project_path(project)
+    assert_response :success
+    assert_select "button", text: "Delete project", count: 0
+    patch project_path(project), params: { project: { name: "My tasks", default: false } }
+    assert_redirected_to project_path(project)
+    assert project.reload.default?
+
+    post project_tasks_path(project), params: { task: { body: "Keep this task" } }
+    record = project.records.sole
+    assert_redirected_to project_task_path(project, record)
+    assert_no_difference [ "Project.count", "Record.count", "Task.count", "ProjectMembership.count" ] do
+      delete project_path(project)
+      assert_redirected_to project_path(project)
+      follow_redirect!
+      assert_select "[role=alert]", text: /cannot be deleted/
+      assert_not project.reload.destroy
+    end
+    assert_equal "My tasks", project.reload.name
+    assert_equal "Keep this task", record.reload.task.body.to_plain_text
+
+    sign_in_as other
+    get project_path(project)
+    assert_response :success
+    assert_select "h1", text: "Private project"
+    assert_not_includes response.body, "My tasks"
+    get project_tasks_path(project)
+    assert_response :not_found
+    delete project_path(project)
+    assert_response :not_found
+
+    sign_in_as owner
+    ordinary = owner.projects.create!(name: "Личное")
+    delete project_path(ordinary)
+    assert_redirected_to projects_path
+    assert_not Project.exists?(ordinary.id)
+    assert Project.exists?(project.id)
+    assert Record.exists?(record.id)
+  end
+
   test "a public follower retains private access until leaving, without being able to manage the project" do
     owner = users(:one)
     follower = users(:two)

@@ -1,0 +1,33 @@
+<% content_for(:title, "Welcome · Projectile") %>
+
+<main class="onboarding">
+  <header>
+    <p>Welcome to Projectile</p>
+    <h1>What should we call you?</h1>
+    <p>Add your name and, if you like, a photo. You can change these in your profile anytime.</p>
+  </header>
+
+  <% if @user.errors.any? %>
+    <ul role="alert">
+      <% @user.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <%= form_with model: @user, url: onboarding_path, method: :patch do |form| %>
+    <div class="onboarding-field">
+      <%= form.label :name, "Your name" %>
+      <%= form.text_field :name, required: true, autofocus: true, autocomplete: "name", maxlength: 240 %>
+    </div>
+    <div class="onboarding-field">
+      <%= form.label :avatar, "Photo (optional)" %>
+      <%= avatar @user, size: 80, fresh: true %>
+      <%= form.file_field :avatar, accept: Avatarable::CONTENT_TYPES.join(","), aria: { describedby: "avatar-hint" } %>
+      <small id="avatar-hint">JPEG, PNG, GIF or WebP, up to 5 MB.</small>
+    </div>
+    <%= form.submit "Continue" %>
+  <% end %>
+
+  <%= button_to "Skip for now", skip_onboarding_path %>
+</main>

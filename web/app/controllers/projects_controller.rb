@@ -37,8 +37,11 @@ class ProjectsController < ApplicationController
   end
 
   def destroy
-    @project.destroy!
-    redirect_to projects_path, notice: "Project deleted.", status: :see_other
+    if @project.destroy
+      redirect_to projects_path, notice: "Project deleted.", status: :see_other
+    else
+      redirect_to @project, alert: @project.errors.full_messages.to_sentence, status: :see_other
+    end
   end
 
   private

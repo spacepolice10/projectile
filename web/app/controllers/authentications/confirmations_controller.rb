@@ -15,7 +15,12 @@ module Authentications
         path = stashed_authentication_path
         reset_session
         create_session_of(user)
-        redirect_to path, status: :see_other
+        if user.onboarding_finished?
+          redirect_to path, status: :see_other
+        else
+          session[:onboarding_return_to] = path
+          redirect_to onboarding_path, status: :see_other
+        end
       else
         redirect_to new_authentication_confirmation_path, alert: "Invalid or expired code.", status: :see_other
       end
