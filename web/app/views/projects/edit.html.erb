@@ -1,5 +1,9 @@
 <main>
   <h1>Edit project</h1>
+  <%= avatar @project, size: 96, fresh: true %>
   <%= render "form", project: @project %>
+  <% if @project.avatar.attached? %>
+    <%= button_to "Remove avatar", project_avatar_path(@project), method: :delete %>
+  <% end %>
   <%= link_to "Back to project", @project %>
 </main>

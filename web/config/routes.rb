@@ -7,8 +7,14 @@ Rails.application.routes.draw do
     get :current, on: :collection, defaults: { format: :json }
   end
 
+  resource :profile, only: :show
+  resources :users, only: [] do
+    resource :avatar, only: %i[ show update destroy ], module: :users
+  end
+
   resources :projects do
     scope module: :projects do
+      resource :avatar, only: %i[ show update destroy ]
       resources :memberships, only: %i[ create update destroy ]
       resource :following, only: %i[ create destroy ]
     end

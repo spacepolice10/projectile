@@ -16,7 +16,7 @@
   </div>
   <div>
     <%= form.label :avatar %>
-    <%= form.file_field :avatar, accept: "image/jpeg,image/png,image/gif,image/webp" %>
+    <%= form.file_field :avatar, accept: Avatarable::CONTENT_TYPES.join(",") %>
   </div>
   <div>
     <%= form.label :visibility %>
