@@ -1,0 +1,138 @@
+require "test_helper"
+
+class Projects::TasksControllerTest < ActionDispatch::IntegrationTest
+  setup do
+    @user = users(:one)
+    @project = Project.create!(name: "Projectile", user: @user, visibility: :public)
+    sign_in_as @user
+  end
+
+  test "creates reads updates completes reopens and deletes a task" do
+    get project_path(@project)
+    assert_response :success
+    assert_select "a[href=?]", project_tasks_path(@project), text: "Tasks"
+
+    get project_tasks_path(@project)
+    assert_response :success
+    assert_select "a[href=?]", new_project_task_path(@project)
+
+    get new_project_task_path(@project)
+    assert_response :success
+
+    assert_difference [ "Record.count", "Task.count" ], 1 do
+      post project_tasks_path(@project), params: { task: { body: "<p>First task</p>", completed: "0" } }
+    end
+
+    record = @project.records.tasks.sole
+    assert_equal @user, record.user
+    assert_redirected_to project_task_path(@project, record)
+    assert_not record.task.completed?
+
+    follow_redirect!
+    assert_response :success
+    assert_select "p", text: "First task"
+
+    get project_tasks_path(@project)
+    assert_response :success
+    assert_select "a[href=?]", project_task_path(@project, record), text: "First task"
+
+    get edit_project_task_path(@project, record)
+    assert_response :success
+
+    patch project_task_path(@project, record), params: { task: { body: "<p>Updated task</p>" } }
+    assert_redirected_to project_task_path(@project, record)
+    assert_equal "Updated task", record.task.reload.body.to_plain_text
+
+    patch project_task_path(@project, record), params: { task: { completed: "1" } }
+    assert_redirected_to project_task_path(@project, record)
+    assert record.task.reload.completed?
+
+    patch project_task_path(@project, record), params: { task: { completed: "0" } }
+    assert_redirected_to project_task_path(@project, record)
+    assert_not record.task.reload.completed?
+    assert_equal "Updated task", record.task.body.to_plain_text
+
+    assert_difference [ "Record.count", "Task.count" ], -1 do
+      delete project_task_path(@project, record)
+    end
+    assert_redirected_to project_tasks_path(@project)
+  end
+
+  test "nonmembers cannot access tasks even in a public project" do
+    record = create_task
+    sign_out
+    sign_in_as users(:two)
+
+    get project_tasks_path(@project)
+    assert_response :not_found
+
+    get project_task_path(@project, record)
+    assert_response :not_found
+  end
+
+  test "followers can read tasks but cannot modify them" do
+    record = create_task
+    @project.project_memberships.create!(user: users(:two), role: :follower)
+    sign_out
+    sign_in_as users(:two)
+
+    get project_tasks_path(@project)
+    assert_response :success
+    assert_select "a[href=?]", new_project_task_path(@project), count: 0
+
+    get project_task_path(@project, record)
+    assert_response :success
+
+    get new_project_task_path(@project)
+    assert_response :not_found
+
+    get edit_project_task_path(@project, record)
+    assert_response :not_found
+
+    assert_no_difference [ "Record.count", "Task.count" ] do
+      post project_tasks_path(@project), params: { task: { body: "Forbidden" } }
+      assert_response :not_found
+    end
+
+    patch project_task_path(@project, record), params: { task: { completed: "1" } }
+    assert_response :not_found
+    assert_not record.task.reload.completed?
+
+    assert_no_difference [ "Record.count", "Task.count" ] do
+      delete project_task_path(@project, record)
+      assert_response :not_found
+    end
+  end
+
+  test "contributors can create and update tasks" do
+    @project.project_memberships.create!(user: users(:two), role: :contributor)
+    sign_out
+    sign_in_as users(:two)
+
+    post project_tasks_path(@project), params: { task: { body: "Contributor task" } }
+    record = @project.records.tasks.sole
+    assert_redirected_to project_task_path(@project, record)
+    assert_equal users(:two), record.user
+
+    patch project_task_path(@project, record), params: { task: { completed: "1" } }
+    assert_redirected_to project_task_path(@project, record)
+    assert record.task.reload.completed?
+  end
+
+  test "a task cannot be accessed through another project" do
+    record = create_task
+    other_project = Project.create!(name: "Other project", user: @user)
+
+    get project_task_path(other_project, record)
+    assert_response :not_found
+
+    patch project_task_path(other_project, record), params: { task: { completed: "1" } }
+    assert_response :not_found
+    assert_not record.task.reload.completed?
+  end
+
+  private
+    def create_task
+      @project.records.create!(user: @user, recordable: Task.new(body: "First task"))
+    end
+end
