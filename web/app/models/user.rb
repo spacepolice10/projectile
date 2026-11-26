@@ -6,6 +6,7 @@ class User < ApplicationRecord
   has_many :access_codes, dependent: :destroy
 
   has_many :projects, dependent: :restrict_with_error
+  has_many :records, dependent: :restrict_with_error
   has_many :project_memberships, dependent: :destroy
   has_many :joined_projects, through: :project_memberships, source: :project
 
