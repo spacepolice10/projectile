@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_25_140002) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_26_012000) do
   create_table "access_codes", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "code_digest", null: false
@@ -72,6 +72,29 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_140002) do
     t.index ["user_id"], name: "index_auth_codes_on_user_id", unique: true
   end
 
+  create_table "project_memberships", force: :cascade do |t|
+    t.integer "project_id", null: false
+    t.integer "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "role", default: 1, null: false
+    t.index ["project_id"], name: "index_project_memberships_on_creator", unique: true, where: "role = 3"
+    t.index ["project_id", "user_id"], name: "index_project_memberships_on_project_id_and_user_id", unique: true
+    t.index ["user_id"], name: "index_project_memberships_on_user_id"
+    t.check_constraint "role IN (0, 1, 2, 3)", name: "project_memberships_role_check"
+  end
+
+  create_table "projects", force: :cascade do |t|
+    t.string "name", null: false
+    t.integer "user_id", null: false
+    t.integer "visibility", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_projects_on_user_id"
+    t.index ["visibility"], name: "index_projects_on_visibility"
+    t.check_constraint "visibility IN (0, 1)", name: "projects_visibility_check"
+  end
+
   create_table "sessions", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "ip_address"
@@ -92,5 +115,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_140002) do
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "auth_codes", "users"
+  add_foreign_key "project_memberships", "projects"
+  add_foreign_key "project_memberships", "users"
+  add_foreign_key "projects", "users"
   add_foreign_key "sessions", "users"
 end

@@ -1,0 +1,21 @@
+<main>
+  <h1>Projects</h1>
+  <%= link_to "New project", new_project_path %>
+  <% if @projects.any? %>
+    <ul>
+      <% @projects.each do |project| %>
+        <li>
+          <% if project.visibility_public? || @joined_project_ids.include?(project.id) %>
+            <%= image_tag project.avatar, alt: "", width: 48, height: 48 if project.avatar.attached? %>
+            <%= link_to project.name, project %> (<%= project.visibility %>)
+          <% else %>
+            <%= link_to "Private project", project %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p>No projects yet.</p>
+  <% end %>
+  <%= link_to "Back to Projectile", root_path %>
+</main>
