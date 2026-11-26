@@ -5,8 +5,8 @@
     <ul>
       <% @projects.each do |project| %>
         <li>
+          <%= avatar project %>
           <% if project.visibility_public? || @joined_project_ids.include?(project.id) %>
-            <%= image_tag project.avatar, alt: "", width: 48, height: 48 if project.avatar.attached? %>
             <%= link_to project.name, project %> (<%= project.visibility %>)
           <% else %>
             <%= link_to "Private project", project %>

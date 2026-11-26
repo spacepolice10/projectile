@@ -1,11 +1,11 @@
 class ProjectsController < ApplicationController
-  include ProjectAuthorization
+  include ProjectAuthorization, AvatarUpload
 
   before_action :set_project, only: %i[ show edit update destroy ]
   before_action :require_project_creator, only: %i[ edit update destroy ]
 
   def index
-    @projects = Project.order(created_at: :desc).with_attached_avatar
+    @projects = Project.order(created_at: :desc)
     @joined_project_ids = Current.user.project_memberships.pluck(:project_id).to_set
   end
 
@@ -17,9 +17,8 @@ class ProjectsController < ApplicationController
   end
 
   def create
-    @project = Current.user.projects.new(project_params)
-
-    if @project.save
+    @project = Current.user.projects.new
+    if save_project
       redirect_to @project, notice: "Project created."
     else
       render :new, status: :unprocessable_entity
@@ -30,7 +29,7 @@ class ProjectsController < ApplicationController
   end
 
   def update
-    if @project.update(project_params)
+    if save_project
       redirect_to @project, notice: "Project updated.", status: :see_other
     else
       render :edit, status: :unprocessable_entity
@@ -47,7 +46,11 @@ class ProjectsController < ApplicationController
       @project = Project.find(params[:id])
     end
 
-    def project_params
-      params.expect(project: %i[ name description avatar visibility ])
+    def save_project
+      attributes = params.expect(project: %i[ name description avatar visibility ])
+      upload = attributes.delete(:avatar)
+      @project.assign_attributes(attributes)
+
+      upload.present? ? save_avatar(@project, upload) : @project.save
     end
 end
