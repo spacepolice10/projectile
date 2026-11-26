@@ -1,0 +1,22 @@
+<main>
+  <%= link_to @project.name, project_path(@project) %>
+  <h1>Tasks</h1>
+  <% if notice.present? %>
+    <p><%= notice %></p>
+  <% end %>
+  <% if project_contributor? %>
+    <%= link_to "New task", new_project_task_path(@project) %>
+  <% end %>
+  <% if @records.any? %>
+    <ul>
+      <% @records.each do |record| %>
+        <li>
+          <%= record.task.completed? ? "Completed" : "Open" %>:
+          <%= link_to record.task.body.to_plain_text.truncate(80).presence || "Untitled task", project_task_path(@project, record) %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p>No tasks yet.</p>
+  <% end %>
+</main>
