@@ -9,6 +9,7 @@ Rails.application.routes.draw do
 
   resources :projects do
     scope module: :projects do
+      resources :tasks
       resources :memberships, only: %i[ create update destroy ]
       resource :following, only: %i[ create destroy ]
     end
