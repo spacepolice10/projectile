@@ -3,8 +3,8 @@ require "base64"
 
 class ProjectWorkflowsTest < ActionDispatch::IntegrationTest
   test "a default project can be renamed and used but neither owner nor another user can delete it" do
-    owner = User.register(email_address: "owner@example.com")
-    project = owner.default_project
+    owner = User.create!(email_address: "owner@example.com", name: "Owner", onboarding_finished_at: Time.current)
+    project = owner.ensure_default_project!
     other = users(:two)
     sign_in_as owner
 
@@ -30,16 +30,14 @@ class ProjectWorkflowsTest < ActionDispatch::IntegrationTest
 
     sign_in_as other
     get project_path(project)
-    assert_response :success
-    assert_select "h1", text: "Private project"
-    assert_not_includes response.body, "My tasks"
+    assert_response :not_found
     get project_tasks_path(project)
     assert_response :not_found
     delete project_path(project)
     assert_response :not_found
 
     sign_in_as owner
-    ordinary = owner.projects.create!(name: "Личное")
+    ordinary = owner.projects.create!(name: "Personal")
     delete project_path(ordinary)
     assert_redirected_to projects_path
     assert_not Project.exists?(ordinary.id)
@@ -120,7 +118,7 @@ class ProjectWorkflowsTest < ActionDispatch::IntegrationTest
     assert_not_includes Project.joined_by(follower), project
     get projects_path
     assert_response :success
-    assert_select "a[href=?]", project_path(project), text: "Private project"
+    assert_select "a[href=?]", project_path(project), count: 0
     assert_not_includes response.body, "Workspace"
     assert_not_includes response.body, "avatar.png"
     get project_path(project)
@@ -146,9 +144,7 @@ class ProjectWorkflowsTest < ActionDispatch::IntegrationTest
 
     sign_in_as(member)
     get project_path(project)
-    assert_response :success
-    assert_select "h1", text: "Private project"
-    assert_not_includes response.body, "Private workspace"
+    assert_response :not_found
 
     sign_in_as(owner)
     post project_memberships_path(project), params: { email_address: member.email_address, role: "viewer" }
@@ -194,9 +190,7 @@ class ProjectWorkflowsTest < ActionDispatch::IntegrationTest
     assert_not_includes Project.joined_by(member), project
     sign_in_as(member)
     get project_path(project)
-    assert_response :success
-    assert_select "h1", text: "Private project"
-    assert_not_includes response.body, "Private workspace"
+    assert_response :not_found
   end
 
   test "creator membership is protected and deleting a project only removes its own memberships" do

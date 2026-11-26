@@ -29,7 +29,7 @@ class Projects::MembershipsController < ApplicationController
 
   private
     def set_project
-      @project = Project.find(params[:project_id])
+      @project = Project.where(default: false).find(params[:project_id])
     end
 
     def set_membership

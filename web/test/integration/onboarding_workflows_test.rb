@@ -7,27 +7,27 @@ class OnboardingWorkflowsTest < ActionDispatch::IntegrationTest
     get access_codes_path
     assert_redirected_to new_authentication_path
 
-    assert_difference [ "User.count", "Project.count", "ProjectMembership.count" ], 1 do
+    assert_difference "User.count", 1 do
       @code = request_code_for(" New@example.com ")
     end
     user = User.find_by!(email_address: "new@example.com")
-    project = user.default_project
-    assert_equal "Личное", project.name
+    assert_nil user.default_project
+    assert_difference [ "Project.count", "ProjectMembership.count" ], 1 do
+      post authentication_confirmation_path, params: { code: @code.downcase }
+    end
+    project = user.reload.default_project
+    assert_equal "Personal", project.name
     assert project.visibility_private?
     assert project.project_memberships.find_by!(user: user).creator?
 
-    post authentication_confirmation_path, params: { code: @code.downcase }
     assert_redirected_to onboarding_path
     follow_redirect!
     assert_response :success
     assert_select "input[name='user[name]'][autocomplete='name']"
     assert_select "input[name='user[avatar]']:not([required])"
 
-    # Onboarding is a suggestion, so the project is usable before completing it.
     get project_tasks_path(project)
-    assert_response :success
-    post project_tasks_path(project), params: { task: { body: "My first task" } }
-    assert_redirected_to project_task_path(project, project.records.sole)
+    assert_redirected_to onboarding_path
     assert_not user.reload.onboarding_finished?
 
     patch onboarding_path, params: { user: { name: "   " } }
@@ -49,7 +49,7 @@ class OnboardingWorkflowsTest < ActionDispatch::IntegrationTest
     assert_equal "new@example.com", user.email_address
     assert user.onboarding_finished?
     assert user.avatar.attached?
-    assert_equal "Личное", project.reload.name
+    assert_equal "Personal", project.reload.name
     get user_avatar_path(user)
     assert_response :success
     assert_equal "image/webp", response.media_type
@@ -71,50 +71,10 @@ class OnboardingWorkflowsTest < ActionDispatch::IntegrationTest
     assert_equal "My space", project.reload.name
   end
 
-  test "an existing user can skip onboarding, return to their destination, and fill their profile later" do
-    user = users(:two)
-    user.update!(onboarding_finished_at: nil)
-    get access_codes_path
-    assert_redirected_to new_authentication_path
-    code = request_code_for(user.email_address)
-    post authentication_confirmation_path, params: { code: code }
-    assert_redirected_to onboarding_path
-
-    post skip_onboarding_path, params: { user: { name: "Ignored" }, return_to: "https://evil.example" }
-    assert_redirected_to access_codes_path
-    assert user.reload.onboarding_finished?
-    assert_nil user.name
-    assert_not user.avatar.attached?
-    finished_at = user.onboarding_finished_at
-
-    # Old forms cannot overwrite a profile after the onboarding has finished.
-    patch onboarding_path, params: { user: { name: "Stale form" } }
-    assert_redirected_to root_path
-    assert_nil user.reload.name
-    assert_equal finished_at, user.onboarding_finished_at
-
-    delete authentication_path
-    code = request_code_for(user.email_address)
-    post authentication_confirmation_path, params: { code: code }
-    assert_redirected_to root_path
-
-    patch profile_path, params: { user: { name: "Sam", id: users(:one).id, email_address: "changed@example.com" } }
-    assert_redirected_to profile_path
-    assert_equal "Sam", user.reload.name
-    assert_equal "two@example.com", user.email_address
-    assert_equal "Alex", users(:one).reload.name
-    patch user_avatar_path(user), params: { avatar: png_upload }
-    assert_redirected_to profile_path
-    assert user.reload.avatar.attached?
-    assert_equal finished_at, user.onboarding_finished_at
-  end
-
   test "onboarding and profile changes require authentication" do
     get onboarding_path
     assert_redirected_to new_authentication_path
     patch onboarding_path, params: { user: { name: "Intruder" } }
-    assert_redirected_to new_authentication_path
-    post skip_onboarding_path
     assert_redirected_to new_authentication_path
     patch profile_path, params: { user: { name: "Intruder" } }
     assert_redirected_to new_authentication_path

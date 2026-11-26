@@ -22,6 +22,8 @@
       <p>Your role: <%= membership.role.humanize %></p>
       <%= button_to "Leave project", project_following_path(@project), method: :delete %>
     <% end %>
+  <% elsif @project.default? %>
+    <p>This is a personal project.</p>
   <% elsif @project.visibility_public? %>
     <p>Join this project to access its content.</p>
     <%= button_to "Join project", project_following_path(@project) %>
@@ -30,6 +32,7 @@
   <% end %>
 
   <% if membership&.creator? %>
+    <% unless @project.default? %>
     <section>
       <h2>Manage members</h2>
       <ul>
@@ -53,6 +56,7 @@
         <%= form.submit "Add member" %>
       <% end %>
     </section>
+    <% end %>
     <%= link_to "Edit project", edit_project_path(@project) %>
     <% unless @project.default? %>
       <%= button_to "Delete project", @project, method: :delete, form: { data: { turbo_confirm: "Delete this project?" } } %>

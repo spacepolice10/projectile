@@ -17,14 +17,10 @@ class User < ApplicationRecord
   validates :name, length: { maximum: 240 }
   validates :name, presence: true, on: :profile
 
-  def self.register(email_address:)
-    user = new(email_address: email_address)
-    transaction do
-      if user.save
-        user.projects.create!(name: "Личное", default: true)
-      end
+  def ensure_default_project!
+    with_lock do
+      projects.find_by(default: true) || projects.create!(name: "Personal", default: true)
     end
-    user
   end
 
   def onboarding_finished?

@@ -2,6 +2,7 @@ class Projects::FollowingsController < ApplicationController
   before_action :set_project
 
   def create
+    raise ActiveRecord::RecordNotFound if @project.default?
     raise ActiveRecord::RecordNotFound unless @project.visibility_public? || @project.permissions_of(Current.user).membership.present?
 
     @project.project_memberships.find_or_create_by!(user: Current.user)

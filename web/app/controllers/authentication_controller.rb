@@ -1,4 +1,5 @@
 class AuthenticationController < ApplicationController
+  skip_before_action :require_finished_onboarding
   allow_unauthenticated_access only: %i[ new create ]
 
   rate_limit to: 5, within: 2.minutes, only: :create, name: "ip", with: -> { rate_limited }
@@ -15,7 +16,7 @@ class AuthenticationController < ApplicationController
     end
 
     session[:login_challenge] = SecureRandom.hex(16)
-    @user = User.find_by(email_address: email_address) || User.register(email_address: email_address)
+    @user = User.find_by(email_address: email_address) || User.create(email_address: email_address)
     if @user.persisted?
       challenge, code = AuthCode.create_for(@user)
       SendAuthCodeJob.deliver(challenge, code)

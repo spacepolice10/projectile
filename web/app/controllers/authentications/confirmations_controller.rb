@@ -1,5 +1,6 @@
 module Authentications
   class ConfirmationsController < ApplicationController
+    skip_before_action :require_finished_onboarding
     allow_unauthenticated_access
     before_action :require_pending_authentication
 
@@ -12,6 +13,7 @@ module Authentications
 
     def create
       if (user = AuthCode.consume!(challenge: session[:login_challenge], code: params[:code]))
+        user.ensure_default_project!
         path = stashed_authentication_path
         reset_session
         create_session_of(user)

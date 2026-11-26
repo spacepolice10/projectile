@@ -5,12 +5,19 @@ class ProjectMembership < ApplicationRecord
   enum :role, { viewer: 0, follower: 1, contributor: 2, creator: 3 }, default: :follower, validate: true
 
   validates :user_id, uniqueness: { scope: :project_id }
+  validate :personal_project_membership
   validate :creator_role_matches_author
   validate :preserve_creator_membership, on: :update
 
   before_destroy :protect_creator_membership
 
   private
+    def personal_project_membership
+      if project&.default? && user_id != project.user_id
+        errors.add(:base, "Personal projects cannot have collaborators")
+      end
+    end
+
     def creator_role_matches_author
       return unless project && user_id
       return if creator? == (project.user_id == user_id)

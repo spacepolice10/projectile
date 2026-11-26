@@ -1,6 +1,7 @@
 class OnboardingsController < ApplicationController
   include AvatarUpload
 
+  skip_before_action :require_finished_onboarding
   before_action :set_user
   before_action :redirect_finished_onboarding
 
@@ -18,11 +19,6 @@ class OnboardingsController < ApplicationController
     else
       render :show, status: :unprocessable_entity
     end
-  end
-
-  def skip
-    @user.update!(onboarding_finished_at: Time.current)
-    redirect_to destination, status: :see_other
   end
 
   private
