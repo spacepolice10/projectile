@@ -11,7 +11,7 @@ class NoteWorkflowsTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", project_notes_path(project), text: "Notes"
     get new_project_note_path(project)
     assert_response :success
-    post project_notes_path(project), params: { note: { title: "Plan", body: "<p>Initial plan</p>" } }
+    post project_notes_path(project), params: { note: { name: "Plan", body: "<p>Initial plan</p>" } }
     record = project.records.notes.sole
     assert_equal owner, record.user
     assert_redirected_to project_note_path(project, record)
@@ -37,13 +37,13 @@ class NoteWorkflowsTest < ActionDispatch::IntegrationTest
     assert_response :not_found
     get edit_project_note_path(project, record)
     assert_response :not_found
-    post project_notes_path(project), params: { note: { title: "Forbidden" } }
+    post project_notes_path(project), params: { note: { name: "Forbidden" } }
     assert_response :not_found
-    patch project_note_path(project, record), params: { note: { title: "Forbidden" } }
+    patch project_note_path(project, record), params: { note: { name: "Forbidden" } }
     assert_response :not_found
     delete project_note_path(project, record)
     assert_response :not_found
-    assert_equal "Plan", record.note.reload.title
+    assert_equal "Plan", record.note.reload.name
 
     sign_in_as owner
     patch project_membership_path(project, membership), params: { role: "contributor" }
@@ -52,14 +52,14 @@ class NoteWorkflowsTest < ActionDispatch::IntegrationTest
     sign_in_as member
     get edit_project_note_path(project, record)
     assert_response :success
-    patch project_note_path(project, record), params: { note: { title: "Shared plan", body: "Updated plan" } }
+    patch project_note_path(project, record), params: { note: { name: "Shared plan", body: "Updated plan" } }
     assert_redirected_to project_note_path(project, record)
-    assert_equal "Shared plan", record.note.reload.title
+    assert_equal "Shared plan", record.note.reload.name
     assert_equal "Updated plan", record.note.body.to_plain_text
     delete project_note_path(project, record)
     assert_response :not_found
 
-    post project_notes_path(project), params: { note: { title: "My note" } }
+    post project_notes_path(project), params: { note: { name: "My note" } }
     own_record = project.records.notes.find_by!(user: member)
     assert_redirected_to project_note_path(project, own_record)
     delete project_note_path(project, own_record)
@@ -69,7 +69,7 @@ class NoteWorkflowsTest < ActionDispatch::IntegrationTest
     sign_in_as owner
     patch project_membership_path(project, membership), params: { role: "viewer" }
     sign_in_as member
-    patch project_note_path(project, record), params: { note: { title: "Forbidden" } }
+    patch project_note_path(project, record), params: { note: { name: "Forbidden" } }
     assert_response :not_found
     delete project_following_path(project)
     get project_note_path(project, record)
@@ -87,7 +87,7 @@ class NoteWorkflowsTest < ActionDispatch::IntegrationTest
     owner = users(:one)
     project = owner.projects.create!(name: "Workspace")
     other = owner.projects.create!(name: "Another workspace")
-    note = project.records.create!(user: owner, recordable: Note.new(title: "Private note"))
+    note = project.records.create!(user: owner, recordable: Note.new(name: "Private note"))
     task = project.records.create!(user: owner, recordable: Task.new(body: "Task"))
 
     sign_in_as owner
@@ -97,10 +97,10 @@ class NoteWorkflowsTest < ActionDispatch::IntegrationTest
     assert_response :not_found
     get project_note_path(other, note)
     assert_response :not_found
-    patch project_note_path(other, note), params: { note: { title: "Wrong project" } }
+    patch project_note_path(other, note), params: { note: { name: "Wrong project" } }
     assert_response :not_found
     delete project_note_path(other, note)
     assert_response :not_found
-    assert_equal "Private note", note.note.reload.title
+    assert_equal "Private note", note.note.reload.name
   end
 end

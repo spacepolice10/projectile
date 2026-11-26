@@ -10,7 +10,7 @@
   <% if @records.any? %>
     <ul>
       <% @records.each do |record| %>
-        <li><%= link_to record.note.title.presence || "Untitled note", project_note_path(@project, record) %></li>
+        <li><%= link_to record.note.name.presence || "Untitled note", project_note_path(@project, record) %></li>
       <% end %>
     </ul>
   <% else %>
