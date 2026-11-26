@@ -1,5 +1,5 @@
 class Users::AvatarsController < ApplicationController
-  include AvatarServing
+  include AvatarServing, AvatarUpload
 
   before_action :set_user
   before_action :require_owner, only: %i[ update destroy ]
@@ -9,10 +9,9 @@ class Users::AvatarsController < ApplicationController
   end
 
   def update
-    if params[:avatar].present? && @user.save_with_avatar(params[:avatar])
+    if save_avatar(@user, params[:avatar])
       redirect_to profile_path, status: :see_other, notice: "Avatar updated."
     else
-      @user.errors.add(:avatar, "must be selected") if params[:avatar].blank?
       render "profiles/show", status: :unprocessable_entity
     end
   end

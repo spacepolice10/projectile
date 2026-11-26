@@ -3,31 +3,32 @@ module Avatarable
 
   CONTENT_TYPES = %w[ image/jpeg image/png image/gif image/webp ].freeze
   MAXIMUM_SIZE = 5.megabytes
+  MAXIMUM_PIXELS = 25_000_000
+  THUMBNAIL = { resize_to_fill: [ 256, 256 ], format: :webp, saver: { strip: true } }.freeze
   VARIANT_VERSION = 1
 
   included do
     has_one_attached :avatar do |attachment|
-      attachment.variant :thumbnail, resize_to_fill: [ 256, 256 ], format: :webp
+      attachment.variant :thumbnail, **THUMBNAIL
     end
 
     validate :acceptable_avatar
   end
 
-  def save_with_avatar(upload = nil)
-    return save if upload.blank?
-    return avatar_error("must be a JPEG, PNG, GIF or WebP image") unless upload.is_a?(ActionDispatch::Http::UploadedFile)
-    return avatar_error("must be smaller than 5 MB") if upload.size > MAXIMUM_SIZE
+  def save_with_avatar(file:, filename:)
+    return avatar_error("must be smaller than 5 MB") if file.size > MAXIMUM_SIZE
 
-    require "vips"
-
-    content_type = Marcel::MimeType.for(upload.tempfile, name: upload.original_filename)
+    content_type = Marcel::MimeType.for(file)
     return avatar_error("must be a JPEG, PNG, GIF or WebP image") unless CONTENT_TYPES.include?(content_type)
 
-    upload.tempfile.rewind
-    blob = ActiveStorage::Blob.create_and_upload!(
-      io: upload.tempfile, filename: upload.original_filename, content_type: content_type, identify: false
-    )
-    blob.variant(resize_to_fill: [ 256, 256 ], format: :webp).processed
+    require "active_storage/vips"
+
+    image = Vips::Image.new_from_file(file.path, access: :sequential)
+    return avatar_error("must have no more than 25 megapixels") if image.width * image.height > MAXIMUM_PIXELS
+
+    file.rewind
+    blob = ActiveStorage::Blob.create_and_upload!(io: file, filename: filename, content_type: content_type, identify: false)
+    blob.variant(THUMBNAIL).processed
 
     self.avatar = blob
     save

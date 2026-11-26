@@ -14,7 +14,7 @@ Rails.application.routes.draw do
 
   resources :projects do
     scope module: :projects do
-      resource :avatar, only: %i[ show update destroy ]
+      resource :avatar, only: %i[ show destroy ]
       resources :memberships, only: %i[ create update destroy ]
       resource :following, only: %i[ create destroy ]
     end
