@@ -4,9 +4,13 @@
   <h1>Sign in to Projectile</h1>
   <% if flash[:alert] %><p role="alert"><%= flash[:alert] %></p><% end %>
 
+  <% if @user&.errors&.any? %>
+    <p role="alert"><%= @user.errors.full_messages.to_sentence %></p>
+  <% end %>
+
   <%= form_with url: authentication_path do |form| %>
     <%= form.label :email_address, "Email address" %>
-    <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", maxlength: 254 %>
+    <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", maxlength: 254, value: params[:email_address] %>
     <%= form.submit "Send sign-in code" %>
   <% end %>
 </main>

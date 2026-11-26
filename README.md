@@ -15,13 +15,9 @@ Open http://localhost:3000. To prepare the database without starting the server,
 
 ## Create an account
 
-Projectile signs users in with a one-time email code. To provision an account, run `bin/rails console` from `web/` locally or inside the deployed app container.
+Projectile creates your account when you first request a sign-in code for your email address. Enter the emailed code to sign in.
 
-```ruby
-User.create!(email_address: "you@example.com")
-```
-
-Sign in at `/`. In development, read the email under `web/tmp/mails/`. In production, configure outgoing mail and a sender address before signing in.
+Sign in at `/`. In development, copy the sign-in code from the Rails server terminal. A copy of the email is saved under `web/tmp/mails/`. In production, configure outgoing mail and a sender address before signing in.
 
 After signing in, open **Access codes** to create or revoke credentials for tools. Copy each credential when it is created. To check a credential, send `Authorization: Bearer <access_code>` to `GET /access_codes/current`.
 

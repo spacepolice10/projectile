@@ -15,13 +15,15 @@ class AuthenticationController < ApplicationController
     end
 
     session[:login_challenge] = SecureRandom.hex(16)
-    if (user = User.find_by(email_address: email_address))
-      challenge, code = AuthCode.create_for(user)
+    @user = User.find_or_initialize_by(email_address: email_address)
+    if @user.save
+      challenge, code = AuthCode.create_for(@user)
       SendAuthCodeJob.deliver(challenge, code)
       session[:login_challenge] = challenge
+      redirect_to new_authentication_confirmation_path, status: :see_other
+    else
+      render :new, status: :unprocessable_entity
     end
-
-    redirect_to new_authentication_confirmation_path, status: :see_other
   end
 
   def destroy
