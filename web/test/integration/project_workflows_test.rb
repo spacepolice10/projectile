@@ -45,6 +45,28 @@ class ProjectWorkflowsTest < ActionDispatch::IntegrationTest
     assert Record.exists?(record.id)
   end
 
+  test "a public personal project cannot accept collaborators" do
+    owner = users(:one)
+    other = users(:two)
+    project = owner.ensure_default_project!
+    sign_in_as owner
+    patch project_path(project), params: { project: { visibility: "public" } }
+    assert_redirected_to project_path(project)
+    post project_memberships_path(project), params: { email_address: other.email_address, role: "contributor" }
+    assert_response :not_found
+    assert_not project.project_memberships.build(user: other).valid?
+
+    sign_in_as other
+    get project_path(project)
+    assert_response :success
+    assert_select "button", text: "Join project", count: 0
+    post project_following_path(project)
+    assert_response :not_found
+    get project_tasks_path(project)
+    assert_response :not_found
+    assert_equal 1, project.project_memberships.count
+  end
+
   test "a public follower retains private access until leaving, without being able to manage the project" do
     owner = users(:one)
     follower = users(:two)
@@ -122,16 +144,9 @@ class ProjectWorkflowsTest < ActionDispatch::IntegrationTest
     assert_not_includes response.body, "Workspace"
     assert_not_includes response.body, "avatar.png"
     get project_path(project)
-    assert_response :success
-    assert_select "h1", text: "Private project"
-    assert_not_includes response.body, "Workspace"
-    assert_not_includes response.body, "Project description"
-    assert_not_includes response.body, "avatar.png"
-    assert_select "button", text: "Join project", count: 0
-    assert_select "img[src=?]", project_avatar_path(project)
+    assert_response :not_found
     get project_avatar_path(project)
-    assert_response :success
-    assert_equal "image/webp", response.media_type
+    assert_response :not_found
 
     post project_following_path(project)
     assert_response :not_found

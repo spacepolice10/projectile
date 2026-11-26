@@ -21,6 +21,8 @@ class Project < ApplicationRecord
     user&.id ? where(id: ProjectMembership.where(user: user).select(:project_id)) : none
   end
 
+  scope :visible_to, ->(user) { where(visibility: :public).or(joined_by(user)) }
+
   scope :created_by, ->(user) do
     user&.id ? where(id: ProjectMembership.creator.where(user: user).select(:project_id)) : none
   end

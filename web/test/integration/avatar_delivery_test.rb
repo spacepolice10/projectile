@@ -9,14 +9,14 @@ class AvatarDeliveryTest < ActionDispatch::IntegrationTest
 
   test "a project creator can update and remove an avatar that is cached for other viewers" do
     sign_in_as @owner
-    patch project_path(@project), params: { project: { avatar: png_upload } }
+    patch project_path(@project), params: { project: { avatar: png_upload, visibility: "public" } }
     assert_redirected_to project_path(@project)
 
     sign_in_as @other
 
     get project_path(@project)
     assert_response :success
-    assert_select "h1", "Private project"
+    assert_select "h1", "Hidden project"
     assert_select "img[src=?]", project_avatar_path(@project)
 
     get project_avatar_path(@project)
@@ -67,6 +67,12 @@ class AvatarDeliveryTest < ActionDispatch::IntegrationTest
     get user_avatar_path(@owner), headers: { "If-None-Match" => uploaded_etag }
     assert_response :success
     assert_equal "image/svg+xml", response.media_type
+  end
+
+  test "private project avatars are hidden from nonmembers" do
+    sign_in_as @other
+    get project_avatar_path(@project)
+    assert_response :not_found
   end
 
   test "other users cannot modify avatars" do

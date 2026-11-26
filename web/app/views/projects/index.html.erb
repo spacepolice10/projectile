@@ -6,11 +6,7 @@
       <% @projects.each do |project| %>
         <li>
           <%= avatar project %>
-          <% if project.visibility_public? || @joined_project_ids.include?(project.id) %>
-            <%= link_to project.name, project %> (<%= project.visibility %>)
-          <% else %>
-            <%= link_to "Private project", project %>
-          <% end %>
+          <%= link_to project.name, project %> (<%= project.visibility %>)
         </li>
       <% end %>
     </ul>

@@ -3,15 +3,11 @@
   <%= link_to "All projects", projects_path %>
   <% membership = project_permissions.membership %>
   <%= avatar @project, size: 96, fresh: !!membership&.creator? %>
-  <% if @project.visibility_public? || membership %>
-    <h1><%= @project.name %></h1>
-    <section>
-      <h2>Description</h2>
-      <%= @project.description %>
-    </section>
-  <% else %>
-    <h1>Private project</h1>
-  <% end %>
+  <h1><%= @project.name %></h1>
+  <section>
+    <h2>Description</h2>
+    <%= @project.description %>
+  </section>
   <p>Visibility: <%= @project.visibility %></p>
 
   <% if membership %>
@@ -27,35 +23,34 @@
   <% elsif @project.visibility_public? %>
     <p>Join this project to access its content.</p>
     <%= button_to "Join project", project_following_path(@project) %>
-  <% else %>
-    <p>Only members can access this private project. Ask the creator to invite you.</p>
+
   <% end %>
 
   <% if membership&.creator? %>
     <% unless @project.default? %>
-    <section>
-      <h2>Manage members</h2>
-      <ul>
-        <% @project.project_memberships.where.not(role: :creator).includes(:user).each do |member| %>
-          <li>
-            <%= member.user.email_address %>
-            <%= form_with url: project_membership_path(@project, member), method: :patch do |form| %>
-              <%= form.label :role %>
-              <%= form.select :role, %w[ viewer follower contributor ], selected: member.role %>
-              <%= form.submit "Update role" %>
-            <% end %>
-            <%= button_to "Remove", project_membership_path(@project, member), method: :delete %>
-          </li>
+      <section>
+        <h2>Manage members</h2>
+        <ul>
+          <% @project.project_memberships.where.not(role: :creator).includes(:user).each do |member| %>
+            <li>
+              <%= member.user.email_address %>
+              <%= form_with url: project_membership_path(@project, member), method: :patch do |form| %>
+                <%= form.label :role %>
+                <%= form.select :role, %w[ viewer follower contributor ], selected: member.role %>
+                <%= form.submit "Update role" %>
+              <% end %>
+              <%= button_to "Remove", project_membership_path(@project, member), method: :delete %>
+            </li>
+          <% end %>
+        </ul>
+        <%= form_with url: project_memberships_path(@project) do |form| %>
+          <%= form.label :email_address, "Member email" %>
+          <%= form.email_field :email_address, required: true %>
+          <%= form.label :role %>
+          <%= form.select :role, %w[ viewer follower contributor ], selected: "follower" %>
+          <%= form.submit "Add member" %>
         <% end %>
-      </ul>
-      <%= form_with url: project_memberships_path(@project) do |form| %>
-        <%= form.label :email_address, "Member email" %>
-        <%= form.email_field :email_address, required: true %>
-        <%= form.label :role %>
-        <%= form.select :role, %w[ viewer follower contributor ], selected: "follower" %>
-        <%= form.submit "Add member" %>
-      <% end %>
-    </section>
+      </section>
     <% end %>
     <%= link_to "Edit project", edit_project_path(@project) %>
     <% unless @project.default? %>

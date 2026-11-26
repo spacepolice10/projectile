@@ -15,6 +15,6 @@ class Projects::AvatarsController < ApplicationController
 
   private
     def set_project
-      @project = Project.find(params[:project_id])
+      @project = Project.visible_to(Current.user).find(params[:project_id])
     end
 end

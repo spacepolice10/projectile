@@ -12,8 +12,7 @@ module Authentications
     end
 
     def create
-      if (user = AuthCode.consume!(challenge: session[:login_challenge], code: params[:code]))
-        user.ensure_default_project!
+      if (user = confirm_user)
         path = stashed_authentication_path
         reset_session
         create_session_of(user)
@@ -29,6 +28,12 @@ module Authentications
     end
 
     private
+      def confirm_user
+        User.transaction do
+          AuthCode.consume!(challenge: session[:login_challenge], code: params[:code])&.tap(&:ensure_default_project!)
+        end
+      end
+
       def require_pending_authentication
         redirect_to new_authentication_path unless session[:login_challenge].present?
       end

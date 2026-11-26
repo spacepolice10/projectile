@@ -12,6 +12,8 @@ class OnboardingWorkflowsTest < ActionDispatch::IntegrationTest
     end
     user = User.find_by!(email_address: "new@example.com")
     assert_nil user.default_project
+    post authentication_confirmation_path, params: { code: "invalid" }
+    assert_nil user.reload.default_project
     assert_difference [ "Project.count", "ProjectMembership.count" ], 1 do
       post authentication_confirmation_path, params: { code: @code.downcase }
     end

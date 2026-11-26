@@ -5,8 +5,7 @@ class ProjectsController < ApplicationController
   before_action :require_project_creator, only: %i[ edit update destroy ]
 
   def index
-    @projects = Project.where(visibility: :public).or(Project.joined_by(Current.user)).order(created_at: :desc)
-    @joined_project_ids = Current.user.project_memberships.pluck(:project_id).to_set
+    @projects = Project.visible_to(Current.user).order(created_at: :desc)
   end
 
   def show
@@ -46,7 +45,7 @@ class ProjectsController < ApplicationController
 
   private
     def set_project
-      @project = Project.where(visibility: :public).or(Project.joined_by(Current.user)).find(params[:id])
+      @project = Project.visible_to(Current.user).find(params[:id])
     end
 
     def save_project
