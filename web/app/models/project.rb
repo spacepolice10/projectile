@@ -4,6 +4,7 @@ class Project < ApplicationRecord
   has_rich_text :description
   has_one_attached :avatar
 
+  has_many :records, dependent: :destroy
   has_many :project_memberships, dependent: :destroy
   has_many :members, through: :project_memberships, source: :user
 
