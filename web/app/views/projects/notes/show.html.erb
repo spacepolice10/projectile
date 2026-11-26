@@ -12,4 +12,5 @@
   <% if current_project_membership.allowed_destroy_record?(@record) %>
     <%= button_to "Delete note", project_note_path(@project, @record), method: :delete, form: { data: { turbo_confirm: "Delete this note?" } } %>
   <% end %>
+  <%= link_to "Discussion", project_record_messages_path(@project, @record) %>
 </main>

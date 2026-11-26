@@ -1,0 +1,15 @@
+<main>
+  <%= link_to "Back to record", polymorphic_path([ @project, @record.recordable_name.to_sym ], id: @record.id) %>
+  <h1>Discussion</h1>
+  <% if notice.present? %>
+    <p><%= notice %></p>
+  <% end %>
+  <% @messages.each do |message| %>
+    <%= render "messages/message", message: message,
+      edit_url: (edit_project_record_message_path(@project, @record, message) if current_project_membership.allowed_update_message?(message)),
+      destroy_url: (project_record_message_path(@project, @record, message) if current_project_membership.allowed_destroy_message?(message)) %>
+  <% end %>
+  <% if current_project_membership.allowed_create_message?(@record) %>
+    <%= render "messages/form", message: @message, url: project_record_messages_path(@project, @record) %>
+  <% end %>
+</main>

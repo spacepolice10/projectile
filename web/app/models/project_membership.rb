@@ -31,6 +31,18 @@ class ProjectMembership < ApplicationRecord
       (creator? || (contributor? && record.user_id == user_id))
   end
 
+  def allowed_create_message?(discussable)
+    discussable.is_a?(Record) && discussable.project_id == project_id && !viewer?
+  end
+
+  def allowed_update_message?(message)
+    allowed_create_message?(message.discussable) && message.user_id == user_id
+  end
+
+  def allowed_destroy_message?(message)
+    allowed_create_message?(message.discussable) && (creator? || message.user_id == user_id)
+  end
+
   private
     def creator_role_matches_author
       return unless project && user_id

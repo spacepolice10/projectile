@@ -17,6 +17,9 @@ Rails.application.routes.draw do
       resource :avatar, only: %i[ show destroy ]
       resources :tasks
       resources :notes
+      resources :records, only: [] do
+        resources :messages, only: %i[ index create edit update destroy ]
+      end
       resources :memberships, only: %i[ create update destroy ]
       resource :following, only: %i[ create destroy ]
     end

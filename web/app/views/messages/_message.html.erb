@@ -1,0 +1,10 @@
+<article>
+  <p><%= message.user.email_address %> · <%= l(message.created_at, format: :short) %></p>
+  <%= message.body %>
+  <% if edit_url %>
+    <%= link_to "Edit message", edit_url %>
+  <% end %>
+  <% if destroy_url %>
+    <%= button_to "Delete message", destroy_url, method: :delete, form: { data: { turbo_confirm: "Delete this message?" } } %>
+  <% end %>
+</article>
