@@ -13,6 +13,9 @@ class AuthenticationControllerTest < ActionDispatch::IntegrationTest
 
   test "a provisioned user can sign in with an emailed code and sign out" do
     user = users(:one)
+    head access_codes_path
+    assert_redirected_to new_authentication_path
+
     mail = request_code_for(" #{user.email_address.upcase} ")
     assert_redirected_to new_authentication_confirmation_path
     assert_equal [ user.email_address ], mail.to
@@ -23,10 +26,10 @@ class AuthenticationControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[autocomplete='one-time-code']"
 
     post authentication_confirmation_path, params: { code: code.downcase }
-    assert_redirected_to root_path
+    assert_redirected_to access_codes_path
     assert cookies[:session_id]
     follow_redirect!
-    assert_select "button", "Sign out"
+    assert_select "h1", "Access codes"
 
     assert_difference -> { user.sessions.count }, -1 do
       delete authentication_path

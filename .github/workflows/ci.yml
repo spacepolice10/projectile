@@ -88,11 +88,11 @@ jobs:
     #      - 6379:6379
     #    options: --health-cmd "redis-cli ping" --health-interval 10s --health-timeout 5s --health-retries 5
     steps:
-      - name: Install packages
-        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y libvips
-
       - name: Checkout code
         uses: actions/checkout@v6
+
+      - name: Install packages
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y libvips
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
@@ -119,21 +119,29 @@ jobs:
     #      - 6379:6379
     #    options: --health-cmd "redis-cli ping" --health-interval 10s --health-timeout 5s --health-retries 5
     steps:
-      - name: Install packages
-        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y libvips
-
       - name: Checkout code
         uses: actions/checkout@v6
 
+      - name: Check for system tests
+        id: system-tests
+        run: echo "present=${{ hashFiles('web/test/system/**/*_test.rb') != '' }}" >> "$GITHUB_OUTPUT"
+
+      - name: Install packages
+        if: steps.system-tests.outputs.present == 'true'
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y libvips
+
       - name: Set up Ruby
+        if: steps.system-tests.outputs.present == 'true'
         uses: ruby/setup-ruby@v1
         with:
           working-directory: web
 
       - name: Install gems
+        if: steps.system-tests.outputs.present == 'true'
         run: bundle install
 
       - name: Run System Tests
+        if: steps.system-tests.outputs.present == 'true'
         env:
           RAILS_ENV: test
           # RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
@@ -142,7 +150,7 @@ jobs:
 
       - name: Keep screenshots from failed system tests
         uses: actions/upload-artifact@v4
-        if: failure()
+        if: failure() && steps.system-tests.outputs.present == 'true'
         with:
           name: screenshots
           path: ${{ github.workspace }}/web/tmp/screenshots

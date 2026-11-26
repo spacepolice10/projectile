@@ -30,7 +30,7 @@ module Authentication
     end
 
     def request_authentication
-      session[:stashed_authentication_path] = request.fullpath if request.get?
+      session[:stashed_authentication_path] = request.fullpath if request.get? || request.head?
       redirect_to new_authentication_path
     end
 
