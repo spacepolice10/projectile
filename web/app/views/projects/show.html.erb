@@ -15,6 +15,7 @@
 
   <% if membership %>
     <p><%= link_to "Tasks", project_tasks_path(@project) %></p>
+    <p><%= link_to "Notes", project_notes_path(@project) %></p>
     <p>Creator: <%= membership.creator? ? "You" : "User ##{@project.user_id}" %></p>
     <p>Members: <%= @project.project_memberships.count %></p>
     <% unless membership.creator? %>

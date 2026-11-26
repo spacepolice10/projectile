@@ -1,0 +1,19 @@
+<%= form_with model: note, url: record.persisted? ? project_note_path(project, record) : project_notes_path(project), method: record.persisted? ? :patch : :post do |form| %>
+  <% errors = (record.errors.full_messages + note.errors.full_messages).uniq %>
+  <% if errors.any? %>
+    <ul>
+      <% errors.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  <% end %>
+  <div>
+    <%= form.label :title %>
+    <%= form.text_field :title %>
+  </div>
+  <div>
+    <%= form.label :body %>
+    <%= form.rich_text_area :body %>
+  </div>
+  <%= form.submit %>
+<% end %>
