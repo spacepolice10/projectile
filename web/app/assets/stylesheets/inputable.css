@@ -17,10 +17,11 @@
     inline-size: 100%;
     min-block-size: var(--control-height);
     padding-block: var(--space-v-half);
-    padding-inline: var(--space-h);
+    padding-inline: var(--space-h-half);
     border: var(--border-subtle);
     border-radius: var(--radius-base);
     background-color: var(--color-1);
+    box-shadow: var(--shadow-inputable);
     color: var(--color-invert-1);
     caret-color: var(--color-focus);
     transition:
@@ -76,14 +77,18 @@
       padding-block: var(--space-v-half);
       padding-inline: var(--space-h);
       margin-inline-end: var(--space-h-half);
-      border: var(--border-subtle);
+      border: var(--border-pressable);
       border-radius: var(--radius-base);
       background-color: var(--color-2);
+      background-image: var(--surface-gradient);
+      box-shadow: var(--shadow-raised);
       color: var(--color-invert-1);
       font: inherit;
       font-weight: var(--font-weight-medium);
       cursor: pointer;
-      transition: background-color var(--duration-fast) var(--ease-out);
+      transition:
+        background-color var(--duration-fast) var(--ease-out),
+        box-shadow var(--duration-fast) var(--ease-out);
     }
 
     &:disabled {
@@ -119,7 +124,7 @@
       ),
       textarea
     ):hover:not(:disabled, :focus-visible) {
-      border-color: var(--border-color-hover);
+      border-color: var(--border-color-hovered);
     }
 
     :where(input[type="file"]):not(:disabled)::file-selector-button:hover {
@@ -149,4 +154,23 @@
       min-block-size: var(--coarse-target);
     }
   }
+}
+
+/* Lexxy draws its own border and placeholder unlayered, after these files. Match text fields. */
+lexxy-editor {
+  border: var(--border-subtle);
+  border-radius: var(--radius-base);
+  background-color: var(--color-1);
+  box-shadow: var(--shadow-inputable);
+
+  &:focus-within {
+    outline: var(--outline-focus);
+    outline-offset: var(--outline-offset);
+    border-color: var(--color-focus);
+  }
+}
+
+lexxy-editor.lexxy-editor--empty .lexxy-editor__content::before {
+  color: var(--color-invert-3);
+  opacity: var(--opacity-full);
 }

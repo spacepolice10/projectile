@@ -1,0 +1,79 @@
+@layer components {
+  .contained-dialog-backdrop {
+    position: absolute;
+    inset: var(--gap-none);
+    z-index: var(--z-dialog-backdrop);
+  }
+
+  .project-sidebar > dialog.dialog {
+    position: absolute;
+    inline-size: var(--container-full);
+    max-block-size: var(--container-full);
+    box-shadow: var(--shadow-none);
+  }
+
+  dialog.dialog {
+    position: fixed;
+    z-index: var(--z-dialog);
+    inset-block-end: 0;
+    inset-inline: 0;
+    inline-size: min(100%, var(--container-md));
+    min-block-size: 30dvh;
+    max-block-size: min(75dvh, 100dvb - env(safe-area-inset-top, 0px));
+    margin-block: auto 0;
+    margin-inline: auto;
+    padding: 0;
+    overflow: clip;
+    border-start-start-radius: var(--radius-strong);
+    border-start-end-radius: var(--radius-strong);
+    background-color: var(--color-1);
+    color: var(--color-invert-1);
+    box-shadow: var(--shadow-strong);
+    opacity: 0;
+    transition:
+      opacity 0.2s var(--ease-out),
+      translate 0.2s var(--ease-out),
+      display 0.2s allow-discrete,
+      overlay 0.2s allow-discrete;
+  }
+
+  dialog.dialog[open] {
+    opacity: 1;
+  }
+
+  dialog.dialog::backdrop {
+    background-color: oklch(0 0 none / 0.35);
+    opacity: 0;
+    transition:
+      opacity 0.2s var(--ease-out),
+      display 0.2s allow-discrete,
+      overlay 0.2s allow-discrete;
+  }
+
+  dialog.dialog[open]::backdrop {
+    opacity: 1;
+  }
+
+  @starting-style {
+    dialog.dialog[open],
+    dialog.dialog[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    dialog.dialog {
+      translate: 0 0.5rem;
+    }
+
+    dialog.dialog[open] {
+      translate: 0 0;
+    }
+
+    @starting-style {
+      dialog.dialog[open] {
+        translate: 0 0.5rem;
+      }
+    }
+  }
+}

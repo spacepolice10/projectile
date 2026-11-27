@@ -1,0 +1,59 @@
+@layer icons {
+  .icon-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2ch;
+    block-size: 2ch;
+    box-sizing: border-box;
+    flex: none;
+  }
+
+  .icon {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    background-color: currentColor;
+    --icon-mask: none;
+    mask-image: var(--icon-mask);
+    mask-position: center;
+    mask-repeat: no-repeat;
+    mask-size: contain;
+    flex: none;
+  }
+
+  :root {
+    --icon-arrow-down: url("icon-arrow-down.svg");
+    --icon-arrow-left: url("icon-arrow-left.svg");
+    --icon-arrow-right: url("icon-arrow-right.svg");
+    --icon-arrow-up: url("icon-arrow-up.svg");
+    --icon-calendar: url("icon-calendar.svg");
+    --icon-check: url("icon-check.svg");
+    --icon-chevron-down: url("icon-chevron-down.svg");
+    --icon-chevron-right: url("icon-chevron-right.svg");
+    --icon-circle-check: url("icon-circle-check.svg");
+    --icon-dots: url("icon-dots.svg");
+    --icon-dots-vertical: url("icon-dots-vertical.svg");
+    --icon-external-link: url("icon-external-link.svg");
+    --icon-file: url("icon-file.svg");
+    --icon-folder: url("icon-folder.svg");
+    --icon-home: url("icon-home.svg");
+    --icon-link: url("icon-link.svg");
+    --icon-list: url("icon-list.svg");
+    --icon-loader-2: url("icon-loader-2.svg");
+    --icon-logout: url("icon-logout.svg");
+    --icon-mail: url("icon-mail.svg");
+    --icon-menu-2: url("icon-menu-2.svg");
+    --icon-message: url("icon-message.svg");
+    --icon-note: url("icon-note.svg");
+    --icon-pencil: url("icon-pencil.svg");
+    --icon-pin: url("icon-pin.svg");
+    --icon-pinned-off: url("icon-pinned-off.svg");
+    --icon-plus: url("icon-plus.svg");
+    --icon-search: url("icon-search.svg");
+    --icon-settings: url("icon-settings.svg");
+    --icon-trash: url("icon-trash.svg");
+    --icon-user: url("icon-user.svg");
+    --icon-x: url("icon-x.svg");
+  }
+}

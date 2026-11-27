@@ -1,0 +1,8 @@
+<nav class="tabbar" aria-label="Tabs">
+  <button type="button" aria-label="Open" aria-controls="tabbar_dialog" aria-expanded="false" data-intent="primary" data-radius="full" data-action="contained-dialog#open" data-contained-dialog-target="trigger">
+    <%= icon("plus") %>
+  </button>
+</nav>
+
+<div class="contained-dialog-backdrop" hidden data-contained-dialog-target="backdrop" data-action="click->contained-dialog#close" aria-hidden="true"></div>
+<dialog id="tabbar_dialog" class="dialog" closedby="none" tabindex="-1" aria-label="Dialog" data-contained-dialog-target="dialog" data-action="close->contained-dialog#reset"></dialog>

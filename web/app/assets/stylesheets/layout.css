@@ -39,7 +39,7 @@
     gap: var(--layout-gap, var(--space-v));
   }
 
-  :where([data-layout="row"], [data-layout="flex"]) {
+  :where([data-layout="flex"]) {
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
@@ -130,55 +130,160 @@
     }
   }
 
-  :where([data-gap="none"]) {
+  :where([data-gapped="false"], [data-gapped="none"]) {
     --layout-gap: var(--gap-none);
   }
 
-  :where([data-gap="xs"]) {
-    --layout-gap: var(--gap-xs);
-  }
-
-  :where([data-gap="sm"]) {
+  :where([data-gapped="true"]) {
     --layout-gap: var(--gap-sm);
   }
 
-  :where([data-gap="md"]) {
+  :where([data-gapped="xs"]) {
+    --layout-gap: var(--gap-xs);
+  }
+
+  :where([data-gapped="sm"]) {
+    --layout-gap: var(--gap-sm);
+  }
+
+  :where([data-gapped="md"]) {
     --layout-gap: var(--gap-md);
   }
 
-  :where([data-gap="lg"]) {
+  :where([data-gapped="lg"]) {
     --layout-gap: var(--gap-lg);
   }
 
-  :where([data-justify="start"]) {
-    justify-content: start;
+  /* Horizontal centering */
+  :where([data-horizontally-centered="true"]:not([data-layout])) {
+    margin-inline: auto;
   }
 
-  :where([data-justify="center"]) {
+  :where([data-horizontally-centered="false"]:not([data-layout])) {
+    margin-inline: var(--gap-none);
+  }
+
+  :where([data-layout="flex"][data-horizontally-centered="true"]),
+  :where([data-layout="sidebar"][data-horizontally-centered="true"]) {
     justify-content: safe center;
   }
 
-  :where([data-justify="end"]) {
-    justify-content: safe end;
+  :where([data-layout="flex"][data-horizontally-centered="false"]),
+  :where([data-layout="sidebar"][data-horizontally-centered="false"]) {
+    justify-content: start;
   }
 
-  :where([data-justify="between"]) {
-    justify-content: space-between;
-  }
-
-  :where([data-align="start"]) {
-    align-items: start;
-  }
-
-  :where([data-align="center"]) {
+  :where([data-layout="column"][data-horizontally-centered="true"]) {
     align-items: safe center;
   }
 
-  :where([data-align="end"]) {
-    align-items: safe end;
-  }
-
-  :where([data-align="stretch"]) {
+  :where([data-layout="column"][data-horizontally-centered="false"]) {
     align-items: stretch;
   }
+
+  :where([data-layout="grid"][data-horizontally-centered="true"]),
+  :where([data-layout="stack"][data-horizontally-centered="true"]),
+  :where([data-layout="breakout"][data-horizontally-centered="true"]) {
+    justify-content: safe center;
+    justify-items: safe center;
+  }
+
+  :where([data-layout="grid"][data-horizontally-centered="false"]),
+  :where([data-layout="stack"][data-horizontally-centered="false"]),
+  :where([data-layout="breakout"][data-horizontally-centered="false"]) {
+    justify-content: start;
+    justify-items: stretch;
+  }
+
+  /* Vertical centering */
+  :where([data-vertically-centered="true"]:not([data-layout])) {
+    margin-block: auto;
+  }
+
+  :where([data-vertically-centered="false"]:not([data-layout])) {
+    margin-block: var(--gap-none);
+  }
+
+  :where([data-layout="flex"][data-vertically-centered="true"]),
+  :where([data-layout="sidebar"][data-vertically-centered="true"]) {
+    align-items: safe center;
+  }
+
+  :where([data-layout="flex"][data-vertically-centered="false"]),
+  :where([data-layout="sidebar"][data-vertically-centered="false"]) {
+    align-items: start;
+  }
+
+  :where([data-layout="column"][data-vertically-centered="true"]) {
+    justify-content: safe center;
+  }
+
+  :where([data-layout="column"][data-vertically-centered="false"]) {
+    justify-content: start;
+  }
+
+  :where([data-layout="grid"][data-vertically-centered="true"]),
+  :where([data-layout="stack"][data-vertically-centered="true"]),
+  :where([data-layout="breakout"][data-vertically-centered="true"]) {
+    align-content: safe center;
+    align-items: safe center;
+  }
+
+  :where([data-layout="grid"][data-vertically-centered="false"]),
+  :where([data-layout="stack"][data-vertically-centered="false"]),
+  :where([data-layout="breakout"][data-vertically-centered="false"]) {
+    align-content: start;
+    align-items: stretch;
+  }
+
+  :where([data-form]) {
+    --pad-block: var(--space-v-2);
+    --pad-inline: var(--space-h);
+
+    max-inline-size: var(--container-sm);
+    margin-inline: auto;
+    padding: var(--pad-block) var(--pad-inline);
+    --radius: var(--radius-base);
+
+    background-color: var(--color-2);
+    border: var(--border-subtle);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-medium);
+
+    & > header {
+      position: relative;
+      display: grid;
+      align-items: center;
+      margin: calc(var(--pad-block) * -1) calc(var(--pad-inline) * -1) 0;
+      padding: var(--space-v) var(--pad-inline);
+      background-color: var(--header-face);
+      background-image: var(--header-gradient);
+      border-block-end: var(--header-edge);
+      border-start-start-radius: calc(var(--radius) - var(--border-width));
+      border-start-end-radius: calc(var(--radius) - var(--border-width));
+      box-shadow: var(--shadow-inputable);
+
+      & h1 {
+        padding-inline: calc(var(--control-height) + var(--space-h-half));
+        font-size: var(--font-size-lg);
+        text-align: center;
+        text-shadow: var(--text-shadow-raised);
+      }
+
+      & a {
+        position: absolute;
+        inset-block-start: 50%;
+        inset-inline-end: var(--space-v-half);
+        translate: 0 -50%;
+        padding-inline: var(--space-v-half);
+
+        &::after {
+          content: "";
+          position: absolute;
+          inset: min(0px, calc((100% - var(--coarse-target)) / 2));
+        }
+      }
+    }
+  }
+
 }

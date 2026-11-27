@@ -1,0 +1,97 @@
+@layer base {
+  :where([data-upload]) {
+    --pad: var(--space-v-half);
+    --radius: var(--radius-subtle);
+    --surface: var(--color-3);
+
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-h);
+    inline-size: 100%;
+    padding: var(--pad);
+    border: var(--border-pressable);
+    border-radius: calc(var(--radius) + var(--pad));
+    background-color: var(--color-3);
+    box-shadow: var(--shadow-raised);
+    color: var(--color-invert-1);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-heading);
+    text-align: start;
+    cursor: pointer;
+    user-select: none;
+
+    & > span:has(img, .icon) {
+      display: grid;
+      flex: none;
+      place-items: center;
+      inline-size: 4rem;
+      block-size: 4rem;
+      overflow: clip;
+      border-radius: var(--radius);
+      background-color: var(--color-1);
+      color: var(--color-invert-3);
+    }
+
+    & img {
+      inline-size: 100%;
+      block-size: 100%;
+      border-radius: inherit;
+      object-fit: cover;
+    }
+
+    & .icon-wrap {
+      inline-size: 1.75rem;
+      block-size: 1.75rem;
+    }
+
+    & > span:has(small) {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--gap-xs);
+      min-inline-size: 0;
+    }
+
+    & small {
+      font-weight: var(--font-weight-regular);
+      line-height: var(--line-height-body);
+    }
+
+    & input {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    &:has(:focus-visible) {
+      outline: var(--outline-focus);
+      outline-offset: var(--outline-offset);
+    }
+
+    &:active {
+      box-shadow: var(--shadow-pressable-active);
+      transform: scale(var(--scale-press));
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    :where([data-upload]):hover {
+      background-color: var(--color-4);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :where([data-upload]) {
+      transition:
+        transform var(--duration-press) var(--ease-out),
+        background-color var(--duration-fast) var(--ease-out),
+        box-shadow var(--duration-fast) var(--ease-out);
+    }
+  }
+}

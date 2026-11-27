@@ -1,26 +1,54 @@
-<%= form_with model: project do |form| %>
+<% heading = local_assigns.fetch(:heading) { project.persisted? ? "Edit project" : "Create new project" } %>
+<% close_path = local_assigns.fetch(:close_path) { project.persisted? ? project_path(project) : projects_path } %>
+<% submit_label = local_assigns.fetch(:submit_label) { project.persisted? ? "Save project" : "Create project" } %>
+
+<%= form_with model: project, data: { form: true, layout: "column", gapped: "md" } do |form| %>
+  <header>
+    <h1><%= heading %></h1>
+    <%= link_to close_path, data: { intent: "ghost", size: "sm" }, aria: { label: "Close" } do %>
+      <%= icon "x" %>
+    <% end %>
+  </header>
+
   <% if project.errors.any? %>
-    <ul>
+    <ul role="alert">
       <% project.errors.full_messages.each do |message| %>
         <li><%= message %></li>
       <% end %>
     </ul>
   <% end %>
-  <div>
-    <%= form.label :name %>
-    <%= form.text_field :name, required: true %>
+
+  <div data-layout="column" data-gapped="sm">
+    <label data-upload>
+      <span>
+        <% if project.persisted? && project.avatar.attached? %>
+          <%= avatar project, size: 64, fresh: true %>
+        <% else %>
+          <%= icon "file" %>
+        <% end %>
+      </span>
+      <span>
+        <span id="project-avatar-label">Upload image</span>
+        <small id="project-avatar-hint">JPEG, PNG, GIF or WebP, up to 5 MB.</small>
+      </span>
+      <%= form.file_field :avatar,
+            accept: Avatarable::CONTENT_TYPES.join(","),
+            aria: { labelledby: "project-avatar-label", describedby: "project-avatar-hint" } %>
+    </label>
+
+    <%= form.label :name, "Project name" %>
+    <%= form.text_field :name, required: true, autofocus: true, placeholder: "Project name" %>
+    <%= form.label :description, "Short description" %>
+    <%= form.rich_text_area :description, toolbar: false, rows: 2, placeholder: "What this project is for" %>
   </div>
-  <div>
-    <%= form.label :description %>
-    <%= form.rich_text_area :description %>
+
+  <div data-layout="column" data-gapped="sm">
+    <label>
+      Make this project private
+      <%= form.check_box :visibility, { role: "switch", aria: { describedby: "project-visibility-hint" } }, "private", "public" %>
+    </label>
+    <small id="project-visibility-hint">Only members can find and open it. Someone who already follows it keeps access until they leave.</small>
   </div>
-  <div>
-    <%= form.label :avatar %>
-    <%= form.file_field :avatar, accept: Avatarable::CONTENT_TYPES.join(",") %>
-  </div>
-  <div>
-    <%= form.label :visibility %>
-    <%= form.select :visibility, Project.visibilities.keys.map { |visibility| [ visibility.humanize, visibility ] } %>
-  </div>
-  <%= form.submit %>
+
+  <%= form.submit submit_label, data: { intent: "accent", width: "full" } %>
 <% end %>

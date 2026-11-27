@@ -10,6 +10,7 @@
     block-size: var(--checkable-size);
     background-color: var(--color-1);
     border: var(--border-strong);
+    box-shadow: var(--shadow-inputable);
     cursor: pointer;
     touch-action: manipulation;
     transition:
@@ -73,34 +74,75 @@
   }
 
   :where(input[type="checkbox"][role="switch"]) {
-    justify-content: start;
+    --surface: var(--switch-knob);
+    position: relative;
     inline-size: var(--switch-inline-size);
     block-size: var(--checkable-size);
-    padding-inline: var(--switch-padding);
+    padding: 0;
+    border: 0 solid transparent;
     border-radius: var(--radius-full);
-    background-color: var(--color-3);
-    border: var(--border-subtle);
+    background-color: transparent;
+    box-shadow: none;
 
+    &:checked,
+    &:indeterminate {
+      background-color: transparent;
+      border-color: transparent;
+    }
+
+    &:active:not(:disabled) { transform: none; }
+
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      display: block;
+    }
+
+    /* Recessed track. The input itself stays unpainted. */
     &::before {
+      inset: 0;
+      border-radius: inherit;
+      background-color: var(--switch-well);
+      box-shadow: var(--shadow-inset);
+      transform: none;
+    }
+
+    /* Raised knob, same edge as a button. */
+    &::after {
+      inset-block-start: var(--switch-padding);
+      inset-inline-start: var(--switch-padding);
       inline-size: var(--switch-thumb-size);
       block-size: var(--switch-thumb-size);
       border-radius: var(--radius-full);
-      background-color: var(--color-1);
-      box-shadow: var(--shadow-subtle);
-      transform: translateX(0);
+      background-color: var(--switch-knob);
+      background-image:
+        radial-gradient(circle at 32% 28%, oklch(1 0 none / 0.72), transparent 46%),
+        linear-gradient(128deg, oklch(1 0 none / 0.34), transparent 42% 62%, oklch(1 0 none / 0.16) 78%, transparent 88%),
+        var(--surface-gradient);
+      box-shadow: var(--shadow-raised);
+      translate: 0 0;
+      rotate: 0deg;
     }
 
-    &:checked {
+    &:checked::before {
       background-color: var(--color-focus);
-      border-color: var(--color-focus);
-
-      &::before {
-        transform: translateX(var(--switch-travel));
-      }
+      transform: none;
     }
 
-    &:dir(rtl):checked::before {
-      transform: translateX(calc(var(--switch-travel) * -1));
+    &:checked::after {
+      translate: var(--switch-travel) 0;
+      rotate: var(--switch-spin);
+    }
+
+    &:dir(rtl):checked::after {
+      translate: calc(var(--switch-travel) * -1) 0;
+      rotate: calc(var(--switch-spin) * -1);
+    }
+
+    &:active:not(:disabled)::after {
+      scale: 0.96;
+      box-shadow: var(--shadow-pressable-active);
     }
   }
 
@@ -136,13 +178,9 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
-    :where(input[type="checkbox"], input[type="radio"]):hover:not(:disabled, :checked, :indeterminate) {
+    :where(input[type="checkbox"]:not([role="switch"]), input[type="radio"]):hover:not(:disabled, :checked, :indeterminate) {
       border-color: var(--color-invert-2);
       background-color: var(--color-2);
-    }
-
-    :where(input[type="checkbox"][role="switch"]):hover:not(:disabled, :checked) {
-      background-color: var(--color-4);
     }
   }
 
@@ -156,6 +194,14 @@
       &::before {
         transition: transform var(--duration-press) var(--ease-out);
       }
+    }
+
+    :where(input[type="checkbox"][role="switch"])::after {
+      transition:
+        translate calc(var(--duration-press) * 2) var(--ease-out),
+        rotate calc(var(--duration-press) * 2) var(--ease-out),
+        scale var(--duration-press) var(--ease-out),
+        box-shadow var(--duration-fast) var(--ease-out);
     }
   }
 

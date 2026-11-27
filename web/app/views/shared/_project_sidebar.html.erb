@@ -1,0 +1,62 @@
+<% membership = current_project_membership if project %>
+<aside class="project-sidebar" aria-label="Project sidebar" data-controller="contained-dialog"
+       data-action="keydown.esc@window->contained-dialog#close turbo:before-cache@document->contained-dialog#close">
+  <header class="project-sidebar-heading" data-layout="flex" data-gapped="sm">
+    <%= link_to profile_path, data: { intent: "ghost", size: "sm" }, aria: { label: "Profile settings" } do %>
+      <%= icon "settings" %>
+    <% end %>
+    <strong>Projectile</strong>
+    <%= link_to projects_path, data: { intent: "ghost", size: "sm" }, aria: { label: "All projects" } do %>
+      <%= icon "folder" %>
+    <% end %>
+  </header>
+
+  <nav class="project-rail" aria-label="Your projects" data-layout="column" data-gapped="sm">
+    <%= link_to profile_path, data: { intent: "ghost", size: "sm" }, aria: { label: "Your profile" } do %>
+      <%= avatar Current.user, size: 48, fresh: true %>
+    <% end %>
+    <hr>
+    <% Project.visible_to(Current.user).order(:created_at, :id).each do |joined_project| %>
+      <%= link_to project_path(joined_project),
+            title: joined_project.name,
+            aria: { label: joined_project.name, current: ("true" if joined_project == project) },
+            data: { intent: joined_project == project ? "default" : "ghost", size: "sm" } do %>
+        <%= avatar joined_project, size: 48 %>
+      <% end %>
+    <% end %>
+    <%= link_to new_project_path, data: { intent: "ghost", size: "sm" }, aria: { label: "New project" } do %>
+      <%= icon "plus" %>
+    <% end %>
+  </nav>
+
+  <% if project %>
+  <div class="project-navigation" data-layout="column" data-gapped="none">
+    <header data-layout="column" data-gapped="sm">
+      <div data-layout="flex" data-gapped="sm">
+        <%= avatar project, size: 48, fresh: !!membership&.creator? %>
+        <div data-layout="column" data-gapped="none">
+          <strong class="utility-line-clamped" title="<%= project.name %>"><%= project.name %></strong>
+          <small class="utility-line-clamped"><%= project.default? ? "Personal project" : "#{project.visibility.humanize} project" %></small>
+        </div>
+      </div>
+      <% if membership&.allowed_update_project? %>
+        <%= link_to "Settings", edit_project_path(project), data: { intent: "default", size: "sm" }, aria: { current: ("page" if current_page?(edit_project_path(project))) } %>
+      <% end %>
+    </header>
+
+    <nav aria-label="Project" data-layout="column" data-gapped="xs">
+      <% task_section = controller_path == "projects/tasks" || (controller_path == "projects/messages" && @record&.recordable_name == "task") %>
+      <% note_section = controller_path == "projects/notes" || (controller_path == "projects/messages" && @record&.recordable_name == "note") %>
+      <% [["Dashboard", "home", project_path(project, view: "content"), current_page?(project_path(project))],
+          ["Tasks", "circle-check", project_tasks_path(project), task_section],
+          ["Notes", "note", project_notes_path(project), note_section]].each do |label, symbol, path, selected| %>
+        <% next if label != "Dashboard" && !membership %>
+        <%= link_to path, data: { intent: selected ? "default" : "ghost", width: "full", radius: "subtle" }, aria: { current: ("page" if selected) } do %>
+          <%= icon symbol %><%= label %>
+        <% end %>
+      <% end %>
+    </nav>
+  </div>
+  <% end %>
+  <%= render "shared/tabbar" %>
+</aside>
