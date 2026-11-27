@@ -1,4 +1,6 @@
 class Record < ApplicationRecord
+  include Discussable
+
   belongs_to :project
   belongs_to :user
 

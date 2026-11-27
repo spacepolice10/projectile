@@ -1,0 +1,5 @@
+<main>
+  <%= link_to "Back to discussion", project_record_messages_path(@project, @record) %>
+  <h1>Edit message</h1>
+  <%= render "messages/form", message: @message, url: project_record_message_path(@project, @record, @message) %>
+</main>

@@ -35,4 +35,16 @@ module ProjectAuthorization
     def require_record_destroy
       raise ActiveRecord::RecordNotFound unless current_project_membership&.allowed_destroy_record?(@record)
     end
+
+    def require_message_create
+      raise ActiveRecord::RecordNotFound unless current_project_membership&.allowed_create_message?(@record)
+    end
+
+    def require_message_update
+      raise ActiveRecord::RecordNotFound unless current_project_membership&.allowed_update_message?(@message)
+    end
+
+    def require_message_destroy
+      raise ActiveRecord::RecordNotFound unless current_project_membership&.allowed_destroy_message?(@message)
+    end
 end
