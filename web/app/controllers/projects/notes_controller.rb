@@ -58,6 +58,6 @@ class Projects::NotesController < ApplicationController
     end
 
     def note_params
-      params.expect(note: %i[ title body ])
+      params.expect(note: %i[ name body ])
     end
 end
