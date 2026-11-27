@@ -1,0 +1,11 @@
+<nav class="tabbar" aria-label="Tabs">
+  <%= tag.button type: "button",
+        commandfor: "tabbar_dialog",
+        command: "show-modal",
+        aria: { label: "Open" },
+        data: { intent: "primary", radius: "full" } do %>
+    <%= icon("plus") %>
+  <% end %>
+</nav>
+
+<dialog id="tabbar_dialog" class="dialog" closedby="any" aria-label="Dialog"></dialog>

@@ -6,6 +6,9 @@ class AuthenticationControllerTest < ActionDispatch::IntegrationTest
   test "home requires authentication while the health endpoint stays public" do
     get root_path
     assert_redirected_to new_authentication_path
+    follow_redirect!
+    assert_select "nav.tabbar", count: 0
+    assert_select "dialog#tabbar_dialog", count: 0
 
     get rails_health_check_path
     assert_response :success

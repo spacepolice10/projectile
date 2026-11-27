@@ -244,4 +244,30 @@ class ProjectWorkflowsTest < ActionDispatch::IntegrationTest
     assert_select "a", text: other_project.name
     assert_select "a", text: project.name, count: 0
   end
+
+  test "the root path is the project list" do
+    owner = users(:one)
+    other = users(:two)
+    mine = owner.projects.create!(name: "Mine")
+    public_project = other.projects.create!(name: "Open workspace", visibility: :public)
+    private_project = other.projects.create!(name: "Secret workspace")
+
+    sign_in_as(owner)
+    get root_path
+    assert_response :success
+    assert_select "h1", "Projects"
+    assert_select "nav.tabbar button[commandfor=?][command=?][aria-label=?] i.icon[style*='--icon-plus']", "tabbar_dialog", "show-modal", "Open"
+    assert_select "dialog#tabbar_dialog[closedby=any] > *", count: 0
+    assert_select "a", text: "Profile"
+    assert_select "button", text: "Sign out"
+    assert_select "a[href=?]", project_path(mine), text: "Mine"
+    assert_select "a[href=?]", project_path(public_project), text: "Open workspace"
+    assert_select "a[href=?]", project_path(private_project), count: 0
+    assert_not_includes response.body, "Secret workspace"
+
+    get projects_path
+    assert_select "h1", "Projects"
+    assert_select "a[href=?]", project_path(mine), text: "Mine"
+    assert_select "a[href=?]", project_path(private_project), count: 0
+  end
 end

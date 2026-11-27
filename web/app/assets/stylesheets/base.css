@@ -1,6 +1,6 @@
 @layer base {
   html {
-    background-color: var(--color-1);
+    background: var(--background-linen);
     color: var(--color-invert-1);
   }
 

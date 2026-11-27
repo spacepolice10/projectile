@@ -76,14 +76,18 @@
       padding-block: var(--space-v-half);
       padding-inline: var(--space-h);
       margin-inline-end: var(--space-h-half);
-      border: var(--border-subtle);
+      border: var(--border-pressable);
       border-radius: var(--radius-base);
       background-color: var(--color-2);
+      background-image: var(--surface-sheen);
+      box-shadow: var(--shadow-pressable);
       color: var(--color-invert-1);
       font: inherit;
       font-weight: var(--font-weight-medium);
       cursor: pointer;
-      transition: background-color var(--duration-fast) var(--ease-out);
+      transition:
+        background-color var(--duration-fast) var(--ease-out),
+        box-shadow var(--duration-fast) var(--ease-out);
     }
 
     &:disabled {
@@ -124,6 +128,7 @@
 
     :where(input[type="file"]):not(:disabled)::file-selector-button:hover {
       background-color: var(--color-3);
+      box-shadow: var(--shadow-pressable-hover);
     }
   }
 

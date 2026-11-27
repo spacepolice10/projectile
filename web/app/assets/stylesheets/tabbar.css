@@ -1,0 +1,30 @@
+@layer components {
+  .tabbar {
+    position: fixed;
+    z-index: var(--z-dropdown);
+    inset-inline: 0;
+    inset-block-end: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding-block: var(--space-v);
+    padding-inline: var(--space-h);
+    padding-block-end: calc(var(--space-v) + env(safe-area-inset-bottom, 0px));
+    background-color: var(--color-1);
+    border-block-start: var(--border-subtle);
+  }
+
+  body:has(.tabbar) {
+    padding-block-end: calc(
+      var(--control-height) + var(--space-v) * 2 + env(safe-area-inset-bottom, 0px)
+    );
+  }
+
+  @media (pointer: coarse) {
+    body:has(.tabbar) {
+      padding-block-end: calc(
+        var(--coarse-target) + var(--space-v) * 2 + env(safe-area-inset-bottom, 0px)
+      );
+    }
+  }
+}

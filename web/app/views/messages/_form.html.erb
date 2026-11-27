@@ -8,7 +8,7 @@
   <% end %>
   <div>
     <%= form.label :body %>
-    <%= form.rich_text_area :body %>
+    <%= form.rich_text_area :body, toolbar: false %>
   </div>
   <%= form.submit message.persisted? ? "Update message" : "Send message" %>
 <% end %>

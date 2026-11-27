@@ -8,11 +8,21 @@
   ) {
     --pressable-bg: var(--color-2);
     --pressable-fg: var(--color-invert-1);
-    --pressable-border: var(--border-subtle);
+    --pressable-border: var(--border-pressable);
+    --pressable-sheen: var(--surface-sheen);
+    --pressable-shadow: var(--shadow-pressable);
+
     --pressable-hover-bg: var(--color-3);
     --pressable-hover-fg: var(--pressable-fg);
+    --pressable-hover-border: var(--pressable-border);
+    --pressable-hover-sheen: var(--pressable-sheen);
+    --pressable-hover-shadow: var(--shadow-pressable-hover);
+
     --pressable-active-bg: var(--color-4);
     --pressable-active-fg: var(--pressable-fg);
+    --pressable-active-border: var(--pressable-border);
+    --pressable-active-sheen: var(--surface-sheen-active);
+    --pressable-active-shadow: var(--shadow-pressable-active);
 
     display: inline-flex;
     align-items: center;
@@ -27,6 +37,8 @@
     border: var(--pressable-border);
     border-radius: var(--radius-base);
     background-color: var(--pressable-bg);
+    background-image: var(--pressable-sheen);
+    box-shadow: var(--pressable-shadow);
     color: var(--pressable-fg);
     font-weight: var(--font-weight-medium);
     text-decoration: none;
@@ -38,6 +50,7 @@
     transition:
       background-color var(--duration-fast) var(--ease-out),
       border-color var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out),
       color var(--duration-fast) var(--ease-out);
 
     &:focus-visible {
@@ -47,6 +60,9 @@
 
     &:active:not(:disabled, [aria-disabled="true"]) {
       background-color: var(--pressable-active-bg);
+      background-image: var(--pressable-active-sheen);
+      border: var(--pressable-active-border);
+      box-shadow: var(--pressable-active-shadow);
       color: var(--pressable-active-fg);
       transform: scale(var(--scale-press));
     }
@@ -54,14 +70,18 @@
     &:disabled,
     &[aria-disabled="true"] {
       opacity: var(--opacity-half);
+      box-shadow: var(--shadow-none);
       cursor: not-allowed;
     }
 
     &[data-intent="primary"] {
       --pressable-bg: var(--color-invert-1);
       --pressable-fg: var(--color-1);
-      --pressable-border: var(--border-transparent);
+      --pressable-border: var(--border-pressable-primary);
+      --pressable-sheen: var(--surface-sheen-filled);
+      --pressable-shadow: var(--shadow-pressable-filled);
       --pressable-hover-bg: var(--color-invert-1-hover);
+      --pressable-hover-shadow: var(--shadow-pressable-filled-hover);
       --pressable-active-bg: var(--color-invert-1-active);
       font-weight: var(--font-weight-strong);
     }
@@ -69,8 +89,11 @@
     &[data-intent="accent"] {
       --pressable-bg: var(--color-accent-1);
       --pressable-fg: var(--color-accent-1-fg);
-      --pressable-border: var(--border-transparent);
+      --pressable-border: var(--border-pressable-accent);
+      --pressable-sheen: var(--surface-sheen-filled);
+      --pressable-shadow: var(--shadow-pressable-filled);
       --pressable-hover-bg: var(--color-accent-1-hover);
+      --pressable-hover-shadow: var(--shadow-pressable-filled-hover);
       --pressable-active-bg: var(--color-accent-1-active);
       font-weight: var(--font-weight-strong);
     }
@@ -79,7 +102,10 @@
       --pressable-bg: var(--color-negative);
       --pressable-fg: var(--color-invert-negative);
       --pressable-border: var(--border-danger);
+      --pressable-sheen: var(--surface-sheen-filled);
+      --pressable-shadow: var(--shadow-pressable-filled);
       --pressable-hover-bg: var(--color-negative-hover);
+      --pressable-hover-shadow: var(--shadow-pressable-filled-hover);
       --pressable-active-bg: var(--color-negative-active);
     }
 
@@ -87,9 +113,15 @@
       --pressable-bg: transparent;
       --pressable-fg: var(--color-invert-2);
       --pressable-border: var(--border-transparent);
+      --pressable-sheen: var(--surface-sheen-none);
+      --pressable-shadow: var(--shadow-none);
       --pressable-hover-bg: var(--color-2);
       --pressable-hover-fg: var(--color-invert-1);
+      --pressable-hover-border: var(--border-pressable);
+      --pressable-hover-sheen: var(--surface-sheen);
+      --pressable-hover-shadow: var(--shadow-pressable);
       --pressable-active-bg: var(--color-3);
+      --pressable-active-border: var(--border-pressable);
     }
 
     &[data-size="sm"] {
@@ -128,6 +160,9 @@
       .pressable
     ):hover:not(:disabled, [aria-disabled="true"]) {
       background-color: var(--pressable-hover-bg);
+      background-image: var(--pressable-hover-sheen);
+      border: var(--pressable-hover-border);
+      box-shadow: var(--pressable-hover-shadow);
       color: var(--pressable-hover-fg);
     }
   }
@@ -143,6 +178,7 @@
       transition:
         background-color var(--duration-fast) var(--ease-out),
         border-color var(--duration-fast) var(--ease-out),
+        box-shadow var(--duration-fast) var(--ease-out),
         color var(--duration-fast) var(--ease-out),
         transform var(--duration-press) var(--ease-out);
     }

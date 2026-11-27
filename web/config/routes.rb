@@ -1,5 +1,5 @@
 Rails.application.routes.draw do
-  root "home#show"
+  root "projects#index"
   resource :authentication, only: %i[ new create destroy ], controller: "authentication" do
     resource :confirmation, only: %i[ new create ], module: :authentications
   end
