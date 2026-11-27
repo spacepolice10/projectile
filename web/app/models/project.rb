@@ -35,8 +35,10 @@ class Project < ApplicationRecord
     user&.id ? where(id: ProjectMembership.follower.where(user: user).select(:project_id)) : none
   end
 
-  def permissions_of(user)
-    Permissions.new(self, user)
+  def membership_of(user)
+    return unless persisted? && user&.id
+
+    project_memberships.find_by(user: user)
   end
 
   private

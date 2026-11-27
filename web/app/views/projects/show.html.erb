@@ -1,7 +1,7 @@
 <main>
   <% if flash[:alert] %><p role="alert"><%= flash[:alert] %></p><% end %>
   <%= link_to "All projects", projects_path %>
-  <% membership = project_permissions.membership %>
+  <% membership = current_project_membership %>
   <%= avatar @project, size: 96, fresh: !!membership&.creator? %>
   <h1><%= @project.name %></h1>
   <section>
@@ -12,8 +12,9 @@
 
   <% if membership %>
     <p><%= link_to "Tasks", project_tasks_path(@project) %></p>
+    <p><%= link_to "Notes", project_notes_path(@project) %></p>
     <p>Creator: <%= membership.creator? ? "You" : "User ##{@project.user_id}" %></p>
-    <p>Members: <%= @project.project_memberships.count %></p>
+    <p>Members: <%= @members_count %></p>
     <% unless membership.creator? %>
       <p>Your role: <%= membership.role.humanize %></p>
       <%= button_to "Leave project", project_following_path(@project), method: :delete %>
@@ -23,20 +24,19 @@
   <% elsif @project.visibility_public? %>
     <p>Join this project to access its content.</p>
     <%= button_to "Join project", project_following_path(@project) %>
-
   <% end %>
 
-  <% if membership&.creator? %>
+  <% if membership&.allowed_update_project? %>
     <% unless @project.default? %>
       <section>
         <h2>Manage members</h2>
         <ul>
-          <% @project.project_memberships.where.not(role: :creator).includes(:user).each do |member| %>
+          <% @memberships.each do |member| %>
             <li>
               <%= member.user.email_address %>
               <%= form_with url: project_membership_path(@project, member), method: :patch do |form| %>
                 <%= form.label :role %>
-                <%= form.select :role, %w[ viewer follower contributor ], selected: member.role %>
+                <%= form.select :role, ProjectMembership::ASSIGNABLE_ROLES, selected: member.role %>
                 <%= form.submit "Update role" %>
               <% end %>
               <%= button_to "Remove", project_membership_path(@project, member), method: :delete %>
@@ -47,14 +47,14 @@
           <%= form.label :email_address, "Member email" %>
           <%= form.email_field :email_address, required: true %>
           <%= form.label :role %>
-          <%= form.select :role, %w[ viewer follower contributor ], selected: "follower" %>
+          <%= form.select :role, ProjectMembership::ASSIGNABLE_ROLES, selected: "follower" %>
           <%= form.submit "Add member" %>
         <% end %>
       </section>
     <% end %>
     <%= link_to "Edit project", edit_project_path(@project) %>
-    <% unless @project.default? %>
-      <%= button_to "Delete project", @project, method: :delete, form: { data: { turbo_confirm: "Delete this project?" } } %>
-    <% end %>
+  <% end %>
+  <% if membership&.allowed_destroy_project? && !@project.default? %>
+    <%= button_to "Delete project", @project, method: :delete, form: { data: { turbo_confirm: "Delete this project?" } } %>
   <% end %>
 </main>

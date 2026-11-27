@@ -1,13 +1,13 @@
 class AuthCode < ApplicationRecord
   EXPIRY = 15.minutes
   CODE_LENGTH = 6
-  MAX_ATTEMPTS = 5
+  MAXIMUM_ATTEMPTS = 5
   ALPHABET = (("A".."Z").to_a + ("0".."9").to_a).freeze
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
   validates :email_address, format: { with: URI::MailTo::EMAIL_REGEXP }, length: { maximum: 254 }
 
-  def self.create_for(email_address)
+  def self.create_of(email_address)
     email_address = normalize_value_for(:email_address, email_address)
     code = Array.new(CODE_LENGTH) { ALPHABET[SecureRandom.random_number(ALPHABET.length)] }.join
     challenge = SecureRandom.hex(16)
@@ -20,7 +20,7 @@ class AuthCode < ApplicationRecord
     return if challenge.blank?
 
     pending = where(challenge: challenge)
-    reserved = pending.where(expires_at: Time.current..).where(attempts: ...MAX_ATTEMPTS)
+    reserved = pending.where(expires_at: Time.current..).where(attempts: ...MAXIMUM_ATTEMPTS)
       .update_all("attempts = attempts + 1")
     return unless reserved == 1
 

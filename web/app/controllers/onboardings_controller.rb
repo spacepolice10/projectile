@@ -1,6 +1,4 @@
 class OnboardingsController < ApplicationController
-  include AvatarUpload
-
   skip_before_action :require_finished_onboarding
   before_action :set_user
   before_action :redirect_finished_onboarding
@@ -9,12 +7,10 @@ class OnboardingsController < ApplicationController
   end
 
   def update
-    attributes = params.expect(user: %i[ name avatar ])
-    upload = attributes.delete(:avatar)
-    @user.assign_attributes(attributes)
+    @user.assign_attributes(params.expect(user: %i[ name avatar ]))
     @user.onboarding_finished_at = Time.current
 
-    if upload.present? ? save_avatar(@user, upload, context: :profile) : @user.save(context: :profile)
+    if @user.save(context: :profile)
       redirect_to destination, status: :see_other
     else
       render :show, status: :unprocessable_entity

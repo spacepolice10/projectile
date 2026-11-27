@@ -2,7 +2,7 @@ class Projects::MembershipsController < ApplicationController
   include ProjectAuthorization
 
   before_action :set_project
-  before_action :require_project_creator
+  before_action :require_project_update
   before_action :set_membership, only: %i[ update destroy ]
 
   def create
@@ -33,12 +33,12 @@ class Projects::MembershipsController < ApplicationController
     end
 
     def set_membership
-      @membership = @project.project_memberships.where.not(role: :creator).find(params[:id])
+      @membership = @project.project_memberships.non_creator.find(params[:id])
     end
 
     def membership_role
       role = params.fetch(:role, "follower")
-      unless %w[ viewer follower contributor ].include?(role)
+      unless ProjectMembership::ASSIGNABLE_ROLES.include?(role)
         raise ActionController::BadRequest, "Invalid membership role"
       end
 

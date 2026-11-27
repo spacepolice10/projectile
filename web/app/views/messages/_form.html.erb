@@ -1,0 +1,14 @@
+<%= form_with model: message, url: url do |form| %>
+  <% if message.errors.any? %>
+    <ul>
+      <% message.errors.full_messages.each do |error| %>
+        <li><%= error %></li>
+      <% end %>
+    </ul>
+  <% end %>
+  <div>
+    <%= form.label :body %>
+    <%= form.rich_text_area :body %>
+  </div>
+  <%= form.submit message.persisted? ? "Update message" : "Send message" %>
+<% end %>

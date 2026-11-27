@@ -7,6 +7,7 @@ class User < ApplicationRecord
   has_many :projects, dependent: :restrict_with_error
   has_one :default_project, -> { where(default: true) }, class_name: "Project"
   has_many :records, dependent: :restrict_with_error
+  has_many :messages, dependent: :restrict_with_error
   has_many :project_memberships, dependent: :destroy
   has_many :joined_projects, through: :project_memberships, source: :project
 

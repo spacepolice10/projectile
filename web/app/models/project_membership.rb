@@ -1,8 +1,12 @@
 class ProjectMembership < ApplicationRecord
+  ASSIGNABLE_ROLES = %w[ viewer follower contributor ].freeze
+
   belongs_to :project
   belongs_to :user
 
   enum :role, { viewer: 0, follower: 1, contributor: 2, creator: 3 }, default: :follower, validate: true
+
+  scope :non_creator, -> { where.not(role: :creator) }
 
   validates :user_id, uniqueness: { scope: :project_id }
   validate :personal_project_membership
@@ -10,6 +14,39 @@ class ProjectMembership < ApplicationRecord
   validate :preserve_creator_membership, on: :update
 
   before_destroy :protect_creator_membership
+
+  def allowed_update_project?
+    creator?
+  end
+
+  def allowed_destroy_project?
+    creator?
+  end
+
+  def allowed_create_record?
+    creator? || contributor?
+  end
+
+  def allowed_update_record?(record)
+    record.project_id == project_id && allowed_create_record?
+  end
+
+  def allowed_destroy_record?(record)
+    record.project_id == project_id &&
+      (creator? || (contributor? && record.user_id == user_id))
+  end
+
+  def allowed_create_message?(discussable)
+    discussable.is_a?(Record) && discussable.project_id == project_id && !viewer?
+  end
+
+  def allowed_update_message?(message)
+    allowed_create_message?(message.discussable) && message.user_id == user_id
+  end
+
+  def allowed_destroy_message?(message)
+    allowed_create_message?(message.discussable) && (creator? || message.user_id == user_id)
+  end
 
   private
     def personal_project_membership

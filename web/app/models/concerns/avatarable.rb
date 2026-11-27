@@ -8,50 +8,57 @@ module Avatarable
   VARIANT_VERSION = 1
 
   included do
-    has_one_attached :avatar do |attachment|
-      attachment.variant :thumbnail, **THUMBNAIL
+    has_one_attached :avatar, dependent: :purge_later do |attachment|
+      attachment.variant :thumbnail, **THUMBNAIL, preprocessed: true
     end
 
     validate :acceptable_avatar
   end
 
-  def save_with_avatar(file:, filename:, context: nil)
-    return avatar_error("must be smaller than 5 MB") if file.size > MAXIMUM_SIZE
-
-    content_type = Marcel::MimeType.for(file)
-    return avatar_error("must be a JPEG, PNG, GIF or WebP image") unless CONTENT_TYPES.include?(content_type)
-
-    require "active_storage/vips"
-
-    image = Vips::Image.new_from_file(file.path, access: :sequential)
-    return avatar_error("must have no more than 25 megapixels") if image.width * image.height > MAXIMUM_PIXELS
-
-    file.rewind
-    blob = ActiveStorage::Blob.create_and_upload!(io: file, filename: filename, content_type: content_type, identify: false)
-    blob.variant(THUMBNAIL).processed
-
-    self.avatar = blob
-    save(context: context)
-  rescue Vips::Error, ActiveStorage::InvariableError
-    avatar_error("could not be processed")
-  ensure
-    blob.purge_later if blob&.persisted? && !blob.attachments.exists?
-  end
-
   def avatar_version
-    avatar.attached? ? avatar.blob.id : "placeholder"
+    avatar_attachment&.persisted? ? avatar_attachment.blob_id : "placeholder"
   end
 
   private
     def acceptable_avatar
-      return unless avatar.attached?
-
-      errors.add(:avatar, "must be a JPEG, PNG, GIF or WebP image") unless CONTENT_TYPES.include?(avatar.blob.content_type)
-      errors.add(:avatar, "must be smaller than 5 MB") if avatar.blob.byte_size > MAXIMUM_SIZE
+      if (change = attachment_changes["avatar"]).is_a?(ActiveStorage::Attached::Changes::CreateOne)
+        validate_pending_avatar(change)
+      elsif avatar.attached?
+        errors.add(:avatar, "must be a JPEG, PNG, GIF or WebP image") unless CONTENT_TYPES.include?(avatar.blob.content_type)
+        errors.add(:avatar, "must be smaller than 5 MB") if avatar.blob.byte_size > MAXIMUM_SIZE
+      end
     end
 
-    def avatar_error(message)
-      errors.add(:avatar, message)
-      false
+    def validate_pending_avatar(change)
+      return errors.add(:avatar, "must be smaller than 5 MB") if change.blob.byte_size > MAXIMUM_SIZE
+
+      io = attachable_io(change.attachable)
+      unless io
+        errors.add(:avatar, "must be a JPEG, PNG, GIF or WebP image") unless CONTENT_TYPES.include?(change.blob.content_type)
+        return
+      end
+
+      content_type = Marcel::MimeType.for(io)
+      io.rewind
+      return errors.add(:avatar, "must be a JPEG, PNG, GIF or WebP image") unless CONTENT_TYPES.include?(content_type)
+
+      require "active_storage/vips"
+      image = if io.respond_to?(:path) && io.path
+        Vips::Image.new_from_file(io.path, access: :sequential)
+      else
+        Vips::Image.new_from_buffer(io.read, "").tap { io.rewind }
+      end
+
+      errors.add(:avatar, "must have no more than 25 megapixels") if image.width * image.height > MAXIMUM_PIXELS
+    rescue Vips::Error
+      errors.add(:avatar, "could not be processed")
+    end
+
+    def attachable_io(attachable)
+      case attachable
+      when ActionDispatch::Http::UploadedFile, Rack::Test::UploadedFile then attachable.tempfile
+      when Hash then attachable[:io]
+      when File then attachable
+      end
     end
 end

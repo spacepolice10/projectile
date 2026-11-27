@@ -18,7 +18,7 @@ class AuthenticationController < ApplicationController
     session.delete(:login_challenge)
     @auth_code = AuthCode.new(email_address: email_address)
     if @auth_code.valid?
-      challenge, code = AuthCode.create_for(@auth_code.email_address)
+      challenge, code = AuthCode.create_of(@auth_code.email_address)
       SendAuthCodeJob.deliver(challenge, code)
       session[:login_challenge] = challenge
       redirect_to new_authentication_confirmation_path, status: :see_other

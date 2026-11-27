@@ -1,14 +1,17 @@
 class ProjectsController < ApplicationController
-  include ProjectAuthorization, AvatarUpload
+  include ProjectAuthorization
 
   before_action :set_project, only: %i[ show edit update destroy ]
-  before_action :require_project_creator, only: %i[ edit update destroy ]
+  before_action :require_project_update, only: %i[ edit update ]
+  before_action :require_project_destroy, only: :destroy
 
   def index
     @projects = Project.visible_to(Current.user).order(created_at: :desc)
   end
 
   def show
+    @members_count = @project.project_memberships.count if current_project_membership
+    @memberships = @project.project_memberships.non_creator.includes(:user) if current_project_membership&.allowed_update_project? && !@project.default?
   end
 
   def new
@@ -16,8 +19,8 @@ class ProjectsController < ApplicationController
   end
 
   def create
-    @project = Current.user.projects.new
-    if save_project
+    @project = Current.user.projects.new(project_params)
+    if @project.save
       redirect_to @project, notice: "Project created."
     else
       render :new, status: :unprocessable_entity
@@ -28,7 +31,7 @@ class ProjectsController < ApplicationController
   end
 
   def update
-    if save_project
+    if @project.update(project_params)
       redirect_to @project, notice: "Project updated.", status: :see_other
     else
       render :edit, status: :unprocessable_entity
@@ -48,11 +51,7 @@ class ProjectsController < ApplicationController
       @project = Project.visible_to(Current.user).find(params[:id])
     end
 
-    def save_project
-      attributes = params.expect(project: %i[ name description avatar visibility ])
-      upload = attributes.delete(:avatar)
-      @project.assign_attributes(attributes)
-
-      upload.present? ? save_avatar(@project, upload) : @project.save
+    def project_params
+      params.expect(project: %i[ name description avatar visibility ])
     end
 end
