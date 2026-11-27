@@ -1,0 +1,15 @@
+<main>
+  <%= link_to "All notes", project_notes_path(@project) %>
+  <h1><%= @note.name.presence || "Untitled note" %></h1>
+  <% if notice.present? %>
+    <p><%= notice %></p>
+  <% end %>
+  <%= @note.body %>
+
+  <% if current_project_membership.allowed_update_record?(@record) %>
+    <%= link_to "Edit note", edit_project_note_path(@project, @record) %>
+  <% end %>
+  <% if current_project_membership.allowed_destroy_record?(@record) %>
+    <%= button_to "Delete note", project_note_path(@project, @record), method: :delete, form: { data: { turbo_confirm: "Delete this note?" } } %>
+  <% end %>
+</main>
