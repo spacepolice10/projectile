@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_26_190000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_27_100000) do
   create_table "access_codes", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "code_digest", null: false
@@ -88,6 +88,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_190000) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "project_invitations", force: :cascade do |t|
+    t.integer "project_id", null: false
+    t.integer "inviter_id", null: false
+    t.string "email_address", null: false
+    t.integer "role", default: 1, null: false
+    t.string "token", null: false
+    t.datetime "accepted_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["inviter_id"], name: "index_project_invitations_on_inviter_id"
+    t.index ["project_id", "email_address"], name: "index_project_invitations_on_pending_email", unique: true, where: "accepted_at IS NULL"
+    t.index ["project_id"], name: "index_project_invitations_on_project_id"
+    t.index ["token"], name: "index_project_invitations_on_token", unique: true
+    t.check_constraint "role IN (0, 1, 2)", name: "project_invitations_role_check"
+  end
+
   create_table "project_memberships", force: :cascade do |t|
     t.integer "project_id", null: false
     t.integer "user_id", null: false
@@ -153,6 +169,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_190000) do
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "messages", "users"
+  add_foreign_key "project_invitations", "projects"
+  add_foreign_key "project_invitations", "users", column: "inviter_id"
   add_foreign_key "project_memberships", "projects"
   add_foreign_key "project_memberships", "users"
   add_foreign_key "projects", "users"

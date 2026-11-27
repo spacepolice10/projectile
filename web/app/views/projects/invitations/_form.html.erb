@@ -1,0 +1,25 @@
+<%= form_with model: invitation, url: project_invitations_path(project), data: { form: true, layout: "column", gapped: "md" } do |form| %>
+  <header>
+    <h1>Invite someone</h1>
+    <%= link_to project_path(project), data: { intent: "ghost", size: "sm" }, aria: { label: "Close" } do %>
+      <%= icon "x" %>
+    <% end %>
+  </header>
+
+  <% if invitation.errors.any? %>
+    <ul role="alert">
+      <% invitation.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <div data-layout="column" data-gapped="sm">
+    <%= form.label :email_address, "Email" %>
+    <%= form.email_field :email_address, required: true, autofocus: true, placeholder: "name@example.com" %>
+    <%= form.label :role, "Role" %>
+    <%= form.select :role, ProjectMembership::ASSIGNABLE_ROLES.map { |role| [ role.humanize, role ] } %>
+  </div>
+
+  <%= form.submit "Send invitation", data: { intent: "accent", width: "full" } %>
+<% end %>

@@ -1,0 +1,17 @@
+<main>
+  <section data-form data-layout="column" data-gapped="md">
+    <header>
+      <h1><%= @invitation.project.name %></h1>
+    </header>
+
+    <% if @invitation.accepted? %>
+      <p>You already joined <%= @invitation.project.name %>.</p>
+      <%= link_to "Open project", @invitation.project, data: { intent: "accent", width: "full" } %>
+    <% elsif Current.user.email_address != @invitation.email_address %>
+      <p>This invitation was sent to <%= @invitation.email_address %>.</p>
+    <% else %>
+      <p><%= @invitation.role.humanize %></p>
+      <%= button_to "Accept invitation", invitation_acceptance_path(@invitation.token), data: { intent: "accent", width: "full" } %>
+    <% end %>
+  </section>
+</main>

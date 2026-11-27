@@ -42,16 +42,14 @@
             </li>
           <% end %>
         </ul>
-        <%= form_with url: project_memberships_path(@project) do |form| %>
-          <%= form.label :email_address, "Member email" %>
-          <%= form.email_field :email_address, required: true %>
-          <%= form.label :role %>
-          <%= form.select :role, ProjectMembership::ASSIGNABLE_ROLES, selected: "follower" %>
-          <%= form.submit "Add member" %>
-        <% end %>
       </section>
     <% end %>
-    <%= link_to "Edit project", edit_project_path(@project) %>
+    <div data-layout="flex" data-gapped="sm">
+      <%= link_to "Edit project", edit_project_path(@project), data: { intent: "default", size: "sm" } %>
+      <% unless @project.default? %>
+        <%= link_to "Invite", new_project_invitation_path(@project), data: { intent: "default", size: "sm" } %>
+      <% end %>
+    </div>
   <% end %>
   <% if membership&.allowed_destroy_project? && !@project.default? %>
     <%= button_to "Delete project", @project, method: :delete, form: { data: { turbo_confirm: "Delete this project?" } } %>

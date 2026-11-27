@@ -7,6 +7,7 @@ class Project < ApplicationRecord
 
   has_many :records, dependent: :destroy
   has_many :project_memberships, dependent: :destroy
+  has_many :project_invitations, dependent: :destroy
   has_many :members, through: :project_memberships, source: :user
 
   attr_readonly :user_id, :default
