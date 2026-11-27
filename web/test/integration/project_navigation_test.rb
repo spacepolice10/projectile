@@ -27,15 +27,15 @@ class ProjectNavigationTest < ActionDispatch::IntegrationTest
     assert_select "nav[aria-label='Your projects'] a[href=?]", project_path(private_project)
 
     [
-      [project_path(project), project_path(project, view: "content")],
-      [project_path(project, view: "content"), project_path(project, view: "content")],
-      [project_tasks_path(project), project_tasks_path(project)],
-      [project_notes_path(project), project_notes_path(project)],
-      [project_task_path(project, task), project_tasks_path(project)],
-      [edit_project_task_path(project, task), project_tasks_path(project)],
-      [project_record_messages_path(project, task), project_tasks_path(project)],
-      [project_note_path(project, note), project_notes_path(project)],
-      [project_record_messages_path(project, note), project_notes_path(project)]
+      [ project_path(project), project_path(project, view: "content") ],
+      [ project_path(project, view: "content"), project_path(project, view: "content") ],
+      [ project_tasks_path(project), project_tasks_path(project) ],
+      [ project_notes_path(project), project_notes_path(project) ],
+      [ project_task_path(project, task), project_tasks_path(project) ],
+      [ edit_project_task_path(project, task), project_tasks_path(project) ],
+      [ project_record_messages_path(project, task), project_tasks_path(project) ],
+      [ project_note_path(project, note), project_notes_path(project) ],
+      [ project_record_messages_path(project, note), project_notes_path(project) ]
     ].each do |path, selected_path|
       get path
       assert_response :success

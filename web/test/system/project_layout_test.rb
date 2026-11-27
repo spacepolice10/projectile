@@ -1,6 +1,17 @@
 require "test_helper"
 require "action_dispatch/system_test_case"
 
+# Chrome 158 rejects Storage.clearDataForOrigin with origin "*", which Capybara 3.40
+# sends while resetting the browser. The session is already on about:blank by then.
+module CapybaraChromeStorageReset
+  def reset!
+    super
+  rescue Selenium::WebDriver::Error::InvalidArgumentError => error
+    raise unless error.message.include?("not a valid URL")
+  end
+end
+Capybara::Selenium::Driver::ChromeDriver.prepend(CapybaraChromeStorageReset)
+
 class ProjectLayoutTest < ActionDispatch::SystemTestCase
   driven_by :selenium, using: :headless_chrome, screen_size: [ 1200, 900 ]
 
