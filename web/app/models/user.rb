@@ -2,7 +2,6 @@ class User < ApplicationRecord
   include Avatarable
 
   has_many :sessions, dependent: :destroy
-  has_many :auth_codes, dependent: :destroy
   has_many :access_codes, dependent: :destroy
 
   has_many :projects, dependent: :restrict_with_error

@@ -15,10 +15,10 @@ class AuthenticationController < ApplicationController
       return render :new, status: :service_unavailable
     end
 
-    session[:login_challenge] = SecureRandom.hex(16)
-    @user = User.find_by(email_address: email_address) || User.create(email_address: email_address)
-    if @user.persisted?
-      challenge, code = AuthCode.create_for(@user)
+    session.delete(:login_challenge)
+    @auth_code = AuthCode.new(email_address: email_address)
+    if @auth_code.valid?
+      challenge, code = AuthCode.create_for(@auth_code.email_address)
       SendAuthCodeJob.deliver(challenge, code)
       session[:login_challenge] = challenge
       redirect_to new_authentication_confirmation_path, status: :see_other
@@ -35,7 +35,7 @@ class AuthenticationController < ApplicationController
 
   private
     def email_address
-      User.normalize_value_for(:email_address, params[:email_address].to_s)
+      AuthCode.normalize_value_for(:email_address, params[:email_address].to_s)
     end
 
     def rate_limited

@@ -15,6 +15,6 @@ class SendAuthCodeJob < ApplicationJob
   def perform(payload)
     challenge, code = self.class.encryptor.decrypt_and_verify(payload)
     auth_code = AuthCode.find_by(challenge: challenge, expires_at: Time.current..) if challenge
-    SessionMailer.login_code(auth_code.user, code).deliver_now if auth_code
+    SessionMailer.login_code(auth_code.email_address, code).deliver_now if auth_code
   end
 end

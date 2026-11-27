@@ -7,17 +7,16 @@ class OnboardingWorkflowsTest < ActionDispatch::IntegrationTest
     get access_codes_path
     assert_redirected_to new_authentication_path
 
-    assert_difference "User.count", 1 do
+    assert_no_difference [ "User.count", "Project.count", "ProjectMembership.count" ] do
       @code = request_code_for(" New@example.com ")
+      post authentication_confirmation_path, params: { code: "invalid" }
     end
-    user = User.find_by!(email_address: "new@example.com")
-    assert_nil user.default_project
-    post authentication_confirmation_path, params: { code: "invalid" }
-    assert_nil user.reload.default_project
-    assert_difference [ "Project.count", "ProjectMembership.count" ], 1 do
+    assert_not User.exists?(email_address: "new@example.com")
+    assert_difference [ "User.count", "Project.count", "ProjectMembership.count" ], 1 do
       post authentication_confirmation_path, params: { code: @code.downcase }
     end
-    project = user.reload.default_project
+    user = User.find_by!(email_address: "new@example.com")
+    project = user.default_project
     assert_equal "Personal", project.name
     assert project.visibility_private?
     assert project.project_memberships.find_by!(user: user).creator?
@@ -59,8 +58,8 @@ class OnboardingWorkflowsTest < ActionDispatch::IntegrationTest
     delete authentication_path
     assert_no_difference [ "User.count", "Project.count", "ProjectMembership.count" ] do
       @code = request_code_for("NEW@example.com")
+      post authentication_confirmation_path, params: { code: @code }
     end
-    post authentication_confirmation_path, params: { code: @code }
     assert_redirected_to root_path
     get onboarding_path
     assert_redirected_to root_path

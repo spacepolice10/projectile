@@ -17,7 +17,7 @@ Run Rails commands from `web/`. For the full test suite, use `bin/rails test`; f
 ## Completing changes
 
 - When asked to implement behavior like Dotted, inspect the complete relevant workflow in `../dotted/web/`, including controllers, models, mailers, jobs, configuration, and account setup. Match the requested user behavior through Projectile's normal entry points.
-- For email sign-in, requesting a code for a new valid address must create the account automatically. Verify first-time registration, repeat sign-in, and invalid input.
+- For email sign-in, confirming a valid code for a new address must create the account and its personal project atomically; requesting a code alone must not create either. Verify first-time registration, repeat sign-in, and invalid input.
 - Diagnose reported failures using the actual request logs and local database before changing code. Fix missing application behavior at its source. Manually creating one user's account does not fulfill automatic registration.
 - Verify development tooling against the running local app and the terminal the user is using. For console email codes, request a code through the app and confirm it appears in the server terminal.
 - Before declaring completion, check the user's exact scenario, including fresh accounts and existing local state. State explicitly when verification covers only an isolated test environment.

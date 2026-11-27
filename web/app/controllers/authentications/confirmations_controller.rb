@@ -30,7 +30,9 @@ module Authentications
     private
       def confirm_user
         User.transaction do
-          AuthCode.consume!(challenge: session[:login_challenge], code: params[:code])&.tap(&:ensure_default_project!)
+          if (email_address = AuthCode.consume!(challenge: session[:login_challenge], code: params[:code]))
+            User.find_or_create_by!(email_address: email_address).tap(&:ensure_default_project!)
+          end
         end
       end
 

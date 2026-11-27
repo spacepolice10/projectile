@@ -61,7 +61,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_180000) do
   end
 
   create_table "auth_codes", force: :cascade do |t|
-    t.integer "user_id", null: false
+    t.string "email_address", null: false
     t.string "challenge", null: false
     t.string "code_digest", null: false
     t.datetime "expires_at", null: false
@@ -69,7 +69,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_180000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["challenge"], name: "index_auth_codes_on_challenge", unique: true
-    t.index ["user_id"], name: "index_auth_codes_on_user_id", unique: true
+    t.index ["email_address"], name: "index_auth_codes_on_email_address", unique: true
   end
 
   create_table "project_memberships", force: :cascade do |t|
@@ -136,7 +136,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_180000) do
   add_foreign_key "access_codes", "users"
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
-  add_foreign_key "auth_codes", "users"
   add_foreign_key "project_memberships", "projects"
   add_foreign_key "project_memberships", "users"
   add_foreign_key "projects", "users"

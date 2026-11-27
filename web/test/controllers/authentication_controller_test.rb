@@ -39,7 +39,7 @@ class AuthenticationControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "an invalid address creates no account or sign-in email" do
-    assert_no_difference [ "User.count", "Project.count", "ProjectMembership.count" ] do
+    assert_no_difference [ "User.count", "Project.count", "ProjectMembership.count", "AuthCode.count" ] do
       assert_no_enqueued_jobs do
         post authentication_path, params: { email_address: "invalid" }
       end

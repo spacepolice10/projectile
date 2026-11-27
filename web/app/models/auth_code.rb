@@ -4,13 +4,15 @@ class AuthCode < ApplicationRecord
   MAX_ATTEMPTS = 5
   ALPHABET = (("A".."Z").to_a + ("0".."9").to_a).freeze
 
-  belongs_to :user
+  normalizes :email_address, with: ->(e) { e.strip.downcase }
+  validates :email_address, format: { with: URI::MailTo::EMAIL_REGEXP }, length: { maximum: 254 }
 
-  def self.create_for(user)
+  def self.create_for(email_address)
+    email_address = normalize_value_for(:email_address, email_address)
     code = Array.new(CODE_LENGTH) { ALPHABET[SecureRandom.random_number(ALPHABET.length)] }.join
     challenge = SecureRandom.hex(16)
-    upsert({ user_id: user.id, challenge: challenge, code_digest: BCrypt::Password.create(code).to_s,
-             expires_at: EXPIRY.from_now, attempts: 0 }, unique_by: :user_id)
+    upsert({ email_address: email_address, challenge: challenge, code_digest: BCrypt::Password.create(code).to_s,
+             expires_at: EXPIRY.from_now, attempts: 0 }, unique_by: :email_address)
     [ challenge, code ]
   end
 
@@ -25,8 +27,7 @@ class AuthCode < ApplicationRecord
     auth_code = pending.first
     return unless auth_code&.code_matches?(code)
 
-    user = auth_code.user
-    user if pending.where(expires_at: Time.current..).delete_all == 1
+    auth_code.email_address if pending.where(expires_at: Time.current..).delete_all == 1
   end
 
   def code_matches?(submitted)
