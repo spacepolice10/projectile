@@ -3,7 +3,6 @@
 <main>
   <h1>Check your email</h1>
   <p>If you have a Projectile account, you’ll receive a one-time sign-in code.</p>
-  <% if flash[:alert] %><p role="alert"><%= flash[:alert] %></p><% end %>
 
   <%= form_with url: authentication_confirmation_path do |form| %>
     <%= form.label :code, "Sign-in code" %>

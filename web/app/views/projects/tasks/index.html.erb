@@ -1,9 +1,6 @@
 <main>
   <%= link_to @project.name, project_path(@project) %>
   <h1>Tasks</h1>
-  <% if notice.present? %>
-    <p><%= notice %></p>
-  <% end %>
   <% if current_project_membership.allowed_create_record? %>
     <%= link_to "New task", new_project_task_path(@project) %>
   <% end %>

@@ -1,9 +1,6 @@
 <main>
   <%= link_to "All tasks", project_tasks_path(@project) %>
   <h1>Task</h1>
-  <% if notice.present? %>
-    <p><%= notice %></p>
-  <% end %>
   <p>Status: <%= @task.completed? ? "Completed" : "Open" %></p>
   <%= @task.body %>
 

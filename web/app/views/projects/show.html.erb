@@ -1,5 +1,4 @@
 <main>
-  <% if flash[:alert] %><p role="alert"><%= flash[:alert] %></p><% end %>
   <%= link_to "All projects", projects_path %>
   <% membership = current_project_membership %>
   <%= avatar @project, size: 96, fresh: !!membership&.creator? %>

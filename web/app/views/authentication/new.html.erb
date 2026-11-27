@@ -2,7 +2,6 @@
 
 <main>
   <h1>Sign in to Projectile</h1>
-  <% if flash[:alert] %><p role="alert"><%= flash[:alert] %></p><% end %>
 
   <% if @auth_code&.errors&.any? %>
     <p role="alert"><%= @auth_code.errors.full_messages.to_sentence %></p>
