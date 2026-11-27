@@ -1,0 +1,152 @@
+@layer base {
+  :where(
+    input:not(
+      [type="checkbox"],
+      [type="radio"],
+      [type="submit"],
+      [type="button"],
+      [type="reset"],
+      [type="hidden"],
+      [type="file"],
+      [type="range"],
+      [type="color"]
+    ),
+    textarea
+  ) {
+    display: block;
+    inline-size: 100%;
+    min-block-size: var(--control-height);
+    padding-block: var(--space-v-half);
+    padding-inline: var(--space-h);
+    border: var(--border-subtle);
+    border-radius: var(--radius-base);
+    background-color: var(--color-1);
+    color: var(--color-invert-1);
+    caret-color: var(--color-focus);
+    transition:
+      border-color var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out);
+
+    &::placeholder {
+      color: var(--color-invert-3);
+      opacity: var(--opacity-full);
+    }
+
+    &:focus-visible {
+      outline: var(--outline-focus);
+      outline-offset: var(--outline-offset);
+      border-color: var(--color-focus);
+    }
+
+    &:user-invalid {
+      border-color: var(--color-invert-negative);
+
+      &:focus-visible {
+        outline-color: var(--color-invert-negative);
+      }
+    }
+
+    &:read-only:not(:disabled) {
+      background-color: var(--color-2);
+    }
+
+    &:disabled {
+      opacity: var(--opacity-half);
+      background-color: var(--color-2);
+      cursor: not-allowed;
+    }
+  }
+
+  :where(textarea) {
+    min-block-size: var(--textarea-min-block);
+    max-block-size: var(--textarea-max-block);
+    padding-block: var(--space-v);
+  }
+
+  :where(input[type="file"]) {
+    display: block;
+    inline-size: 100%;
+    color: var(--color-invert-2);
+    font-size: var(--font-size-sm);
+
+    &::file-selector-button {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: var(--control-height);
+      padding-block: var(--space-v-half);
+      padding-inline: var(--space-h);
+      margin-inline-end: var(--space-h-half);
+      border: var(--border-subtle);
+      border-radius: var(--radius-base);
+      background-color: var(--color-2);
+      color: var(--color-invert-1);
+      font: inherit;
+      font-weight: var(--font-weight-medium);
+      cursor: pointer;
+      transition: background-color var(--duration-fast) var(--ease-out);
+    }
+
+    &:disabled {
+      opacity: var(--opacity-half);
+      cursor: not-allowed;
+
+      &::file-selector-button {
+        cursor: not-allowed;
+      }
+    }
+  }
+
+  /* Keep rich-text ink and canvas aligned with application tokens. */
+  lexxy-editor {
+    --lexxy-color-ink: var(--color-invert-1);
+    --lexxy-color-ink-medium: var(--color-invert-3);
+    --lexxy-color-canvas: var(--color-1);
+    --lexxy-focus-ring-color: var(--color-focus);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    :where(
+      input:not(
+        [type="checkbox"],
+        [type="radio"],
+        [type="submit"],
+        [type="button"],
+        [type="reset"],
+        [type="hidden"],
+        [type="file"],
+        [type="range"],
+        [type="color"]
+      ),
+      textarea
+    ):hover:not(:disabled, :focus-visible) {
+      border-color: var(--border-color-hover);
+    }
+
+    :where(input[type="file"]):not(:disabled)::file-selector-button:hover {
+      background-color: var(--color-3);
+    }
+  }
+
+  @media (pointer: coarse) {
+    :where(
+      input:not(
+        [type="checkbox"],
+        [type="radio"],
+        [type="submit"],
+        [type="button"],
+        [type="reset"],
+        [type="hidden"],
+        [type="file"],
+        [type="range"],
+        [type="color"]
+      ),
+      textarea
+    ) {
+      min-block-size: var(--coarse-target);
+    }
+
+    :where(input[type="file"])::file-selector-button {
+      min-block-size: var(--coarse-target);
+    }
+  }
+}

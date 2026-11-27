@@ -1,0 +1,162 @@
+@layer base {
+  :where(
+    button,
+    input:is([type="submit"], [type="button"], [type="reset"]),
+    [role="button"],
+    a:is([data-intent], .pressable),
+    .pressable
+  ) {
+    --pressable-bg: var(--color-2);
+    --pressable-fg: var(--color-invert-1);
+    --pressable-border: var(--border-subtle);
+    --pressable-hover-bg: var(--color-3);
+    --pressable-hover-fg: var(--pressable-fg);
+    --pressable-active-bg: var(--color-4);
+    --pressable-active-fg: var(--pressable-fg);
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-h-half);
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    min-block-size: var(--control-height);
+    padding-block: var(--space-v-half);
+    padding-inline: var(--space-h);
+    flex-shrink: 0;
+    border: var(--pressable-border);
+    border-radius: var(--radius-base);
+    background-color: var(--pressable-bg);
+    color: var(--pressable-fg);
+    font-weight: var(--font-weight-medium);
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
+
+    &:focus-visible {
+      outline: var(--outline-focus);
+      outline-offset: var(--outline-offset);
+    }
+
+    &:active:not(:disabled, [aria-disabled="true"]) {
+      background-color: var(--pressable-active-bg);
+      color: var(--pressable-active-fg);
+      transform: scale(var(--scale-press));
+    }
+
+    &:disabled,
+    &[aria-disabled="true"] {
+      opacity: var(--opacity-half);
+      cursor: not-allowed;
+    }
+
+    &[data-intent="primary"] {
+      --pressable-bg: var(--color-invert-1);
+      --pressable-fg: var(--color-1);
+      --pressable-border: var(--border-transparent);
+      --pressable-hover-bg: var(--color-invert-1-hover);
+      --pressable-active-bg: var(--color-invert-1-active);
+      font-weight: var(--font-weight-strong);
+    }
+
+    &[data-intent="accent"] {
+      --pressable-bg: var(--color-accent-1);
+      --pressable-fg: var(--color-accent-1-fg);
+      --pressable-border: var(--border-transparent);
+      --pressable-hover-bg: var(--color-accent-1-hover);
+      --pressable-active-bg: var(--color-accent-1-active);
+      font-weight: var(--font-weight-strong);
+    }
+
+    &[data-intent="danger"] {
+      --pressable-bg: var(--color-negative);
+      --pressable-fg: var(--color-invert-negative);
+      --pressable-border: var(--border-danger);
+      --pressable-hover-bg: var(--color-negative-hover);
+      --pressable-active-bg: var(--color-negative-active);
+    }
+
+    &[data-intent="ghost"] {
+      --pressable-bg: transparent;
+      --pressable-fg: var(--color-invert-2);
+      --pressable-border: var(--border-transparent);
+      --pressable-hover-bg: var(--color-2);
+      --pressable-hover-fg: var(--color-invert-1);
+      --pressable-active-bg: var(--color-3);
+    }
+
+    &[data-size="sm"] {
+      min-block-size: var(--control-height-sm);
+      padding-block: var(--space-v-half);
+      padding-inline: var(--space-h-half);
+      font-size: var(--font-size-sm);
+    }
+
+    &[data-size="lg"] {
+      min-block-size: var(--control-height-lg);
+      padding-block: var(--space-v);
+      padding-inline: var(--space-h-2);
+      font-size: var(--font-size-lg);
+    }
+
+    &[data-width="full"] {
+      inline-size: 100%;
+    }
+
+    &[data-radius="subtle"] {
+      border-radius: var(--radius-subtle);
+    }
+
+    &[data-radius="full"] {
+      border-radius: var(--radius-full);
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    :where(
+      button,
+      input:is([type="submit"], [type="button"], [type="reset"]),
+      [role="button"],
+      a:is([data-intent], .pressable),
+      .pressable
+    ):hover:not(:disabled, [aria-disabled="true"]) {
+      background-color: var(--pressable-hover-bg);
+      color: var(--pressable-hover-fg);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :where(
+      button,
+      input:is([type="submit"], [type="button"], [type="reset"]),
+      [role="button"],
+      a:is([data-intent], .pressable),
+      .pressable
+    ) {
+      transition:
+        background-color var(--duration-fast) var(--ease-out),
+        border-color var(--duration-fast) var(--ease-out),
+        color var(--duration-fast) var(--ease-out),
+        transform var(--duration-press) var(--ease-out);
+    }
+  }
+
+  @media (pointer: coarse) {
+    :where(
+      button,
+      input:is([type="submit"], [type="button"], [type="reset"]),
+      [role="button"],
+      a:is([data-intent], .pressable),
+      .pressable
+    ) {
+      min-block-size: var(--coarse-target);
+    }
+  }
+}

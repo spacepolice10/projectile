@@ -1,0 +1,184 @@
+@layer layout {
+  :where([data-container-size]) {
+    --container-size: var(--container-xl);
+
+    display: block;
+    inline-size: min(var(--container-full), var(--container-size));
+    margin-inline: auto;
+    padding-inline: var(--container-gutter);
+    container-type: inline-size;
+  }
+
+  :where([data-container-size="xs"]) {
+    --container-size: var(--container-xs);
+  }
+
+  :where([data-container-size="sm"]) {
+    --container-size: var(--container-sm);
+  }
+
+  :where([data-container-size="md"]) {
+    --container-size: var(--container-md);
+  }
+
+  :where([data-container-size="lg"]) {
+    --container-size: var(--container-lg);
+  }
+
+  :where([data-container-size="xl"]) {
+    --container-size: var(--container-xl);
+  }
+
+  :where([data-container-size="full"]) {
+    --container-size: var(--container-full);
+  }
+
+  :where([data-layout="column"]) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--layout-gap, var(--space-v));
+  }
+
+  :where([data-layout="row"], [data-layout="flex"]) {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--layout-gap, var(--space-v) var(--space-h-half));
+  }
+
+  :where([data-layout="grid"]) {
+    display: grid;
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(min(var(--container-full), var(--grid-min-inline)), 1fr)
+    );
+    gap: var(--layout-gap, var(--space-v) var(--space-h-half));
+    align-items: stretch;
+  }
+
+  :where([data-layout="auto-grid"]) {
+    display: block;
+    column-width: var(--auto-grid-column-width);
+    column-gap: var(--layout-gap, var(--space-h));
+
+    & > * {
+      break-inside: avoid;
+      margin-block-end: var(--space-v);
+    }
+  }
+
+  :where([data-layout="sidebar"]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    gap: var(--layout-gap, var(--space-v) var(--space-h));
+
+    & > :first-child {
+      flex-basis: var(--sidebar-inline);
+      flex-grow: 1;
+    }
+
+    & > :last-child {
+      flex-basis: 0;
+      flex-grow: var(--sidebar-content-grow);
+      min-inline-size: var(--sidebar-content-min);
+    }
+  }
+
+  :where([data-layout="stack"]) {
+    display: grid;
+
+    & > * {
+      grid-area: 1 / 1;
+    }
+  }
+
+  :where([data-layout="breakout"]) {
+    --breakout-content: var(--container-size, var(--container-md));
+
+    display: grid;
+    inline-size: var(--container-full);
+    padding-inline: var(--gap-none);
+    row-gap: var(--layout-gap, var(--space-v));
+    grid-template-columns:
+      [full-width-start] minmax(var(--container-gutter), 1fr)
+      [breakout-start] minmax(var(--gap-none), var(--container-breakout-offset))
+      [content-start] min(
+        var(--container-full) - var(--container-gutter) * 2,
+        var(--breakout-content)
+      ) [content-end]
+      minmax(var(--gap-none), var(--container-breakout-offset)) [breakout-end]
+      minmax(var(--container-gutter), 1fr) [full-width-end];
+
+    & > * {
+      grid-column: content;
+    }
+
+    & > [data-span="breakout"] {
+      grid-column: breakout;
+    }
+
+    & > [data-span="full"] {
+      grid-column: full-width;
+      display: grid;
+      grid-template-columns: inherit;
+
+      & > * {
+        grid-column: content;
+      }
+    }
+  }
+
+  :where([data-gap="none"]) {
+    --layout-gap: var(--gap-none);
+  }
+
+  :where([data-gap="xs"]) {
+    --layout-gap: var(--gap-xs);
+  }
+
+  :where([data-gap="sm"]) {
+    --layout-gap: var(--gap-sm);
+  }
+
+  :where([data-gap="md"]) {
+    --layout-gap: var(--gap-md);
+  }
+
+  :where([data-gap="lg"]) {
+    --layout-gap: var(--gap-lg);
+  }
+
+  :where([data-justify="start"]) {
+    justify-content: start;
+  }
+
+  :where([data-justify="center"]) {
+    justify-content: safe center;
+  }
+
+  :where([data-justify="end"]) {
+    justify-content: safe end;
+  }
+
+  :where([data-justify="between"]) {
+    justify-content: space-between;
+  }
+
+  :where([data-align="start"]) {
+    align-items: start;
+  }
+
+  :where([data-align="center"]) {
+    align-items: safe center;
+  }
+
+  :where([data-align="end"]) {
+    align-items: safe end;
+  }
+
+  :where([data-align="stretch"]) {
+    align-items: stretch;
+  }
+}

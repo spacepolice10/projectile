@@ -1,0 +1,85 @@
+@layer base {
+  html {
+    background-color: var(--color-1);
+    color: var(--color-invert-1);
+  }
+
+  body {
+    font-family: var(--font-family-sans);
+    font-size: var(--font-size-base);
+    line-height: var(--line-height-body);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    line-height: var(--line-height-heading);
+    font-weight: var(--font-weight-strong);
+    color: var(--color-invert-1);
+  }
+
+  h1 {
+    font-size: var(--font-size-2xl);
+  }
+
+  h2 {
+    font-size: var(--font-size-xl);
+  }
+
+  h3 {
+    font-size: var(--font-size-lg);
+  }
+
+  h4,
+  h5,
+  h6 {
+    font-size: var(--font-size-base);
+  }
+
+  small {
+    font-size: var(--font-size-xs);
+    color: var(--color-invert-3);
+  }
+
+  code,
+  pre,
+  kbd,
+  samp {
+    font-family: var(--font-family-mono);
+  }
+
+  hr {
+    border: none;
+    border-block-start: var(--border-subtle);
+  }
+
+  label {
+    font-weight: var(--font-weight-medium);
+    color: var(--color-invert-2);
+  }
+
+  a:not([data-intent], .pressable) {
+    color: var(--color-invert-2);
+    text-decoration: underline;
+    text-underline-offset: var(--underline-offset);
+    transition: color var(--duration-fast) var(--ease-out);
+
+    &:active {
+      opacity: var(--opacity-half);
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    a:not([data-intent], .pressable):hover {
+      color: var(--color-invert-1);
+    }
+  }
+
+  :focus-visible {
+    outline: var(--outline-focus);
+    outline-offset: var(--outline-offset);
+  }
+}

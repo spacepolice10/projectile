@@ -1,0 +1,167 @@
+@layer base {
+  :where(input[type="checkbox"], input[type="radio"]) {
+    appearance: none;
+    position: relative;
+    display: inline-grid;
+    place-content: center;
+    flex: none;
+    vertical-align: middle;
+    inline-size: var(--checkable-size);
+    block-size: var(--checkable-size);
+    background-color: var(--color-1);
+    border: var(--border-strong);
+    cursor: pointer;
+    touch-action: manipulation;
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out);
+
+    &::before {
+      content: "";
+      display: block;
+      transform: scale(0);
+      background-color: var(--color-1);
+    }
+
+    &:checked,
+    &:indeterminate {
+      background-color: var(--color-focus);
+      border-color: var(--color-focus);
+
+      &::before {
+        transform: scale(1);
+      }
+    }
+
+    &:focus-visible {
+      outline: var(--outline-focus);
+      outline-offset: var(--outline-offset);
+    }
+
+    &:active:not(:disabled) {
+      transform: scale(var(--scale-press));
+    }
+
+    &:disabled {
+      opacity: var(--opacity-half);
+      cursor: not-allowed;
+    }
+  }
+
+  :where(input[type="checkbox"]:not([role="switch"])) {
+    border-radius: var(--radius-subtle);
+
+    &::before {
+      inline-size: var(--checkable-mark-size);
+      block-size: var(--checkable-mark-size);
+      clip-path: polygon(14% 48%, 0 62%, 42% 100%, 100% 24%, 85% 10%, 40% 72%);
+    }
+
+    &:indeterminate::before {
+      clip-path: inset(38% 8% round var(--border-width));
+    }
+  }
+
+  :where(input[type="radio"]) {
+    border-radius: var(--radius-full);
+
+    &::before {
+      inline-size: var(--checkable-dot-size);
+      block-size: var(--checkable-dot-size);
+      border-radius: var(--radius-full);
+    }
+  }
+
+  :where(input[type="checkbox"][role="switch"]) {
+    justify-content: start;
+    inline-size: var(--switch-inline-size);
+    block-size: var(--checkable-size);
+    padding-inline: var(--switch-padding);
+    border-radius: var(--radius-full);
+    background-color: var(--color-3);
+    border: var(--border-subtle);
+
+    &::before {
+      inline-size: var(--switch-thumb-size);
+      block-size: var(--switch-thumb-size);
+      border-radius: var(--radius-full);
+      background-color: var(--color-1);
+      box-shadow: var(--shadow-subtle);
+      transform: translateX(0);
+    }
+
+    &:checked {
+      background-color: var(--color-focus);
+      border-color: var(--color-focus);
+
+      &::before {
+        transform: translateX(var(--switch-travel));
+      }
+    }
+
+    &:dir(rtl):checked::before {
+      transform: translateX(calc(var(--switch-travel) * -1));
+    }
+  }
+
+  :where(label:has(> input:is([type="checkbox"], [type="radio"]))) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-h-half);
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+
+    &:has(> input:disabled) {
+      opacity: var(--opacity-half);
+      cursor: not-allowed;
+    }
+  }
+
+  :where(input:is([type="checkbox"], [type="radio"]) + label) {
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  :where(input:is([type="checkbox"], [type="radio"]):disabled + label) {
+    opacity: var(--opacity-half);
+    cursor: not-allowed;
+  }
+
+  :where([role="radiogroup"]) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-v) var(--space-h);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    :where(input[type="checkbox"], input[type="radio"]):hover:not(:disabled, :checked, :indeterminate) {
+      border-color: var(--color-invert-2);
+      background-color: var(--color-2);
+    }
+
+    :where(input[type="checkbox"][role="switch"]):hover:not(:disabled, :checked) {
+      background-color: var(--color-4);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :where(input[type="checkbox"], input[type="radio"]) {
+      transition:
+        background-color var(--duration-fast) var(--ease-out),
+        border-color var(--duration-fast) var(--ease-out),
+        transform var(--duration-press) var(--ease-out);
+
+      &::before {
+        transition: transform var(--duration-press) var(--ease-out);
+      }
+    }
+  }
+
+  @media (pointer: coarse) {
+    :where(label:has(> input:is([type="checkbox"], [type="radio"]))) {
+      min-block-size: var(--coarse-target);
+    }
+  }
+}

@@ -1,0 +1,105 @@
+@layer base {
+  :where(select) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-h-half);
+    max-inline-size: 100%;
+    min-block-size: var(--control-height);
+    padding-block: var(--space-v-half);
+    padding-inline: var(--space-h);
+    border: var(--border-subtle);
+    border-radius: var(--radius-base);
+    background-color: var(--color-1);
+    color: var(--color-invert-1);
+    cursor: pointer;
+    touch-action: manipulation;
+    transition:
+      border-color var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out);
+
+    &:focus-visible {
+      outline: var(--outline-focus);
+      outline-offset: var(--outline-offset);
+      border-color: var(--color-focus);
+    }
+
+    &:user-invalid {
+      border-color: var(--color-invert-negative);
+
+      &:focus-visible {
+        outline-color: var(--color-invert-negative);
+      }
+    }
+
+    &:disabled {
+      opacity: var(--opacity-half);
+      background-color: var(--color-2);
+      cursor: not-allowed;
+    }
+  }
+
+  @supports (appearance: base-select) {
+    :where(select:not([multiple])) {
+      &,
+      &::picker(select) {
+        appearance: base-select;
+      }
+
+      &::picker(select) {
+        box-sizing: border-box;
+        min-inline-size: anchor-size(inline);
+        margin-block: var(--space-v-half);
+        padding-block: var(--space-v-half);
+        padding-inline: var(--space-h-half);
+        border: var(--border-subtle);
+        border-radius: var(--radius-base);
+        background-color: var(--color-1);
+        color: var(--color-invert-1);
+        box-shadow: var(--shadow-medium);
+        opacity: var(--opacity-none);
+        transition:
+          opacity var(--duration-fast) var(--ease-out),
+          display var(--duration-fast) allow-discrete,
+          overlay var(--duration-fast) allow-discrete;
+      }
+
+      &:open::picker(select) {
+        opacity: var(--opacity-full);
+
+        @starting-style {
+          opacity: var(--opacity-none);
+        }
+      }
+
+      & option {
+        padding-block: var(--space-v-half);
+        padding-inline: var(--space-h-half);
+        border-radius: var(--radius-subtle);
+      }
+
+      & option:checked {
+        background-color: var(--color-2);
+        font-weight: var(--font-weight-medium);
+      }
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      :where(select:not([multiple])) option:hover {
+        background-color: var(--color-2);
+      }
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    :where(select):hover:not(:disabled, :focus-visible) {
+      border-color: var(--border-color-hover);
+      background-color: var(--color-2);
+    }
+  }
+
+  @media (pointer: coarse) {
+    :where(select) {
+      min-block-size: var(--coarse-target);
+    }
+  }
+}

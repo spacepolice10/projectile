@@ -11,10 +11,15 @@
     --color-invert-2: light-dark(oklch(0.22 0.010 80), oklch(0.86 0.014 82));
     --color-invert-3: light-dark(oklch(0.42 0.014 80), oklch(0.72 0.018 82));
     --color-invert-4: light-dark(oklch(0.62 0.016 80), oklch(0.58 0.020 82));
+    --color-invert-1-hover: color-mix(in oklch, var(--color-invert-1) 86%, var(--color-1));
+    --color-invert-1-active: color-mix(in oklch, var(--color-invert-1) 76%, var(--color-1));
 
     /* Accents & focus */
     --color-accent-1: light-dark(oklch(0.743 0.123 241), oklch(0.82 0.11 241));
     --color-accent-1-subtle: light-dark(oklch(0.92 0.06 241), oklch(0.34 0.09 241));
+    --color-accent-1-fg: light-dark(var(--color-invert-1), var(--color-1));
+    --color-accent-1-hover: color-mix(in oklch, var(--color-accent-1) 88%, var(--color-invert-1));
+    --color-accent-1-active: color-mix(in oklch, var(--color-accent-1) 78%, var(--color-invert-1));
     --color-accent-2: light-dark(oklch(0.775 0.154 56), oklch(0.84 0.14 56));
     --color-accent-2-subtle: light-dark(oklch(0.92 0.08 56), oklch(0.35 0.10 56));
     --color-focus: light-dark(oklch(0.50 0.12 241), oklch(0.82 0.11 241));
@@ -24,6 +29,8 @@
     --color-negative: light-dark(oklch(0.742 0.133 35), oklch(0.40 0.10 35));
     --color-invert-positive: light-dark(oklch(0.153 0.291 143), oklch(0.95 0.05 143));
     --color-invert-negative: light-dark(oklch(0.20 0.133 35), oklch(0.95 0.03 35));
+    --color-negative-hover: color-mix(in oklch, var(--color-negative) 88%, var(--color-invert-negative));
+    --color-negative-active: color-mix(in oklch, var(--color-negative) 78%, var(--color-invert-negative));
 
     /* Spacing — derived from vertical (block) and horizontal (inline) base units */
     --space-v: 1ch;
@@ -43,12 +50,57 @@
     --space-v-8: calc(var(--space-v) * 8);
     --space-h-8: calc(var(--space-h) * 8);
 
-    /* Minimum interactive target for coarse/touch pointers */
-    --coarse-target: 2.75rem;
+    /* Layout */
+    --container-xs: 30rem;
+    --container-sm: 40rem;
+    --container-md: 48rem;
+    --container-lg: 50rem;
+    --container-xl: 80rem;
+    --container-full: 100%;
+    --container-gutter: var(--space-h);
+    --container-breakout-offset: var(--space-h-4);
 
-    /* Borders & elevation */
-    --border-subtle: 1px solid color-mix(in oklch, var(--color-invert-4) 18%, transparent);
-    --border-strong: 1px solid color-mix(in oklch, var(--color-invert-2) 45%, transparent);
+    --grid-min-inline: 14rem;
+    --auto-grid-column-width: 24rem;
+    --sidebar-inline: 20rem;
+    --sidebar-content-min: 50%;
+    --sidebar-content-grow: 999;
+
+    --gap-none: 0;
+    --gap-xs: var(--space-v-half);
+    --gap-sm: var(--space-v);
+    --gap-md: var(--space-v-2);
+    --gap-lg: var(--space-v-4);
+
+    /* Controls */
+    --coarse-target: 2.75rem;
+    --control-height-sm: calc(var(--space-v-2) + var(--space-v-half));
+    --control-height: calc(var(--space-v-3) + var(--space-v-half));
+    --control-height-lg: var(--space-v-5);
+    --textarea-min-block: 4lh;
+    --textarea-max-block: 18lh;
+
+    /* Checkable controls */
+    --checkable-size: 1.25em;
+    --checkable-mark-size: calc(var(--checkable-size) * 0.58);
+    --checkable-dot-size: calc(var(--checkable-size) * 0.42);
+    --switch-inline-size: calc(var(--checkable-size) * 1.8);
+    --switch-padding: calc(var(--checkable-size) * 0.12);
+    --switch-thumb-size: calc(var(--checkable-size) * 0.68);
+    --switch-travel: calc(
+      var(--switch-inline-size) - var(--switch-thumb-size) - var(--switch-padding) * 2 - var(--border-width) * 2
+    );
+
+    /* Borders, outlines & elevation */
+    --border-width: 1px;
+    --border-color-hover: color-mix(in oklch, var(--color-invert-3) 50%, transparent);
+    --border-subtle: var(--border-width) solid color-mix(in oklch, var(--color-invert-4) 18%, transparent);
+    --border-strong: var(--border-width) solid color-mix(in oklch, var(--color-invert-2) 45%, transparent);
+    --border-transparent: var(--border-width) solid transparent;
+    --border-danger: var(--border-width) solid color-mix(in oklch, var(--color-invert-negative) 28%, transparent);
+
+    --outline-focus: 2px solid var(--color-focus);
+    --outline-offset: 2px;
 
     --shadow-subtle: 0 0 0 1px light-dark(oklch(0 0 none / 0.04), oklch(1 0 none / 0.05));
     --shadow-medium: 0 3px 12px light-dark(oklch(0 0 none / 0.10), oklch(0 0 none / 0.28));
@@ -61,9 +113,10 @@
     --radius-full: 9999px;
 
     /* Opacity */
-    --opacity-full: 1;
-    --opacity-half: 0.5;
+    --opacity-none: 0;
     --opacity-quarter: 0.25;
+    --opacity-half: 0.5;
+    --opacity-full: 1;
 
     /* Z-index — backdrop < dialog < dropdown < toast */
     --z-dialog-backdrop: 1;
@@ -77,6 +130,7 @@
 
     --line-height-body: 1.5;
     --line-height-heading: 1.2;
+    --underline-offset: 0.15em;
 
     --font-size-2xl: clamp(1.875rem, 1.58rem + 1.46vw, 2.75rem);
     --font-size-xl: clamp(1.375rem, 1.25rem + 0.625vw, 1.75rem);
@@ -88,6 +142,13 @@
     --font-weight-regular: 400;
     --font-weight-medium: 600;
     --font-weight-strong: 800;
+
+    /* Motion */
+    --duration-fast: 120ms;
+    --duration-press: 140ms;
+    --scale-press: 0.97;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   }
 
   [data-theme="light"] {
