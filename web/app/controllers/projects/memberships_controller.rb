@@ -2,7 +2,7 @@ class Projects::MembershipsController < ApplicationController
   include ProjectAuthorization
 
   before_action :set_project
-  before_action :require_project_creator
+  before_action :require_project_update
   before_action :set_membership, only: %i[ update destroy ]
 
   def create

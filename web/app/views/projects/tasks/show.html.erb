@@ -7,9 +7,11 @@
   <p>Status: <%= @task.completed? ? "Completed" : "Open" %></p>
   <%= @task.body %>
 
-  <% if project_contributor_or_creator? %>
+  <% if current_project_membership.allowed_update_record?(@record) %>
     <%= button_to @task.completed? ? "Reopen" : "Complete", project_task_path(@project, @record), method: :patch, params: { task: { completed: !@task.completed? } } %>
     <%= link_to "Edit task", edit_project_task_path(@project, @record) %>
+  <% end %>
+  <% if current_project_membership.allowed_destroy_record?(@record) %>
     <%= button_to "Delete task", project_task_path(@project, @record), method: :delete, form: { data: { turbo_confirm: "Delete this task?" } } %>
   <% end %>
 </main>

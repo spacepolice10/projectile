@@ -32,10 +32,6 @@ class Project < ApplicationRecord
     user&.id ? where(id: ProjectMembership.follower.where(user: user).select(:project_id)) : none
   end
 
-  def permissions_of(user)
-    Permissions.new(self, user)
-  end
-
   private
     def create_creator_membership
       project_memberships.create!(user: user, role: :creator)

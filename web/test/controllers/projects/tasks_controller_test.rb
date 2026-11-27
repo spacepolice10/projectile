@@ -115,7 +115,7 @@ class Projects::TasksControllerTest < ActionDispatch::IntegrationTest
     assert_not record.task.reload.completed?
   end
 
-  test "contributors can create tasks and update and delete another member's task" do
+  test "contributors can collaborate but only delete their own tasks" do
     shared_record = create_task
     @project.project_memberships.create!(user: users(:two), role: :contributor)
     sign_out
@@ -130,10 +130,23 @@ class Projects::TasksControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to project_task_path(@project, shared_record)
     assert shared_record.task.reload.completed?
 
+    get project_task_path(@project, shared_record)
+    assert_select "button", text: "Delete task", count: 0
     delete project_task_path(@project, shared_record)
+    assert_response :not_found
+    assert Record.exists?(shared_record.id)
+
+    delete project_task_path(@project, record)
     assert_redirected_to project_tasks_path(@project)
-    assert_not Record.exists?(shared_record.id)
-    assert Record.exists?(record.id)
+    assert_not Record.exists?(record.id)
+
+    post project_tasks_path(@project), params: { task: { body: "Another contributor task" } }
+    record = @project.records.tasks.find_by!(user: users(:two))
+    sign_in_as @user
+    delete project_task_path(@project, record)
+    assert_redirected_to project_tasks_path(@project)
+    assert_not Record.exists?(record.id)
+    assert Record.exists?(shared_record.id)
   end
 
   test "a task cannot be accessed through another project" do

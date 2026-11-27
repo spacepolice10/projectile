@@ -10,6 +10,27 @@ class ProjectMembership < ApplicationRecord
 
   before_destroy :protect_creator_membership
 
+  def allowed_update_project?
+    creator?
+  end
+
+  def allowed_destroy_project?
+    creator?
+  end
+
+  def allowed_create_record?
+    creator? || contributor?
+  end
+
+  def allowed_update_record?(record)
+    record.project_id == project_id && allowed_create_record?
+  end
+
+  def allowed_destroy_record?(record)
+    record.project_id == project_id &&
+      (creator? || (contributor? && record.user_id == user_id))
+  end
+
   private
     def creator_role_matches_author
       return unless project && user_id

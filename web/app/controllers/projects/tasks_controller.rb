@@ -2,9 +2,11 @@ class Projects::TasksController < ApplicationController
   include ProjectAuthorization
 
   before_action :set_project
-  before_action :require_project_member, only: %i[ index show ]
-  before_action :require_project_contributor_or_creator, except: %i[ index show ]
+  before_action :require_project_member
+  before_action :require_record_create, only: %i[ new create ]
   before_action :set_record, only: %i[ show edit update destroy ]
+  before_action :require_record_update, only: %i[ edit update ]
+  before_action :require_record_destroy, only: :destroy
 
   def index
     @records = @project.records.tasks.includes(recordable: :rich_text_body).order(created_at: :desc)

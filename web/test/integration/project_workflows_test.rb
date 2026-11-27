@@ -25,7 +25,7 @@ class ProjectWorkflowsTest < ActionDispatch::IntegrationTest
     sign_in_as(follower)
     get project_path(project)
     assert_response :success
-    assert_nil project.permissions_of(follower).membership
+    assert_nil project.project_memberships.find_by(user: follower)
     assert_not_includes Project.joined_by(follower), project
     assert_select "h1", text: "Workspace"
     assert_select "img[src=?]", project_avatar_path(project)
