@@ -256,8 +256,8 @@ class ProjectWorkflowsTest < ActionDispatch::IntegrationTest
     get root_path
     assert_response :success
     assert_select "h1", "Projects"
-    assert_select "nav.tabbar button[commandfor=?][command=?][aria-label=?] i.icon[style*='--icon-plus']", "tabbar_dialog", "show-modal", "Open"
-    assert_select "dialog#tabbar_dialog[closedby=any] > *", count: 0
+    assert_select "nav[aria-label='Your projects'] a[href=?] img", project_path(mine)
+    assert_select "nav[aria-label='Your projects'] a[href=?]", new_project_path
     assert_select "a", text: "Profile"
     assert_select "button", text: "Sign out"
     assert_select "a[href=?]", project_path(mine), text: "Mine"

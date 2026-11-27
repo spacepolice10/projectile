@@ -1,4 +1,17 @@
 @layer components {
+  .contained-dialog-backdrop {
+    position: absolute;
+    inset: var(--gap-none);
+    z-index: var(--z-dialog-backdrop);
+  }
+
+  .project-sidebar > dialog.dialog {
+    position: absolute;
+    inline-size: var(--container-full);
+    max-block-size: var(--container-full);
+    box-shadow: var(--shadow-none);
+  }
+
   dialog.dialog {
     position: fixed;
     z-index: var(--z-dialog);

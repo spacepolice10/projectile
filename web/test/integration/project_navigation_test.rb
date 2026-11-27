@@ -1,0 +1,84 @@
+require "test_helper"
+
+class ProjectNavigationTest < ActionDispatch::IntegrationTest
+  test "navigation follows project work and respects membership when switching projects" do
+    owner = users(:one)
+    visitor = users(:two)
+    project = owner.projects.create!(name: "Shared workspace", visibility: :public)
+    private_project = owner.projects.create!(name: "Private workspace")
+    task = project.records.create!(user: owner, recordable: Task.new(body: "Plan launch"))
+    note = project.records.create!(user: owner, recordable: Note.new(name: "Launch notes"))
+
+    sign_in_as owner
+    get root_path
+    assert_response :success
+    assert_select ".project-layout[data-mobile-view='navigation']"
+    assert_select ".project-sidebar > nav.tabbar", count: 1
+    assert_select "body > nav.tabbar", count: 0
+    assert_select "nav[aria-label='Your projects'] a[href=?][aria-label=?]", project_path(project), project.name do
+      assert_select "img"
+      assert_select "span", count: 0
+    end
+    assert_select "nav[aria-label='Your projects'] a[href=?] img", project_path(private_project)
+    get new_project_path
+    assert_response :success
+    assert_select ".project-layout[data-mobile-view='content']"
+    assert_select ".project-sidebar > nav.tabbar", count: 1
+    assert_select "nav[aria-label='Your projects'] a[href=?]", project_path(private_project)
+
+    [
+      [project_path(project), project_path(project, view: "content")],
+      [project_path(project, view: "content"), project_path(project, view: "content")],
+      [project_tasks_path(project), project_tasks_path(project)],
+      [project_notes_path(project), project_notes_path(project)],
+      [project_task_path(project, task), project_tasks_path(project)],
+      [edit_project_task_path(project, task), project_tasks_path(project)],
+      [project_record_messages_path(project, task), project_tasks_path(project)],
+      [project_note_path(project, note), project_notes_path(project)],
+      [project_record_messages_path(project, note), project_notes_path(project)]
+    ].each do |path, selected_path|
+      get path
+      assert_response :success
+      assert_select ".project-layout[data-mobile-view=?]", path == project_path(project) ? "navigation" : "content"
+      assert_select "nav[aria-label='Project'] a[aria-current='page'][href=?]", selected_path
+      assert_select "nav[aria-label='Your projects'] a[href=?]", project_path(private_project)
+      assert_select ".project-sidebar a[href=?]", edit_project_path(project)
+      assert_select ".project-sidebar > nav.tabbar", count: 1 do
+        assert_select "button[data-action='contained-dialog#open'][aria-controls='tabbar_dialog']", count: 1
+      end
+      assert_select ".project-sidebar > dialog#tabbar_dialog[data-contained-dialog-target='dialog']", count: 1
+      assert_select "body > nav.tabbar, .project-content nav.tabbar", count: 0
+    end
+
+    get project_notes_path(project)
+    assert_select ".project-content a[href=?]", project_path(project)
+    get project_path(project)
+    assert_select ".project-layout[data-mobile-view='navigation']"
+
+    get project_path(private_project)
+    assert_select "nav[aria-label='Your projects'] a[aria-current='true'][href=?]", project_path(private_project)
+
+    sign_in_as visitor
+    get root_path
+    assert_select "nav[aria-label='Your projects'] a[href=?] img", project_path(project)
+    assert_select "nav[aria-label='Your projects'] a[href=?]", project_path(private_project), count: 0
+    get project_path(project)
+    assert_select "nav[aria-label='Your projects'] a[href=?]", project_path(private_project), count: 0
+    assert_select "nav[aria-label='Project'] a", count: 1
+    assert_select ".project-sidebar a[href=?]", edit_project_path(project), count: 0
+
+    post project_following_path(project)
+    follow_redirect!
+    assert_select "nav[aria-label='Project'] a[href=?]", project_tasks_path(project)
+    get project_tasks_path(project)
+    assert_response :success
+    assert_select "nav[aria-label='Project'] a[aria-current='page'][href=?]", project_tasks_path(project)
+
+    delete project_following_path(project)
+    follow_redirect!
+    assert_select "nav[aria-label='Your projects'] a[href=?] img", project_path(project)
+    assert_select "nav[aria-label='Project'] a[href=?]", project_tasks_path(project), count: 0
+    get project_tasks_path(project)
+    assert_response :not_found
+  end
+end

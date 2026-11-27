@@ -11,14 +11,14 @@
     --color-invert-2: light-dark(oklch(0.22 0.010 80), oklch(0.86 0.014 82));
     --color-invert-3: light-dark(oklch(0.42 0.014 80), oklch(0.72 0.018 82));
     --color-invert-4: light-dark(oklch(0.62 0.016 80), oklch(0.58 0.020 82));
-    --color-invert-1-hover: color-mix(in oklch, var(--color-invert-1) 86%, var(--color-1));
+    --color-invert-1-hovered: color-mix(in oklch, var(--color-invert-1) 86%, var(--color-1));
     --color-invert-1-active: color-mix(in oklch, var(--color-invert-1) 76%, var(--color-1));
 
     /* Accents & focus */
     --color-accent-1: light-dark(oklch(0.743 0.123 241), oklch(0.82 0.11 241));
     --color-accent-1-subtle: light-dark(oklch(0.92 0.06 241), oklch(0.34 0.09 241));
-    --color-accent-1-fg: light-dark(var(--color-invert-1), var(--color-1));
-    --color-accent-1-hover: color-mix(in oklch, var(--color-accent-1) 88%, var(--color-invert-1));
+    --color-accent-1-fg: light-dark(oklch(0.30 0.10 241), oklch(0.32 0.09 241));
+    --color-accent-1-hovered: color-mix(in oklch, var(--color-accent-1) 88%, var(--color-invert-1));
     --color-accent-1-active: color-mix(in oklch, var(--color-accent-1) 78%, var(--color-invert-1));
     --color-accent-2: light-dark(oklch(0.775 0.154 56), oklch(0.84 0.14 56));
     --color-accent-2-subtle: light-dark(oklch(0.92 0.08 56), oklch(0.35 0.10 56));
@@ -29,16 +29,16 @@
     --color-negative: light-dark(oklch(0.742 0.133 35), oklch(0.40 0.10 35));
     --color-invert-positive: light-dark(oklch(0.153 0.291 143), oklch(0.95 0.05 143));
     --color-invert-negative: light-dark(oklch(0.20 0.133 35), oklch(0.95 0.03 35));
-    --color-negative-hover: color-mix(in oklch, var(--color-negative) 88%, var(--color-invert-negative));
+    --color-negative-hovered: color-mix(in oklch, var(--color-negative) 88%, var(--color-invert-negative));
     --color-negative-active: color-mix(in oklch, var(--color-negative) 78%, var(--color-invert-negative));
 
-    /* Linen canvas background */
-    --linen-canvas: light-dark(oklch(0.97 0.004 80), oklch(0.24 0.007 82));
-    --linen-pattern: url("linen.svg");
-    --linen-tile-size: 256px;
-    --background-linen:
-      var(--linen-pattern) 0 0 / var(--linen-tile-size) var(--linen-tile-size) repeat,
-      var(--linen-canvas);
+    /* Linen-cloth canvas background */
+    --linen-cloth-canvas: light-dark(oklch(0.965 0.005 80), oklch(0.24 0.007 82));
+    --linen-cloth-pattern: url("linen-cloth.webp");
+    --linen-cloth-tile-size: 128px;
+    --background-linen-cloth:
+      var(--linen-cloth-pattern) 0 0 / var(--linen-cloth-tile-size) var(--linen-cloth-tile-size) repeat,
+      var(--linen-cloth-canvas);
 
     /* Spacing — derived from vertical (block) and horizontal (inline) base units */
     --space-v: 1ch;
@@ -92,68 +92,76 @@
     --checkable-size: 1.25em;
     --checkable-mark-size: calc(var(--checkable-size) * 0.58);
     --checkable-dot-size: calc(var(--checkable-size) * 0.42);
-    --switch-inline-size: calc(var(--checkable-size) * 1.8);
-    --switch-padding: calc(var(--checkable-size) * 0.12);
-    --switch-thumb-size: calc(var(--checkable-size) * 0.68);
-    --switch-travel: calc(
-      var(--switch-inline-size) - var(--switch-thumb-size) - var(--switch-padding) * 2 - var(--border-width) * 2
-    );
+    --switch-inline-size: calc(var(--checkable-size) * 2);
+    --switch-padding: calc(var(--checkable-size) * 0.11);
+    --switch-thumb-size: calc(var(--checkable-size) - var(--switch-padding) * 2);
+    --switch-travel: calc(var(--switch-inline-size) - var(--switch-thumb-size) - var(--switch-padding) * 2);
+    --switch-spin: 140deg;
+    --switch-well: light-dark(oklch(0.8 0.01 80), oklch(0.16 0.005 82));
+    --switch-knob: light-dark(oklch(0.995 0.002 80), oklch(0.96 0.006 82));
 
     /* Borders, outlines & elevation */
     --border-width: 1px;
-    --border-color-hover: color-mix(in oklch, var(--color-invert-3) 50%, transparent);
+    --border-color-hovered: color-mix(in oklch, var(--color-invert-3) 50%, transparent);
     --border-subtle: var(--border-width) solid color-mix(in oklch, var(--color-invert-4) 18%, transparent);
     --border-strong: var(--border-width) solid color-mix(in oklch, var(--color-invert-2) 45%, transparent);
     --border-transparent: var(--border-width) solid transparent;
-    --border-danger: var(--border-width) solid color-mix(in oklch, var(--color-invert-negative) 32%, transparent);
-    --border-pressable: var(--border-width) solid light-dark(oklch(0 0 none / 0.10), oklch(1 0 none / 0.11));
-    --border-pressable-primary: var(--border-width) solid light-dark(oklch(0 0 none / 0.18), oklch(1 0 none / 0.16));
-    --border-pressable-accent: var(--border-width) solid light-dark(oklch(0 0 none / 0.12), oklch(1 0 none / 0.14));
+    --border-pressable: var(--border-width) solid light-dark(
+      color-mix(in oklch, var(--color-2), oklch(0 0 none) 12%),
+      color-mix(in oklch, var(--color-2), oklch(1 0 none) 12%)
+    );
+    --border-pressable-primary: var(--border-width) solid color-mix(in oklch, var(--color-invert-1), oklch(0 0 none) 10%);
+    --border-pressable-accent: var(--border-width) solid color-mix(in oklch, var(--color-accent-1), oklch(0 0 none) 10%);
+    --border-danger: var(--border-width) solid color-mix(in oklch, var(--color-negative), oklch(0 0 none) 10%);
 
     --outline-focus: 2px solid var(--color-focus);
     --outline-offset: 2px;
 
+    /* Shadows — Tabler-inspired unified elevation scale */
+    --shadow-color: light-dark(oklch(0.18 0.012 280 / 0.4), oklch(0 0 none));
     --shadow-none: none;
-    --shadow-subtle: 0 0 0 1px light-dark(oklch(0 0 none / 0.04), oklch(1 0 none / 0.05));
-    --shadow-medium: 0 3px 12px light-dark(oklch(0 0 none / 0.10), oklch(0 0 none / 0.28));
-    --shadow-strong: 0 6px 18px light-dark(oklch(0 0 none / 0.18), oklch(0 0 none / 0.42));
+    --shadow-xs: 0 1px 2px 0 color-mix(in oklch, var(--shadow-color) 12.5%, transparent);
+    --shadow-sm:
+      0 1px 3px 0 color-mix(in oklch, var(--shadow-color) 25%, transparent),
+      0 1px 2px 0 color-mix(in oklch, var(--shadow-color) 15%, transparent);
+    --shadow-md:
+      0 2px 4px -1px color-mix(in oklch, var(--shadow-color) 15%, transparent),
+      0 4px 6px -1px color-mix(in oklch, var(--shadow-color) 20%, transparent);
+    --shadow-lg:
+      0 4px 6px -2px color-mix(in oklch, var(--shadow-color) 12.5%, transparent),
+      0 10px 15px -3px color-mix(in oklch, var(--shadow-color) 20%, transparent);
+    --shadow-inset: inset 0 1px 2px color-mix(in oklch, var(--shadow-color) 18.75%, transparent);
+    --shadow-overlay:
+      0 2px 4px 0 color-mix(in oklch, var(--shadow-color) 10%, transparent),
+      0 5px 8px 0 color-mix(in oklch, var(--shadow-color) 10%, transparent),
+      0 10px 18px 0 color-mix(in oklch, var(--shadow-color) 7.5%, transparent),
+      0 24px 48px 0 color-mix(in oklch, var(--shadow-color) 7.5%, transparent),
+      0 0 0 1px color-mix(in oklch, var(--shadow-color) 25%, transparent);
 
-    /* Subtle tactile button surfaces & hairline highlights */
-    --surface-sheen-none: none;
-    --surface-sheen: linear-gradient(
-      to bottom,
-      light-dark(oklch(1 0 none / 0.28), oklch(1 0 none / 0.05)),
-      transparent
-    );
-    --surface-sheen-filled: linear-gradient(
-      to bottom,
-      light-dark(oklch(1 0 none / 0.08), oklch(1 0 none / 0.08)),
-      transparent
-    );
-    --surface-sheen-active: linear-gradient(
-      to bottom,
-      light-dark(oklch(0 0 none / 0.04), oklch(0 0 none / 0.10)),
-      transparent
-    );
+    --text-shadow-raised:
+      0 -1px 0 color-mix(in oklch, oklch(1 0 none) 18%, transparent),
+      0 1px 1px color-mix(in oklch, var(--shadow-color) 45%, transparent);
+    --shadow-subtle: var(--shadow-xs);
+    --shadow-medium: var(--shadow-md);
+    --shadow-strong: var(--shadow-lg);
+    --shadow-inputable: var(--shadow-xs);
+    --shadow-dropdown: var(--shadow-overlay);
 
-    --shadow-pressable:
-      inset 0 1px 0 light-dark(oklch(1 0 none / 0.65), oklch(1 0 none / 0.08)),
-      0 1px 1px light-dark(oklch(0 0 none / 0.05), oklch(0 0 none / 0.18));
-    --shadow-pressable-hover:
-      inset 0 1px 0 light-dark(oklch(1 0 none / 0.80), oklch(1 0 none / 0.12)),
-      0 1px 2px light-dark(oklch(0 0 none / 0.07), oklch(0 0 none / 0.22));
-    --shadow-pressable-filled:
-      inset 0 1px 0 light-dark(oklch(1 0 none / 0.14), oklch(1 0 none / 0.12)),
-      0 1px 1px light-dark(oklch(0 0 none / 0.08), oklch(0 0 none / 0.20));
-    --shadow-pressable-filled-hover:
-      inset 0 1px 0 light-dark(oklch(1 0 none / 0.20), oklch(1 0 none / 0.16)),
-      0 1px 2px light-dark(oklch(0 0 none / 0.10), oklch(0 0 none / 0.24));
-    --shadow-pressable-active:
-      inset 0 1px 2px light-dark(oklch(0 0 none / 0.08), oklch(0 0 none / 0.24));
+    --surface-gradient-none: none;
+    --surface-gradient: linear-gradient(180deg, oklch(1 0 none / 0.12), transparent);
+    --header-face: var(--color-1);
+    --header-gradient: linear-gradient(
+      180deg,
+      color-mix(in oklch, var(--header-face), oklch(1 0 none) 4%),
+      var(--header-face) 55%,
+      color-mix(in oklch, var(--header-face), oklch(0 0 none) 8%)
+    );
+    --header-edge: var(--border-width) solid color-mix(in oklch, var(--header-face), oklch(0 0 none) 16%);
+    --shadow-pressable-active: var(--shadow-inset);
 
     /* Radii */
     --radius-subtle: 6px;
-    --radius-base: 12px;
+    --radius-base: 8px;
     --radius-strong: 18px;
     --radius-full: 9999px;
 
@@ -202,5 +210,21 @@
 
   [data-theme="dark"] {
     color-scheme: dark;
+  }
+
+  /* Set on the control, not :root, so --surface resolves to that control's face. */
+  :where(
+    button,
+    input:is([type="submit"], [type="button"], [type="reset"], [type="file"]),
+    [role="button"],
+    a:is([data-intent], .pressable),
+    .pressable,
+    [data-upload],
+    input[type="checkbox"][role="switch"]
+  ) {
+    --shadow-raised:
+      inset 0 1px 0 0 color-mix(in oklch, var(--surface, var(--color-2)), oklch(1 0 none) 18%),
+      inset 0 -1px 0 0 color-mix(in oklch, var(--surface, var(--color-2)), oklch(0 0 none) 4%),
+      var(--shadow-inputable);
   }
 }

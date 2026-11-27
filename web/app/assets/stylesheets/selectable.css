@@ -10,6 +10,7 @@
     border: var(--border-subtle);
     border-radius: var(--radius-base);
     background-color: var(--color-1);
+    box-shadow: var(--shadow-inputable);
     color: var(--color-invert-1);
     cursor: pointer;
     touch-action: manipulation;
@@ -55,7 +56,7 @@
         border-radius: var(--radius-base);
         background-color: var(--color-1);
         color: var(--color-invert-1);
-        box-shadow: var(--shadow-medium);
+        box-shadow: var(--shadow-dropdown);
         opacity: var(--opacity-none);
         transition:
           opacity var(--duration-fast) var(--ease-out),
@@ -92,7 +93,7 @@
 
   @media (hover: hover) and (pointer: fine) {
     :where(select):hover:not(:disabled, :focus-visible) {
-      border-color: var(--border-color-hover);
+      border-color: var(--border-color-hovered);
       background-color: var(--color-2);
     }
   }
