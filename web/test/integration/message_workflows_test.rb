@@ -79,7 +79,7 @@ class MessageWorkflowsTest < ActionDispatch::IntegrationTest
     owner = users(:one)
     project = owner.projects.create!(name: "Workspace")
     other = owner.projects.create!(name: "Other workspace")
-    note = project.records.create!(user: owner, recordable: Note.new(title: "Plan"))
+    note = project.records.create!(user: owner, recordable: Note.new(name: "Plan"))
     task = project.records.create!(user: owner, recordable: Task.new(body: "Task"))
     message = note.messages.create!(user: owner, body: "<p>Note discussion</p>")
 
