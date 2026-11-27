@@ -1,6 +1,6 @@
 <% content_for(:title, "Welcome · Projectile") %>
 
-<main class="onboarding">
+<main>
   <header>
     <p>Welcome to Projectile</p>
     <h1>What should we call you?</h1>
@@ -16,11 +16,11 @@
   <% end %>
 
   <%= form_with model: @user, url: onboarding_path, method: :patch do |form| %>
-    <div class="onboarding-field">
+    <div>
       <%= form.label :name, "Your name" %>
       <%= form.text_field :name, required: true, autofocus: true, autocomplete: "name", maxlength: 240 %>
     </div>
-    <div class="onboarding-field">
+    <div>
       <%= form.label :avatar, "Photo (optional)" %>
       <%= avatar @user, size: 80, fresh: true %>
       <%= form.file_field :avatar, accept: Avatarable::CONTENT_TYPES.join(","), aria: { describedby: "avatar-hint" } %>
