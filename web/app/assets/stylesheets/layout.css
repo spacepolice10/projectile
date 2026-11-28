@@ -1,9 +1,13 @@
 @layer layout {
+  :where([data-layout]) {
+    --layout-gap: initial;
+  }
+
   :where([data-container-size]) {
     --container-size: var(--container-xl);
 
     display: block;
-    inline-size: min(var(--container-full), var(--container-size));
+    inline-size: min(100%, var(--container-size));
     margin-inline: auto;
     padding-inline: var(--container-gutter);
     container-type: inline-size;
@@ -30,7 +34,7 @@
   }
 
   :where([data-container-size="full"]) {
-    --container-size: var(--container-full);
+    --container-size: 100%;
   }
 
   :where([data-layout="column"]) {
@@ -51,7 +55,7 @@
     display: grid;
     grid-template-columns: repeat(
       auto-fill,
-      minmax(min(var(--container-full), var(--grid-min-inline)), 1fr)
+      minmax(min(100%, 14rem), 1fr)
     );
     gap: var(--layout-gap, var(--space-v) var(--space-h-half));
     align-items: stretch;
@@ -59,7 +63,7 @@
 
   :where([data-layout="auto-grid"]) {
     display: block;
-    column-width: var(--auto-grid-column-width);
+    column-width: 24rem;
     column-gap: var(--layout-gap, var(--space-h));
 
     & > * {
@@ -81,8 +85,8 @@
 
     & > :last-child {
       flex-basis: 0;
-      flex-grow: var(--sidebar-content-grow);
-      min-inline-size: var(--sidebar-content-min);
+      flex-grow: 999;
+      min-inline-size: 50%;
     }
   }
 
@@ -98,17 +102,17 @@
     --breakout-content: var(--container-size, var(--container-md));
 
     display: grid;
-    inline-size: var(--container-full);
-    padding-inline: var(--gap-none);
+    inline-size: 100%;
+    padding-inline: 0;
     row-gap: var(--layout-gap, var(--space-v));
     grid-template-columns:
       [full-width-start] minmax(var(--container-gutter), 1fr)
-      [breakout-start] minmax(var(--gap-none), var(--container-breakout-offset))
+      [breakout-start] minmax(0, var(--space-h-4))
       [content-start] min(
-        var(--container-full) - var(--container-gutter) * 2,
+        100% - var(--container-gutter) * 2,
         var(--breakout-content)
       ) [content-end]
-      minmax(var(--gap-none), var(--container-breakout-offset)) [breakout-end]
+      minmax(0, var(--space-h-4)) [breakout-end]
       minmax(var(--container-gutter), 1fr) [full-width-end];
 
     & > * {
@@ -131,27 +135,27 @@
   }
 
   :where([data-gapped="false"], [data-gapped="none"]) {
-    --layout-gap: var(--gap-none);
+    --layout-gap: 0;
   }
 
   :where([data-gapped="true"]) {
-    --layout-gap: var(--gap-sm);
+    --layout-gap: var(--space-v);
   }
 
   :where([data-gapped="xs"]) {
-    --layout-gap: var(--gap-xs);
+    --layout-gap: var(--space-v-half);
   }
 
   :where([data-gapped="sm"]) {
-    --layout-gap: var(--gap-sm);
+    --layout-gap: var(--space-v);
   }
 
   :where([data-gapped="md"]) {
-    --layout-gap: var(--gap-md);
+    --layout-gap: var(--space-v-2);
   }
 
   :where([data-gapped="lg"]) {
-    --layout-gap: var(--gap-lg);
+    --layout-gap: var(--space-v-4);
   }
 
   /* Horizontal centering */
@@ -160,7 +164,7 @@
   }
 
   :where([data-horizontally-centered="false"]:not([data-layout])) {
-    margin-inline: var(--gap-none);
+    margin-inline: 0;
   }
 
   :where([data-layout="flex"][data-horizontally-centered="true"]),
@@ -201,7 +205,7 @@
   }
 
   :where([data-vertically-centered="false"]:not([data-layout])) {
-    margin-block: var(--gap-none);
+    margin-block: 0;
   }
 
   :where([data-layout="flex"][data-vertically-centered="true"]),
@@ -235,55 +239,4 @@
     align-content: start;
     align-items: stretch;
   }
-
-  :where([data-form]) {
-    --pad-block: var(--space-v-2);
-    --pad-inline: var(--space-h);
-
-    max-inline-size: var(--container-sm);
-    margin-inline: auto;
-    padding: var(--pad-block) var(--pad-inline);
-    --radius: var(--radius-base);
-
-    background-color: var(--color-2);
-    border: var(--border-subtle);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow-medium);
-
-    & > header {
-      position: relative;
-      display: grid;
-      align-items: center;
-      margin: calc(var(--pad-block) * -1) calc(var(--pad-inline) * -1) 0;
-      padding: var(--space-v) var(--pad-inline);
-      background-color: var(--header-face);
-      background-image: var(--header-gradient);
-      border-block-end: var(--header-edge);
-      border-start-start-radius: calc(var(--radius) - var(--border-width));
-      border-start-end-radius: calc(var(--radius) - var(--border-width));
-      box-shadow: var(--shadow-inputable);
-
-      & h1 {
-        padding-inline: calc(var(--control-height) + var(--space-h-half));
-        font-size: var(--font-size-lg);
-        text-align: center;
-        text-shadow: var(--text-shadow-raised);
-      }
-
-      & a {
-        position: absolute;
-        inset-block-start: 50%;
-        inset-inline-end: var(--space-v-half);
-        translate: 0 -50%;
-        padding-inline: var(--space-v-half);
-
-        &::after {
-          content: "";
-          position: absolute;
-          inset: min(0px, calc((100% - var(--coarse-target)) / 2));
-        }
-      }
-    }
-  }
-
 }

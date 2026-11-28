@@ -1,7 +1,7 @@
 @layer components {
   .project-layout {
     display: grid;
-    grid-template-columns: var(--sidebar-inline) minmax(var(--gap-none), 1fr);
+    grid-template-columns: var(--sidebar-inline) minmax(0, 1fr);
     block-size: 100dvh;
   }
 
@@ -9,12 +9,12 @@
     isolation: isolate;
     overflow: clip;
     position: sticky;
-    inset-block-start: var(--gap-none);
+    inset-block-start: 0;
     align-self: start;
     display: grid;
-    grid-template-columns: max-content minmax(var(--gap-none), 1fr);
-    grid-template-rows: auto minmax(var(--gap-none), 1fr) auto;
-    block-size: var(--container-full);
+    grid-template-columns: max-content minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    block-size: 100%;
     background: var(--background-linen-cloth);
     border-inline-end: var(--border-subtle);
   }
@@ -57,13 +57,13 @@
   }
 
   .project-navigation {
-    min-inline-size: var(--gap-none);
+    min-inline-size: 0;
     overflow: auto;
     overscroll-behavior: contain;
 
     & > header {
       padding-block: var(--space-v);
-      padding-inline: var(--gap-none);
+      padding-inline: 0;
 
       & > [data-layout="flex"] {
         flex-wrap: nowrap;
@@ -86,8 +86,8 @@
   }
 
   .project-content {
-    min-inline-size: var(--gap-none);
-    block-size: var(--container-full);
+    min-inline-size: 0;
+    block-size: 100%;
     overflow: auto;
     overscroll-behavior: contain;
     padding: var(--space-v-4) var(--space-h-2);
@@ -102,7 +102,7 @@
 
   @media (width <= 40rem) {
     .project-layout {
-      grid-template-columns: minmax(var(--gap-none), 1fr);
+      grid-template-columns: minmax(0, 1fr);
 
       &[data-mobile-view="navigation"] > .project-content,
       &[data-mobile-view="content"] > .project-sidebar {

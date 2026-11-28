@@ -21,7 +21,7 @@
     border: var(--border-subtle);
     border-radius: var(--radius-base);
     background-color: var(--color-1);
-    box-shadow: var(--shadow-inputable);
+    box-shadow: var(--shadow-xs);
     color: var(--color-invert-1);
     caret-color: var(--color-focus);
     transition:
@@ -30,7 +30,7 @@
 
     &::placeholder {
       color: var(--color-invert-3);
-      opacity: var(--opacity-full);
+      opacity: 1;
     }
 
     &:focus-visible {
@@ -59,8 +59,8 @@
   }
 
   :where(textarea) {
-    min-block-size: var(--textarea-min-block);
-    max-block-size: var(--textarea-max-block);
+    min-block-size: 4lh;
+    max-block-size: 18lh;
     padding-block: var(--space-v);
   }
 
@@ -161,7 +161,7 @@ lexxy-editor {
   border: var(--border-subtle);
   border-radius: var(--radius-base);
   background-color: var(--color-1);
-  box-shadow: var(--shadow-inputable);
+  box-shadow: var(--shadow-xs);
 
   &:focus-within {
     outline: var(--outline-focus);
@@ -172,5 +172,5 @@ lexxy-editor {
 
 lexxy-editor.lexxy-editor--empty .lexxy-editor__content::before {
   color: var(--color-invert-3);
-  opacity: var(--opacity-full);
+  opacity: 1;
 }

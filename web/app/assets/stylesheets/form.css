@@ -1,0 +1,59 @@
+@layer components {
+  :where([data-form]) {
+    --pad-block: var(--space-v-2);
+    --pad-inline: var(--space-h);
+
+    max-inline-size: var(--container-sm);
+    margin-inline: auto;
+    padding: var(--pad-block) var(--pad-inline);
+    --radius: var(--radius-base);
+
+    background-color: var(--color-2);
+    border: var(--border-subtle);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-md);
+
+    & > header {
+      --header-edge: var(--border-width) solid color-mix(in oklch, var(--header-face), oklch(0 0 none) 16%);
+      --header-gradient: linear-gradient(
+      180deg,
+      color-mix(in oklch, var(--header-face), oklch(1 0 none) 4%),
+      var(--header-face) 55%,
+      color-mix(in oklch, var(--header-face), oklch(0 0 none) 8%)
+    );
+      --header-face: var(--color-1);
+      position: relative;
+      display: grid;
+      align-items: center;
+      margin: calc(var(--pad-block) * -1) calc(var(--pad-inline) * -1) 0;
+      padding: var(--space-v) var(--pad-inline);
+      background-color: var(--header-face);
+      background-image: var(--header-gradient);
+      border-block-end: var(--header-edge);
+      border-start-start-radius: calc(var(--radius) - var(--border-width));
+      border-start-end-radius: calc(var(--radius) - var(--border-width));
+      box-shadow: var(--shadow-xs);
+
+      & h1 {
+        padding-inline: calc(var(--control-height) + var(--space-h-half));
+        font-size: var(--font-size-lg);
+        text-align: center;
+        text-shadow: var(--text-shadow-raised);
+      }
+
+      & a {
+        position: absolute;
+        inset-block-start: 50%;
+        inset-inline-end: var(--space-v-half);
+        translate: 0 -50%;
+        padding-inline: var(--space-v-half);
+
+        &::after {
+          content: "";
+          position: absolute;
+          inset: min(0px, calc((100% - var(--coarse-target)) / 2));
+        }
+      }
+    }
+  }
+}
