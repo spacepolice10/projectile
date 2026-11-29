@@ -4,7 +4,7 @@ class InvitationMailer < ApplicationMailer
   def invite(invitation)
     @invitation = invitation
     @project = invitation.project
-    @accept_url = invitation_url(invitation.token)
+    @accept_url = invitation_url(invitation.code)
     mail to: invitation.email_address, subject: "Invitation to #{@project.name}"
   end
 

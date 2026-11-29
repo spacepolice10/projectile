@@ -11,7 +11,7 @@
       <p>This invitation was sent to <%= @invitation.email_address %>.</p>
     <% else %>
       <p><%= @invitation.role.humanize %></p>
-      <%= button_to "Accept invitation", invitation_acceptance_path(@invitation.token), data: { intent: "accent", width: "full" } %>
+      <%= button_to "Accept invitation", invitation_acceptance_path(@invitation.code), data: { intent: "accent", width: "full" } %>
     <% end %>
   </section>
 </main>

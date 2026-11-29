@@ -18,9 +18,9 @@ class MessageWorkflowsTest < ActionDispatch::IntegrationTest
 
     sign_in_as member
     get discussion_path
-    assert_response :not_found
+    assert_response :forbidden
     post discussion_path, params: { message: { body: "Forbidden" } }
-    assert_response :not_found
+    assert_response :forbidden
     post project_following_path(project)
     membership = project.project_memberships.find_by!(user: member)
 
@@ -42,29 +42,29 @@ class MessageWorkflowsTest < ActionDispatch::IntegrationTest
     assert_equal "Edited reply", reply.reload.body.to_plain_text
 
     patch project_record_message_path(project, record, owner_message), params: { message: { body: "Forbidden" } }
-    assert_response :not_found
+    assert_response :forbidden
     delete project_record_message_path(project, record, owner_message)
-    assert_response :not_found
+    assert_response :forbidden
 
     sign_in_as owner
     patch project_membership_path(project, membership), params: { role: "viewer" }
     patch project_record_message_path(project, record, reply), params: { message: { body: "Forbidden" } }
-    assert_response :not_found
+    assert_response :forbidden
 
     sign_in_as member
     get discussion_path
     assert_response :success
     assert_select "form[action=?]", discussion_path, count: 0
     post discussion_path, params: { message: { body: "Forbidden" } }
-    assert_response :not_found
+    assert_response :forbidden
     patch project_record_message_path(project, record, reply), params: { message: { body: "Forbidden" } }
-    assert_response :not_found
+    assert_response :forbidden
     delete project_record_message_path(project, record, reply)
-    assert_response :not_found
+    assert_response :forbidden
     assert_equal "Edited reply", reply.reload.body.to_plain_text
     delete project_following_path(project)
     get discussion_path
-    assert_response :not_found
+    assert_response :forbidden
 
     sign_in_as owner
     delete project_record_message_path(project, record, reply)

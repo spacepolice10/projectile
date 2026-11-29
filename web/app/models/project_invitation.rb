@@ -7,16 +7,16 @@ class ProjectInvitation < ApplicationRecord
   normalizes :email_address, with: ->(email) { email.strip.downcase }
 
   validates :email_address, format: { with: URI::MailTo::EMAIL_REGEXP }, length: { maximum: 254 }
-  validates :token, presence: true, uniqueness: true
+  validates :code, presence: true, uniqueness: true
   validates :email_address, uniqueness: {
     scope: :project_id,
     conditions: -> { where(accepted_at: nil) },
     message: "already has a pending invitation"
   }
-  validate :project_can_be_shared, on: :create
-  validate :email_is_not_already_a_member, on: :create
+  validate :project_is_shareable, on: :create
+  validate :user_is_already_member, on: :create
 
-  before_validation :generate_token, on: :create
+  before_validation :generate_invitation_code, on: :create
 
   scope :pending, -> { where(accepted_at: nil) }
 
@@ -45,15 +45,15 @@ class ProjectInvitation < ApplicationRecord
   end
 
   private
-    def generate_token
-      self.token ||= SecureRandom.urlsafe_base64(32)
+    def generate_invitation_code
+      self.code ||= SecureRandom.urlsafe_base64(32)
     end
 
-    def project_can_be_shared
-      errors.add(:base, "Personal projects cannot have collaborators") if project&.default?
+    def project_is_shareable
+      errors.add(:base, "Personal projects cannot have collaborators") if project && !project.shareable?
     end
 
-    def email_is_not_already_a_member
+    def user_is_already_member
       return if email_address.blank? || project.blank?
 
       member = User.find_by(email_address: email_address)

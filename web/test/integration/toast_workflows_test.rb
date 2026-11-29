@@ -12,11 +12,13 @@ class ToastWorkflowsTest < ActionDispatch::IntegrationTest
     assert_select "#toasts[data-controller=toasts] .toasts--notify", text: "Project created.", count: 1
     assert_select "main", text: /Project created\./, count: 0
 
-    default_project = user.ensure_default_project!
-    delete project_path(default_project)
-    assert_redirected_to project_path(default_project)
+    sign_out
+    post authentication_path, params: { email_address: user.email_address }
+    assert_redirected_to new_authentication_confirmation_path
+    post authentication_confirmation_path, params: { code: "WRONG1" }
+    assert_redirected_to new_authentication_confirmation_path
     follow_redirect!
-    assert_select "#toasts .toasts--errmsg li", text: "Your default project cannot be deleted.", count: 1
+    assert_select "#toasts .toasts--errmsg", text: "Invalid or expired code.", count: 1
     assert_select "main [role=alert]", count: 0
   end
 

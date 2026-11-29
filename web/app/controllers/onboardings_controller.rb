@@ -1,5 +1,5 @@
 class OnboardingsController < ApplicationController
-  skip_before_action :require_finished_onboarding
+  allow_incomplete_onboarding
   before_action :set_user
   before_action :redirect_finished_onboarding
 

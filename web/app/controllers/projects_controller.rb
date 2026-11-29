@@ -2,16 +2,16 @@ class ProjectsController < ApplicationController
   include ProjectAuthorization
 
   before_action :set_project, only: %i[ show edit update destroy ]
-  before_action :require_project_update, only: %i[ edit update ]
-  before_action :require_project_destroy, only: :destroy
+  require_project_permission :allowed_update_project?, only: %i[ edit update ]
+  require_project_permission :allowed_destroy_project?, only: :destroy
 
   def index
     @projects = Project.visible_to(Current.user).order(created_at: :desc)
   end
 
   def show
-    @members_count = @project.project_memberships.count if current_project_membership
-    @memberships = @project.project_memberships.non_creator.includes(:user) if current_project_membership&.allowed_update_project? && !@project.default?
+    @members_number = @project.project_memberships.count if current_project_membership
+    @memberships = @project.project_memberships.unowned.includes(:user) if current_project_membership&.allowed_manage_members?
   end
 
   def new
@@ -52,6 +52,7 @@ class ProjectsController < ApplicationController
     end
 
     def project_params
-      params.expect(project: %i[ name description avatar visibility ])
+      permitted = @project&.personal? ? %i[ description visibility ] : %i[ name description avatar visibility ]
+      params.expect(project: permitted)
     end
 end

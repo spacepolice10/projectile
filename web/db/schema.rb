@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_27_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_120100) do
   create_table "access_codes", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "code_digest", null: false
@@ -93,14 +93,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_100000) do
     t.integer "inviter_id", null: false
     t.string "email_address", null: false
     t.integer "role", default: 1, null: false
-    t.string "token", null: false
+    t.string "code", null: false
     t.datetime "accepted_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["code"], name: "index_project_invitations_on_code", unique: true
     t.index ["inviter_id"], name: "index_project_invitations_on_inviter_id"
     t.index ["project_id", "email_address"], name: "index_project_invitations_on_pending_email", unique: true, where: "accepted_at IS NULL"
     t.index ["project_id"], name: "index_project_invitations_on_project_id"
-    t.index ["token"], name: "index_project_invitations_on_token", unique: true
     t.check_constraint "role IN (0, 1, 2)", name: "project_invitations_role_check"
   end
 
@@ -122,8 +122,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_100000) do
     t.integer "visibility", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.boolean "default", default: false, null: false
-    t.index ["user_id"], name: "index_projects_on_default_owner", unique: true, where: "\"default\" = 1"
+    t.boolean "personal", default: false, null: false
+    t.index ["user_id"], name: "index_projects_on_personal_owner", unique: true, where: "personal = 1"
     t.index ["user_id"], name: "index_projects_on_user_id"
     t.index ["visibility"], name: "index_projects_on_visibility"
     t.check_constraint "visibility IN (0, 1)", name: "projects_visibility_check"

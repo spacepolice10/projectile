@@ -16,7 +16,8 @@ class OnboardingWorkflowsTest < ActionDispatch::IntegrationTest
       post authentication_confirmation_path, params: { code: @code.downcase }
     end
     user = User.find_by!(email_address: "new@example.com")
-    project = user.default_project
+    project = user.personal_project
+    assert project.personal?
     assert_equal "Personal", project.name
     assert project.visibility_private?
     assert project.project_memberships.find_by!(user: user).creator?
@@ -50,8 +51,11 @@ class OnboardingWorkflowsTest < ActionDispatch::IntegrationTest
     assert_equal "new@example.com", user.email_address
     assert user.onboarding_finished?
     assert user.avatar.attached?
-    assert_equal "Personal", project.reload.name
+    assert_equal "Alex", project.reload.name
     get user_avatar_path(user)
+    assert_response :success
+    assert_equal "image/webp", response.media_type
+    get project_avatar_path(project)
     assert_response :success
     assert_equal "image/webp", response.media_type
 
@@ -64,12 +68,14 @@ class OnboardingWorkflowsTest < ActionDispatch::IntegrationTest
     get onboarding_path
     assert_redirected_to root_path
 
-    patch project_path(project), params: { project: { name: "My space" } }
+    patch project_path(project), params: { project: { name: "My space", description: "My desk" } }
     assert_redirected_to project_path(project)
+    assert_equal "Alex", project.reload.name
+    assert_equal "My desk", project.description.to_plain_text
     patch profile_path, params: { user: { name: "Alexandra" } }
     assert_redirected_to profile_path
     assert_equal "Alexandra", user.reload.name
-    assert_equal "My space", project.reload.name
+    assert_equal "Alexandra", project.reload.name
   end
 
   test "onboarding and profile changes require authentication" do

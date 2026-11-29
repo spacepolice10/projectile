@@ -1,7 +1,7 @@
 module Avatarable
   extend ActiveSupport::Concern
 
-  CONTENT_TYPES = %w[ image/jpeg image/png image/gif image/webp ].freeze
+  CONTENT_TYPE_LIST = %w[ image/jpeg image/png image/gif image/webp ].freeze
   MAXIMUM_SIZE = 5.megabytes
   MAXIMUM_PIXELS = 25_000_000
   THUMBNAIL = { resize_to_fill: [ 256, 256 ], format: :webp, saver: { strip: true } }.freeze
@@ -24,7 +24,7 @@ module Avatarable
       if (change = attachment_changes["avatar"]).is_a?(ActiveStorage::Attached::Changes::CreateOne)
         validate_pending_avatar(change)
       elsif avatar.attached?
-        errors.add(:avatar, "must be a JPEG, PNG, GIF or WebP image") unless CONTENT_TYPES.include?(avatar.blob.content_type)
+        errors.add(:avatar, "must be a JPEG, PNG, GIF or WebP image") unless CONTENT_TYPE_LIST.include?(avatar.blob.content_type)
         errors.add(:avatar, "must be smaller than 5 MB") if avatar.blob.byte_size > MAXIMUM_SIZE
       end
     end
@@ -34,13 +34,13 @@ module Avatarable
 
       io = attachable_io(change.attachable)
       unless io
-        errors.add(:avatar, "must be a JPEG, PNG, GIF or WebP image") unless CONTENT_TYPES.include?(change.blob.content_type)
+        errors.add(:avatar, "must be a JPEG, PNG, GIF or WebP image") unless CONTENT_TYPE_LIST.include?(change.blob.content_type)
         return
       end
 
       content_type = Marcel::MimeType.for(io)
       io.rewind
-      return errors.add(:avatar, "must be a JPEG, PNG, GIF or WebP image") unless CONTENT_TYPES.include?(content_type)
+      return errors.add(:avatar, "must be a JPEG, PNG, GIF or WebP image") unless CONTENT_TYPE_LIST.include?(content_type)
 
       require "active_storage/vips"
       image = if io.respond_to?(:path) && io.path
