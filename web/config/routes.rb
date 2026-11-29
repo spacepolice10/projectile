@@ -21,10 +21,14 @@ Rails.application.routes.draw do
       resources :records, only: [] do
         resources :messages, only: %i[ index create edit update destroy ]
       end
-      resources :memberships, only: %i[ create update destroy ]
+      resources :memberships, only: %i[ update destroy ]
+      resources :invitations, only: %i[ new create destroy ]
       resource :following, only: %i[ create destroy ]
     end
   end
+
+  get "invitations/:token", to: "invitation_acceptances#show", as: :invitation
+  post "invitations/:token/acceptance", to: "invitation_acceptances#create", as: :invitation_acceptance
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
   # Can be used by load balancers and uptime monitors to verify that the app is live.

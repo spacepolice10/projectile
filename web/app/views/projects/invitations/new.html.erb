@@ -1,0 +1,20 @@
+<main>
+  <%= render "form", project: @project, invitation: @invitation %>
+
+  <section>
+    <h2>Pending invitations</h2>
+    <% if @invitations.any? %>
+      <ul>
+        <% @invitations.each do |invitation| %>
+          <li>
+            <%= invitation.email_address %>
+            <%= invitation.role.humanize %>
+            <%= button_to "Revoke", project_invitation_path(@project, invitation), method: :delete, form: { data: { turbo_confirm: "Revoke this invitation?" } } %>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p>No pending invitations.</p>
+    <% end %>
+  </section>
+</main>

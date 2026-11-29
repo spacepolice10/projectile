@@ -40,7 +40,12 @@
         </div>
       </div>
       <% if membership&.allowed_update_project? %>
-        <%= link_to "Settings", edit_project_path(project), data: { intent: "default", size: "sm" }, aria: { current: ("page" if current_page?(edit_project_path(project))) } %>
+        <div class="project-navigation-actions" data-layout="flex" data-gapped="xs">
+          <%= link_to "Settings", edit_project_path(project), data: { intent: "default", size: "sm" }, aria: { current: ("page" if current_page?(edit_project_path(project))) } %>
+          <% unless project.default? %>
+            <%= link_to "Invite", new_project_invitation_path(project), data: { intent: "default", size: "sm" }, aria: { current: ("page" if current_page?(new_project_invitation_path(project))) } %>
+          <% end %>
+        </div>
       <% end %>
     </header>
 

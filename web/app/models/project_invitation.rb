@@ -1,0 +1,64 @@
+class ProjectInvitation < ApplicationRecord
+  belongs_to :project
+  belongs_to :inviter, class_name: "User", inverse_of: :sent_project_invitations
+
+  enum :role, { viewer: 0, follower: 1, contributor: 2 }, default: :follower, validate: true
+
+  normalizes :email_address, with: ->(email) { email.strip.downcase }
+
+  validates :email_address, format: { with: URI::MailTo::EMAIL_REGEXP }, length: { maximum: 254 }
+  validates :token, presence: true, uniqueness: true
+  validates :email_address, uniqueness: {
+    scope: :project_id,
+    conditions: -> { where(accepted_at: nil) },
+    message: "already has a pending invitation"
+  }
+  validate :project_can_be_shared, on: :create
+  validate :email_is_not_already_a_member, on: :create
+
+  before_validation :generate_token, on: :create
+
+  scope :pending, -> { where(accepted_at: nil) }
+
+  def accepted?
+    accepted_at.present?
+  end
+
+  def accept!(user)
+    transaction do
+      lock!
+      if accepted? || user.email_address != email_address
+        errors.add(:base, "This invitation cannot be accepted")
+        raise ActiveRecord::RecordInvalid, self
+      end
+
+      membership = project.project_memberships.find_or_initialize_by(user: user)
+      if membership.creator?
+        errors.add(:email_address, "is already a member of this project")
+        raise ActiveRecord::RecordInvalid, self
+      end
+
+      membership.role = role
+      membership.save!
+      update!(accepted_at: Time.current)
+    end
+  end
+
+  private
+    def generate_token
+      self.token ||= SecureRandom.urlsafe_base64(32)
+    end
+
+    def project_can_be_shared
+      errors.add(:base, "Personal projects cannot have collaborators") if project&.default?
+    end
+
+    def email_is_not_already_a_member
+      return if email_address.blank? || project.blank?
+
+      member = User.find_by(email_address: email_address)
+      return unless member && project.project_memberships.exists?(user: member)
+
+      errors.add(:email_address, "is already a member of this project")
+    end
+end

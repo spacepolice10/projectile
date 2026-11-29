@@ -5,18 +5,6 @@ class Projects::MembershipsController < ApplicationController
   before_action :require_project_update
   before_action :set_membership, only: %i[ update destroy ]
 
-  def create
-    user = User.find_by(email_address: params.expect(:email_address))
-
-    if user.nil? || user.id == @project.user_id
-      redirect_to @project, alert: "Choose an existing user other than the creator.", status: :see_other
-    else
-      membership = @project.project_memberships.find_or_initialize_by(user: user)
-      membership.update!(role: membership_role)
-      redirect_to @project, notice: "Membership saved.", status: :see_other
-    end
-  end
-
   def update
     @membership.update!(role: membership_role)
     redirect_to @project, notice: "Membership updated.", status: :see_other

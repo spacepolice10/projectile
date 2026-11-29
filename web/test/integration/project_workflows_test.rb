@@ -52,7 +52,7 @@ class ProjectWorkflowsTest < ActionDispatch::IntegrationTest
     sign_in_as owner
     patch project_path(project), params: { project: { visibility: "public" } }
     assert_redirected_to project_path(project)
-    post project_memberships_path(project), params: { email_address: other.email_address, role: "contributor" }
+    post project_invitations_path(project), params: { project_invitation: { email_address: other.email_address, role: "contributor" } }
     assert_response :not_found
     assert_not project.project_memberships.build(user: other).valid?
 
@@ -162,8 +162,7 @@ class ProjectWorkflowsTest < ActionDispatch::IntegrationTest
     assert_response :not_found
 
     sign_in_as(owner)
-    post project_memberships_path(project), params: { email_address: member.email_address, role: "viewer" }
-    membership = project.project_memberships.find_by!(user: member)
+    membership = project.project_memberships.create!(user: member, role: :viewer)
     assert membership.viewer?
     assert_includes Project.joined_by(member), project
 
