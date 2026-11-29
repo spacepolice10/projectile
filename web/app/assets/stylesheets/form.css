@@ -12,12 +12,15 @@
     --_form-padding-block: var(--space-v-2);
     --_form-padding-inline: var(--space-h);
     --_form-radius: var(--radius-sm);
+    --_form-surface: light-dark(oklch(0.985 0.003 80), oklch(0.30 0.008 82));
 
     inline-size: min(100%, var(--container-size, var(--container-sm)));
     margin-inline: auto;
     padding-block: var(--_form-padding-block);
     padding-inline: var(--_form-padding-inline);
-    background: var(--background-linen-cloth);
+    background:
+      url("linen-cloth.webp") 0 0 / 128px 128px repeat,
+      var(--_form-surface);
     border: 1px solid light-dark(
       color-mix(in oklch, var(--color-invert-1) 18%, transparent),
       oklch(0 0 none / 0.55)
