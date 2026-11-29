@@ -31,4 +31,104 @@
       0 3px 10px oklch(0.12 0.04 241 / 0.5),
       0 1px 0 oklch(0.12 0.04 241 / 0.65);
   }
+
+  .auth-brand-arc {
+    position: relative;
+    display: inline-block;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset-inline-start: 91%;
+      inset-block-start: 0.24em;
+      inline-size: 0.19em;
+      block-size: 0.19em;
+      border-radius: var(--radius-full);
+      background: radial-gradient(
+        circle at 35% 30%,
+        oklch(0.93 0.14 75),
+        var(--color-accent-2) 55%,
+        oklch(0.62 0.16 48)
+      );
+      box-shadow:
+        0 2px 5px oklch(0.12 0.04 241 / 0.45),
+        0 0 8px oklch(0.84 0.14 56 / 0.4);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .auth-brand-arc::after {
+      animation: auth-brand-launch 850ms cubic-bezier(0.22, 1, 0.36, 1) 300ms both;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .auth-brand:hover .auth-brand-arc::after {
+        animation: auth-brand-launch-replay 850ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+    }
+  }
+}
+
+@keyframes auth-brand-launch {
+  0% {
+    inset-inline-start: 11%;
+    translate: 0 0.04em;
+    scale: 0.85;
+  }
+
+  46% {
+    inset-inline-start: 53%;
+    translate: 0 -0.58em;
+    scale: 1.08;
+  }
+
+  80% {
+    inset-inline-start: 91%;
+    translate: 0 0.03em;
+    scale: 1.14 0.86;
+  }
+
+  91% {
+    inset-inline-start: 91%;
+    translate: 0 -0.1em;
+    scale: 0.95 1.05;
+  }
+
+  100% {
+    inset-inline-start: 91%;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+@keyframes auth-brand-launch-replay {
+  0% {
+    inset-inline-start: 11%;
+    translate: 0 0.04em;
+    scale: 0.85;
+  }
+
+  46% {
+    inset-inline-start: 53%;
+    translate: 0 -0.58em;
+    scale: 1.08;
+  }
+
+  80% {
+    inset-inline-start: 91%;
+    translate: 0 0.03em;
+    scale: 1.14 0.86;
+  }
+
+  91% {
+    inset-inline-start: 91%;
+    translate: 0 -0.1em;
+    scale: 0.95 1.05;
+  }
+
+  100% {
+    inset-inline-start: 91%;
+    translate: 0 0;
+    scale: 1;
+  }
 }

@@ -1,12 +1,7 @@
 <% content_for(:title, "Sign in · Projectile") %>
-<% content_for :head do %>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap">
-<% end %>
 
 <main class="auth-stage">
-  <p class="auth-brand">Projectile</p>
+  <%= render "authentication/brand" %>
 
   <%= form_with url: authentication_path, data: { form: true, container_size: "xs", layout: "column", gapped: "md" } do |form| %>
     <header>
