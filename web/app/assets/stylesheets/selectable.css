@@ -10,7 +10,7 @@
     border: var(--border-subtle);
     border-radius: var(--radius-base);
     background-color: var(--color-1);
-    box-shadow: var(--shadow-inputable);
+    box-shadow: var(--shadow-xs);
     color: var(--color-invert-1);
     cursor: pointer;
     touch-action: manipulation;
@@ -19,9 +19,9 @@
       background-color var(--duration-fast) var(--ease-out);
 
     &:focus-visible {
-      outline: var(--outline-focus);
-      outline-offset: var(--outline-offset);
-      border-color: var(--color-focus);
+      outline: var(--ring);
+      outline-offset: var(--ring-offset);
+      border-color: var(--color-ring);
     }
 
     &:user-invalid {
@@ -56,8 +56,8 @@
         border-radius: var(--radius-base);
         background-color: var(--color-1);
         color: var(--color-invert-1);
-        box-shadow: var(--shadow-dropdown);
-        opacity: var(--opacity-none);
+        box-shadow: var(--shadow-overlay);
+        opacity: 0;
         transition:
           opacity var(--duration-fast) var(--ease-out),
           display var(--duration-fast) allow-discrete,
@@ -65,10 +65,10 @@
       }
 
       &:open::picker(select) {
-        opacity: var(--opacity-full);
+        opacity: 1;
 
         @starting-style {
-          opacity: var(--opacity-none);
+          opacity: 0;
         }
       }
 

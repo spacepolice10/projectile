@@ -1,0 +1,178 @@
+/* Shared entrance/exit motion classes.
+ *
+ * Movement is opt-in under prefers-reduced-motion: no-preference; opacity
+ * transitions and animationend hooks stay intact when reduced motion is active.
+ */
+
+@layer animations {
+  @keyframes slide-from-bottom {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes slide-from-left {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes slide-down {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes slide-up {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+
+  :where(.sliding-from-bottom, .sliding-from-left, .sliding-down, .sliding-up) {
+    --animation-distance: 0.5rem;
+    --animation-duration: var(--duration-base);
+    --_animation-direction: 1;
+
+    &:dir(rtl) {
+      --_animation-direction: -1;
+    }
+  }
+
+  .sliding-from-bottom:not(dialog, [popover]) {
+    animation: slide-from-bottom var(--animation-duration) var(--ease-out);
+  }
+
+  .sliding-from-left:not(dialog, [popover]) {
+    animation: slide-from-left var(--animation-duration) var(--ease-out);
+  }
+
+  .sliding-down {
+    animation: slide-down var(--animation-duration) var(--ease-out);
+  }
+
+  .sliding-up {
+    animation: slide-up var(--animation-duration) var(--ease-out) forwards;
+  }
+
+  dialog:is(.sliding-from-bottom, .sliding-from-left),
+  [popover]:is(.sliding-from-bottom, .sliding-from-left) {
+    opacity: 0;
+    transition:
+      opacity var(--animation-duration) var(--ease-out),
+      display var(--animation-duration) allow-discrete,
+      overlay var(--animation-duration) allow-discrete;
+  }
+
+  dialog:is(.sliding-from-bottom, .sliding-from-left)[open] {
+    opacity: 1;
+  }
+
+  [popover]:is(.sliding-from-bottom, .sliding-from-left):popover-open {
+    opacity: 1;
+  }
+
+  @starting-style {
+    dialog:is(.sliding-from-bottom, .sliding-from-left)[open],
+    [popover]:is(.sliding-from-bottom, .sliding-from-left):popover-open {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes slide-from-bottom {
+      from {
+        opacity: 0;
+        translate: 0 var(--animation-distance, 0.5rem);
+      }
+      to {
+        opacity: 1;
+        translate: 0 0;
+      }
+    }
+
+    @keyframes slide-from-left {
+      from {
+        opacity: 0;
+        translate: calc(var(--animation-distance, 0.5rem) * -1 * var(--_animation-direction, 1)) 0;
+      }
+      to {
+        opacity: 1;
+        translate: 0 0;
+      }
+    }
+
+    @keyframes slide-down {
+      from {
+        opacity: 0;
+        translate: 0 calc(var(--animation-distance, 0.5rem) * -1);
+      }
+      to {
+        opacity: 1;
+        translate: 0 0;
+      }
+    }
+
+    @keyframes slide-up {
+      from {
+        opacity: 1;
+        translate: 0 0;
+      }
+      to {
+        opacity: 0;
+        translate: 0 calc(var(--animation-distance, 0.5rem) * -1);
+      }
+    }
+
+    dialog:is(.sliding-from-bottom, .sliding-from-left),
+    [popover]:is(.sliding-from-bottom, .sliding-from-left) {
+      transition:
+        opacity var(--animation-duration) var(--ease-out),
+        translate var(--animation-duration) var(--ease-out),
+        display var(--animation-duration) allow-discrete,
+        overlay var(--animation-duration) allow-discrete;
+    }
+
+    dialog.sliding-from-bottom,
+    [popover].sliding-from-bottom {
+      translate: 0 var(--animation-distance);
+    }
+
+    dialog.sliding-from-left,
+    [popover].sliding-from-left {
+      translate: calc(var(--animation-distance) * -1 * var(--_animation-direction)) 0;
+    }
+
+    dialog:is(.sliding-from-bottom, .sliding-from-left)[open] {
+      translate: 0 0;
+    }
+
+    [popover]:is(.sliding-from-bottom, .sliding-from-left):popover-open {
+      translate: 0 0;
+    }
+
+    @starting-style {
+      dialog.sliding-from-bottom[open],
+      [popover].sliding-from-bottom:popover-open {
+        translate: 0 var(--animation-distance);
+      }
+
+      dialog.sliding-from-left[open],
+      [popover].sliding-from-left:popover-open {
+        translate: calc(var(--animation-distance) * -1 * var(--_animation-direction)) 0;
+      }
+    }
+  }
+}
