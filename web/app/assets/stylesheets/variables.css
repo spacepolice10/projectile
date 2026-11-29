@@ -72,7 +72,7 @@
 
     /* Controls */
     --coarse-target: 2.75rem;
-    --control-height: calc(var(--space-v-3) + var(--space-v-half));
+    --control-height: 2.5rem;
 
     /* Borders */
     --border-subtle: 1px solid color-mix(in oklch, var(--color-invert-4) 18%, transparent);

@@ -92,4 +92,10 @@
       );
     }
   }
+
+  @media (pointer: coarse) {
+    :where([data-form]) > header {
+      min-block-size: var(--coarse-target);
+    }
+  }
 }
