@@ -38,14 +38,14 @@
 
   .toasts--errmsg {
     background: var(--color-negative);
-    border: var(--border-width) solid var(--color-invert-negative);
+    border: 1px solid var(--color-invert-negative);
     box-shadow: var(--shadow-lg);
     color: var(--color-invert-negative);
   }
 
   .toasts--notify {
     background: var(--color-positive);
-    border: var(--border-width) solid var(--color-invert-positive);
+    border: 1px solid var(--color-invert-positive);
     box-shadow: var(--shadow-lg);
     color: var(--color-invert-positive);
   }

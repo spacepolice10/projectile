@@ -26,10 +26,6 @@
     padding-inline: var(--space-h-half);
     background-color: var(--color-1);
     border-block-end: var(--border-subtle);
-
-    & strong {
-      text-shadow: var(--text-shadow-raised);
-    }
   }
 
   .project-rail {

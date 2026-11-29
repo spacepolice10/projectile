@@ -30,16 +30,15 @@
         var(--_form-header-face) 55%,
         color-mix(in oklch, var(--_form-header-face), oklch(0 0 none) 8%)
       );
-      border-block-end: var(--border-width) solid color-mix(in oklch, var(--_form-header-face), oklch(0 0 none) 16%);
-      border-start-start-radius: calc(var(--_form-radius) - var(--border-width));
-      border-start-end-radius: calc(var(--_form-radius) - var(--border-width));
+      border-block-end: 1px solid color-mix(in oklch, var(--_form-header-face), oklch(0 0 none) 16%);
+      border-start-start-radius: calc(var(--_form-radius) - 1px);
+      border-start-end-radius: calc(var(--_form-radius) - 1px);
       box-shadow: var(--shadow-sm);
 
       & h1 {
         padding-inline: calc(var(--control-height) + var(--space-h-half));
         font-size: var(--font-size-lg);
         text-align: center;
-        text-shadow: var(--text-shadow-raised);
       }
 
       & a {

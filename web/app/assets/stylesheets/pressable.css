@@ -8,7 +8,7 @@
   ) {
     --pressable-bg: var(--color-2);
     --pressable-fg: var(--color-invert-1);
-    --pressable-border: var(--border-width) solid light-dark(
+    --pressable-border: 1px solid light-dark(
       color-mix(in oklch, var(--color-2), oklch(0 0 none) 12%),
       color-mix(in oklch, var(--color-2), oklch(1 0 none) 12%)
     );
@@ -79,7 +79,7 @@
     &[data-intent="primary"] {
       --pressable-bg: var(--color-invert-1);
       --pressable-fg: var(--color-1);
-      --pressable-border: var(--border-width) solid color-mix(in oklch, var(--color-invert-1), oklch(0 0 none) 10%);
+      --pressable-border: 1px solid color-mix(in oklch, var(--color-invert-1), oklch(0 0 none) 10%);
       --pressable-hovered-bg: color-mix(in oklch, var(--color-invert-1) 86%, var(--color-1));
       --pressable-active-bg: color-mix(in oklch, var(--color-invert-1) 76%, var(--color-1));
       font-weight: var(--font-weight-strong);
@@ -88,7 +88,7 @@
     &[data-intent="accent"] {
       --pressable-bg: var(--color-accent-1);
       --pressable-fg: var(--color-invert-accent-1);
-      --pressable-border: var(--border-width) solid color-mix(in oklch, var(--color-accent-1), oklch(0 0 none) 10%);
+      --pressable-border: 1px solid color-mix(in oklch, var(--color-accent-1), oklch(0 0 none) 10%);
       --pressable-hovered-bg: color-mix(in oklch, var(--color-accent-1) 88%, var(--color-invert-1));
       --pressable-active-bg: color-mix(in oklch, var(--color-accent-1) 78%, var(--color-invert-1));
       font-weight: var(--font-weight-strong);
@@ -97,7 +97,7 @@
     &[data-intent="danger"] {
       --pressable-bg: var(--color-negative);
       --pressable-fg: var(--color-invert-negative);
-      --pressable-border: var(--border-width) solid color-mix(in oklch, var(--color-negative), oklch(0 0 none) 10%);
+      --pressable-border: 1px solid color-mix(in oklch, var(--color-negative), oklch(0 0 none) 10%);
       --pressable-hovered-bg: color-mix(in oklch, var(--color-negative) 88%, var(--color-invert-negative));
       --pressable-active-bg: color-mix(in oklch, var(--color-negative) 78%, var(--color-invert-negative));
     }
@@ -113,7 +113,7 @@
     }
 
     &[data-intent="text"][data-width="full"] {
-      --pressable-border: var(--border-width) solid transparent;
+      --pressable-border: 1px solid transparent;
     }
 
     &[data-size="sm"] {

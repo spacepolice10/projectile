@@ -76,20 +76,16 @@
     --control-height: calc(var(--space-v-3) + var(--space-v-half));
 
     /* Borders */
-    --border-width: 1px;
-    --border-subtle: var(--border-width) solid color-mix(in oklch, var(--color-invert-4) 18%, transparent);
-    --border-strong: var(--border-width) solid color-mix(in oklch, var(--color-invert-2) 45%, transparent);
+    --border-subtle: 1px solid color-mix(in oklch, var(--color-invert-4) 18%, transparent);
+    --border-strong: 1px solid color-mix(in oklch, var(--color-invert-2) 45%, transparent);
 
     /* Shadows */
-    --shadow-color: light-dark(oklch(0.18 0.012 280 / 0.4), oklch(0 0 none));
-    --shadow-sm: 0 1px 2px 0 color-mix(in oklch, var(--shadow-color) 12.5%, transparent);
+    --_shadow-color: light-dark(oklch(0.18 0.012 280 / 0.4), oklch(0 0 none));
+    --shadow-sm: 0 1px 2px 0 color-mix(in oklch, var(--_shadow-color) 12.5%, transparent);
     --shadow-lg:
-      0 4px 6px -2px color-mix(in oklch, var(--shadow-color) 12.5%, transparent),
-      0 10px 15px -3px color-mix(in oklch, var(--shadow-color) 20%, transparent);
-    --shadow-inset: inset 0 1px 2px color-mix(in oklch, var(--shadow-color) 18.75%, transparent);
-    --text-shadow-raised:
-      0 -1px 0 color-mix(in oklch, oklch(1 0 none) 18%, transparent),
-      0 1px 1px color-mix(in oklch, var(--shadow-color) 45%, transparent);
+      0 4px 6px -2px color-mix(in oklch, var(--_shadow-color) 12.5%, transparent),
+      0 10px 15px -3px color-mix(in oklch, var(--_shadow-color) 20%, transparent);
+    --shadow-inset: inset 0 1px 2px color-mix(in oklch, var(--_shadow-color) 18.75%, transparent);
 
     /* Radii */
     --radius-none: 0;
@@ -123,6 +119,7 @@
     --font-size-xs: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
     --font-size-2xs: clamp(0.75rem, 0.73rem + 0.1vw, 0.8125rem);
 
+    --font-weight-thin: 200;
     --font-weight-regular: 400;
     --font-weight-medium: 600;
     --font-weight-strong: 800;

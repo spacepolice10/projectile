@@ -78,7 +78,7 @@
       padding-block: var(--space-v-half);
       padding-inline: var(--space-h);
       margin-inline-end: var(--space-h-half);
-      border: var(--border-width) solid light-dark(
+      border: 1px solid light-dark(
         color-mix(in oklch, var(--color-2), oklch(0 0 none) 12%),
         color-mix(in oklch, var(--color-2), oklch(1 0 none) 12%)
       );

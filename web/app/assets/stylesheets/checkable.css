@@ -63,7 +63,7 @@
     }
 
     &:indeterminate::before {
-      clip-path: inset(38% 8% round var(--border-width));
+      clip-path: inset(38% 8% round 1px);
     }
   }
 

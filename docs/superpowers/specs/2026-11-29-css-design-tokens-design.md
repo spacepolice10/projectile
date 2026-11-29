@@ -10,7 +10,7 @@ Establish a durable, maintainable CSS token architecture for Projectile where `v
 
 1. **`variables.css` (`@layer variables`) owns `:root` only** — never component selectors or manual theme overrides (system `color-scheme: light dark` drives `light-dark()` automatically). A token belongs here only if it is:
    - Part of a **coherent design-language scale** (surfaces, ink, symmetrical accents/status triads, focus ring, backgrounds, spacing, container sizes, typography, radii, elevation, borders, opacity, motion),
-   - A **cross-component alignment contract** (`--control-height`, `--coarse-target`, `--ring`, `--ring-offset`, `--background-linen-cloth`, `--background-surface-gradient`, `--text-shadow-raised`), or
+   - A **cross-component alignment contract** (`--control-height`, `--coarse-target`, `--ring`, `--ring-offset`, `--background-linen-cloth`, `--background-surface-gradient`), or
    - A **global ordering invariant** (`--z-*` stacking scale).
 2. **Never put in `variables.css`**:
    - Literal CSS value aliases (`0`, `100%`, `none`, `1`) except explicit scale endpoints (`--radius-none`),
@@ -38,12 +38,12 @@ Establish a durable, maintainable CSS token architecture for Projectile where `v
 - **Spacing**: `--space-v`, `--space-h`, `-half`, `-2`, `-3`, `-4`, `-5`, `-6`, `-8`
 - **Layout**: `--container-xs`, `--container-sm`, `--container-lg`, `--container-xl`
 - **Controls**: `--coarse-target`, `--control-height`
-- **Borders**: `--border-width`, `--border-subtle`, `--border-strong`
-- **Shadows**: `--shadow-color`, `--shadow-sm`, `--shadow-lg`, `--shadow-inset`, `--text-shadow-raised`
+- **Borders**: `--border-subtle`, `--border-strong`
+- **Shadows**: `--shadow-sm`, `--shadow-lg`, `--shadow-inset` (built from internal `--_shadow-color`)
 - **Radii**: `--radius-none`, `--radius-sm`, `--radius-lg`, `--radius-full`
 - **Opacity**: `--opacity-quarter`, `--opacity-half`
 - **Z-index**: `--z-dialog-backdrop`, `--z-dialog`, `--z-dropdown`, `--z-toasts`
-- **Typography**: `--font-family-sans/mono`, `--line-height-body/heading`, `--font-size-2xs`, `--font-size-xs`, `--font-size-sm`, `--font-size-base-reading`, `--font-size-base-typing` (`max(16px, 1rem)` for inputs/selects to prevent iOS zoom), `--font-size-lg`, `--font-size-xl`, `--font-size-2xl`, `--font-weight-regular/medium/strong`
+- **Typography**: `--font-family-sans/mono`, `--line-height-body/heading`, `--font-size-2xs`, `--font-size-xs`, `--font-size-sm`, `--font-size-base-reading`, `--font-size-base-typing` (`max(16px, 1rem)` for inputs/selects to prevent iOS zoom), `--font-size-lg`, `--font-size-xl`, `--font-size-2xl`, `--font-weight-thin/regular/medium/strong`
 - **Motion**: `--duration-fast`, `--duration-slow`
 
 ## Component & Layer Highlights
