@@ -1,10 +1,14 @@
 <% content_for(:title, "Sign in · Projectile") %>
 
-<main>
+<main class="auth-stage">
+  <p class="auth-brand">Projectile</p>
+
   <%= form_with url: authentication_path, data: { form: true, container_size: "xs", layout: "column", gapped: "md" } do |form| %>
     <header>
-      <h1>Sign in to Projectile</h1>
+      <h1>Sign in</h1>
     </header>
+
+    <p>Enter your email address and we’ll send you a one-time sign-in code.</p>
 
     <% if @auth_code&.errors&.any? %>
       <ul role="alert">
@@ -18,6 +22,8 @@
       <%= form.label :email_address, "Email address" %>
       <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", maxlength: 254, placeholder: "name@example.com", value: params[:email_address] %>
     </div>
+
+    <hr>
 
     <%= form.submit "Send sign-in code", data: { intent: "accent", width: "full" } %>
   <% end %>

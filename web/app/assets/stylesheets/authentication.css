@@ -1,0 +1,31 @@
+@layer components {
+  .auth-stage {
+    --_stage-top: light-dark(oklch(0.47 0.068 241), oklch(0.32 0.052 241));
+    --_stage-mid: light-dark(oklch(0.40 0.062 241), oklch(0.24 0.044 241));
+    --_stage-bottom: light-dark(oklch(0.32 0.054 241), oklch(0.18 0.036 241));
+    --_stage-glow: light-dark(oklch(0.72 0.085 241 / 0.42), oklch(0.56 0.08 241 / 0.28));
+
+    gap: var(--space-v-3);
+    background-color: var(--_stage-mid);
+    background-image:
+      radial-gradient(ellipse 68% 44% at 50% 0%, var(--_stage-glow), transparent 72%),
+      linear-gradient(180deg, var(--_stage-top), var(--_stage-mid) 52%, var(--_stage-bottom));
+
+    & > [data-form] {
+      box-shadow:
+        0 20px 44px -12px oklch(0.12 0.04 241 / 0.55),
+        0 4px 12px -2px oklch(0.12 0.04 241 / 0.35);
+    }
+  }
+
+  .auth-brand {
+    color: oklch(0.98 0.004 241);
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-strong);
+    letter-spacing: -0.02em;
+    text-align: center;
+    text-shadow:
+      0 2px 8px oklch(0.12 0.04 241 / 0.45),
+      0 1px 0 oklch(0.12 0.04 241 / 0.55);
+  }
+}
