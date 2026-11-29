@@ -13,7 +13,7 @@
     <p><%= link_to "Tasks", project_tasks_path(@project) %></p>
     <p><%= link_to "Notes", project_notes_path(@project) %></p>
     <p>Creator: <%= membership.creator? ? "You" : "User ##{@project.user_id}" %></p>
-    <p>Members: <%= @members_count %></p>
+    <p>Members: <%= @members_number %></p>
     <% unless membership.creator? %>
       <p>Your role: <%= membership.role.humanize %></p>
       <%= button_to "Leave project", project_following_path(@project), method: :delete %>
