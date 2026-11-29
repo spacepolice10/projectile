@@ -43,7 +43,7 @@ class Projects::InvitationsController < ApplicationController
 
     def invitation_params
       invited = params.expect(project_invitation: %i[ email_address role ])
-      unless ProjectMembership::ASSIGNABLE_ROLES.include?(invited[:role].to_s)
+      unless ProjectMembership::ASSIGNABLE_ROLE_LIST.include?(invited[:role].to_s)
         raise ActionController::BadRequest, "Invalid invitation role"
       end
 

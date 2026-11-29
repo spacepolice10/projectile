@@ -35,7 +35,7 @@
               <%= member.user.email_address %>
               <%= form_with url: project_membership_path(@project, member), method: :patch do |form| %>
                 <%= form.label :role %>
-                <%= form.select :role, ProjectMembership::ASSIGNABLE_ROLES, selected: member.role %>
+                <%= form.select :role, ProjectMembership::ASSIGNABLE_ROLE_LIST, selected: member.role %>
                 <%= form.submit "Update role" %>
               <% end %>
               <%= button_to "Remove", project_membership_path(@project, member), method: :delete %>

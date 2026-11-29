@@ -26,7 +26,7 @@ class Projects::MembershipsController < ApplicationController
 
     def membership_role
       role = params.fetch(:role, "follower")
-      unless ProjectMembership::ASSIGNABLE_ROLES.include?(role)
+      unless ProjectMembership::ASSIGNABLE_ROLE_LIST.include?(role)
         raise ActionController::BadRequest, "Invalid membership role"
       end
 

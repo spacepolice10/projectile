@@ -1,5 +1,5 @@
 class ProjectMembership < ApplicationRecord
-  ASSIGNABLE_ROLES = %w[ viewer follower contributor ].freeze
+  ASSIGNABLE_ROLE_LIST = %w[ viewer follower contributor ].freeze
 
   belongs_to :project
   belongs_to :user
