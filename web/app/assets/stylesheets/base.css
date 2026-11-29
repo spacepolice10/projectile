@@ -64,7 +64,7 @@
   a:not([data-intent], .pressable) {
     color: var(--color-invert-2);
     text-decoration: underline;
-    text-underline-offset: var(--underline-offset);
+    text-underline-offset: 0.15em;
     transition: color var(--duration-fast) var(--ease-out);
 
     &:active {
@@ -79,8 +79,8 @@
   }
 
   :focus-visible {
-    outline: var(--outline-focus);
-    outline-offset: var(--outline-offset);
+    outline: var(--ring);
+    outline-offset: var(--ring-offset);
   }
 
   img.avatar {

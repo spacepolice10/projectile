@@ -1,8 +1,7 @@
 @layer base {
-  :where(input[type="checkbox"], input[type="radio"]) {
-    --checkable-dot-size: calc(var(--checkable-size) * 0.42);
-    --checkable-mark-size: calc(var(--checkable-size) * 0.58);
+  :where(input[type="checkbox"]:not([role="switch"]), input[type="radio"]) {
     --checkable-size: 1.25em;
+
     appearance: none;
     position: relative;
     display: inline-grid;
@@ -29,8 +28,8 @@
 
     &:checked,
     &:indeterminate {
-      background-color: var(--color-focus);
-      border-color: var(--color-focus);
+      background-color: var(--color-ring);
+      border-color: var(--color-ring);
 
       &::before {
         transform: scale(1);
@@ -38,8 +37,8 @@
     }
 
     &:focus-visible {
-      outline: var(--outline-focus);
-      outline-offset: var(--outline-offset);
+      outline: var(--ring);
+      outline-offset: var(--ring-offset);
     }
 
     &:active:not(:disabled) {
@@ -53,11 +52,13 @@
   }
 
   :where(input[type="checkbox"]:not([role="switch"])) {
+    --_checkable-mark-size: calc(var(--checkable-size) * 0.58);
+
     border-radius: var(--radius-subtle);
 
     &::before {
-      inline-size: var(--checkable-mark-size);
-      block-size: var(--checkable-mark-size);
+      inline-size: var(--_checkable-mark-size);
+      block-size: var(--_checkable-mark-size);
       clip-path: polygon(14% 48%, 0 62%, 42% 100%, 100% 24%, 85% 10%, 40% 72%);
     }
 
@@ -67,96 +68,18 @@
   }
 
   :where(input[type="radio"]) {
+    --_checkable-dot-size: calc(var(--checkable-size) * 0.42);
+
     border-radius: var(--radius-full);
 
     &::before {
-      inline-size: var(--checkable-dot-size);
-      block-size: var(--checkable-dot-size);
+      inline-size: var(--_checkable-dot-size);
+      block-size: var(--_checkable-dot-size);
       border-radius: var(--radius-full);
     }
   }
 
-  :where(input[type="checkbox"][role="switch"]) {
-    --switch-knob: light-dark(oklch(0.995 0.002 80), oklch(0.96 0.006 82));
-    --switch-well: light-dark(oklch(0.8 0.01 80), oklch(0.16 0.005 82));
-    --switch-spin: 140deg;
-    --switch-travel: calc(var(--switch-inline-size) - var(--switch-thumb-size) - var(--switch-padding) * 2);
-    --switch-thumb-size: calc(var(--checkable-size) - var(--switch-padding) * 2);
-    --switch-padding: calc(var(--checkable-size) * 0.11);
-    --switch-inline-size: calc(var(--checkable-size) * 2);
-    --surface: var(--switch-knob);
-    position: relative;
-    inline-size: var(--switch-inline-size);
-    block-size: var(--checkable-size);
-    padding: 0;
-    border: 0 solid transparent;
-    border-radius: var(--radius-full);
-    background-color: transparent;
-    box-shadow: none;
-
-    &:checked,
-    &:indeterminate {
-      background-color: transparent;
-      border-color: transparent;
-    }
-
-    &:active:not(:disabled) { transform: none; }
-
-    &::before,
-    &::after {
-      content: "";
-      position: absolute;
-      display: block;
-    }
-
-    /* Recessed track. The input itself stays unpainted. */
-    &::before {
-      inset: 0;
-      border-radius: inherit;
-      background-color: var(--switch-well);
-      box-shadow: var(--shadow-inset);
-      transform: none;
-    }
-
-    /* Raised knob, same edge as a button. */
-    &::after {
-      inset-block-start: var(--switch-padding);
-      inset-inline-start: var(--switch-padding);
-      inline-size: var(--switch-thumb-size);
-      block-size: var(--switch-thumb-size);
-      border-radius: var(--radius-full);
-      background-color: var(--switch-knob);
-      background-image:
-        radial-gradient(circle at 32% 28%, oklch(1 0 none / 0.72), transparent 46%),
-        linear-gradient(128deg, oklch(1 0 none / 0.34), transparent 42% 62%, oklch(1 0 none / 0.16) 78%, transparent 88%),
-        var(--surface-gradient);
-      box-shadow: var(--shadow-raised);
-      translate: 0 0;
-      rotate: 0deg;
-    }
-
-    &:checked::before {
-      background-color: var(--color-focus);
-      transform: none;
-    }
-
-    &:checked::after {
-      translate: var(--switch-travel) 0;
-      rotate: var(--switch-spin);
-    }
-
-    &:dir(rtl):checked::after {
-      translate: calc(var(--switch-travel) * -1) 0;
-      rotate: calc(var(--switch-spin) * -1);
-    }
-
-    &:active:not(:disabled)::after {
-      scale: 0.96;
-      box-shadow: var(--shadow-inset);
-    }
-  }
-
-  :where(label:has(> input:is([type="checkbox"], [type="radio"]))) {
+  :where(label:has(> input:is([type="checkbox"]:not([role="switch"]), [type="radio"]))) {
     display: inline-flex;
     align-items: center;
     gap: var(--space-h-half);
@@ -170,13 +93,13 @@
     }
   }
 
-  :where(input:is([type="checkbox"], [type="radio"]) + label) {
+  :where(input:is([type="checkbox"]:not([role="switch"]), [type="radio"]) + label) {
     cursor: pointer;
     user-select: none;
     -webkit-user-select: none;
   }
 
-  :where(input:is([type="checkbox"], [type="radio"]):disabled + label) {
+  :where(input:is([type="checkbox"]:not([role="switch"]), [type="radio"]):disabled + label) {
     opacity: var(--opacity-half);
     cursor: not-allowed;
   }
@@ -195,7 +118,7 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    :where(input[type="checkbox"], input[type="radio"]) {
+    :where(input[type="checkbox"]:not([role="switch"]), input[type="radio"]) {
       transition:
         background-color var(--duration-fast) var(--ease-out),
         border-color var(--duration-fast) var(--ease-out),
@@ -205,18 +128,10 @@
         transition: transform var(--duration-press) var(--ease-out);
       }
     }
-
-    :where(input[type="checkbox"][role="switch"])::after {
-      transition:
-        translate calc(var(--duration-press) * 2) var(--ease-out),
-        rotate calc(var(--duration-press) * 2) var(--ease-out),
-        scale var(--duration-press) var(--ease-out),
-        box-shadow var(--duration-fast) var(--ease-out);
-    }
   }
 
   @media (pointer: coarse) {
-    :where(label:has(> input:is([type="checkbox"], [type="radio"]))) {
+    :where(label:has(> input:is([type="checkbox"]:not([role="switch"]), [type="radio"]))) {
       min-block-size: var(--coarse-target);
     }
   }

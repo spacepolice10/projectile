@@ -1,3 +1,9 @@
+/* Shared design tokens (:root and theme switches only — never component selectors).
+ *
+ * Component-specific hooks (--<component>-*) and private internal variables
+ * (--_<component>-*) live in their own component stylesheets.
+ */
+
 @layer variables {
   :root {
     /* Surfaces */
@@ -12,12 +18,13 @@
     --color-invert-3: light-dark(oklch(0.42 0.014 80), oklch(0.72 0.018 82));
     --color-invert-4: light-dark(oklch(0.62 0.016 80), oklch(0.58 0.020 82));
 
-    /* Accents & focus */
+    /* Accents & ring */
     --color-accent-1: light-dark(oklch(0.743 0.123 241), oklch(0.82 0.11 241));
     --color-accent-1-subtle: light-dark(oklch(0.92 0.06 241), oklch(0.34 0.09 241));
+    --color-invert-accent-1: light-dark(oklch(0.30 0.10 241), oklch(0.32 0.09 241));
     --color-accent-2: light-dark(oklch(0.775 0.154 56), oklch(0.84 0.14 56));
     --color-accent-2-subtle: light-dark(oklch(0.92 0.08 56), oklch(0.35 0.10 56));
-    --color-focus: light-dark(oklch(0.50 0.12 241), oklch(0.82 0.11 241));
+    --color-ring: light-dark(oklch(0.50 0.12 241), oklch(0.82 0.11 241));
 
     /* Status */
     --color-positive: light-dark(oklch(0.867 0.291 143), oklch(0.25 0.05 143));
@@ -25,13 +32,10 @@
     --color-invert-positive: light-dark(oklch(0.153 0.291 143), oklch(0.95 0.05 143));
     --color-invert-negative: light-dark(oklch(0.20 0.133 35), oklch(0.95 0.03 35));
 
-    /* Linen-cloth canvas background */
-    --linen-cloth-canvas: light-dark(oklch(0.965 0.005 80), oklch(0.24 0.007 82));
-    --linen-cloth-pattern: url("linen-cloth.webp");
-    --linen-cloth-tile-size: 128px;
+    /* Canvas texture */
     --background-linen-cloth:
-      var(--linen-cloth-pattern) 0 0 / var(--linen-cloth-tile-size) var(--linen-cloth-tile-size) repeat,
-      var(--linen-cloth-canvas);
+      url("linen-cloth.webp") 0 0 / 128px 128px repeat,
+      light-dark(oklch(0.965 0.005 80), oklch(0.24 0.007 82));
 
     /* Spacing — derived from vertical (block) and horizontal (inline) base units */
     --space-v: 1ch;
@@ -57,27 +61,24 @@
     --container-md: 48rem;
     --container-lg: 50rem;
     --container-xl: 80rem;
-    --container-gutter: var(--space-h);
-
     --sidebar-inline: 20rem;
 
     /* Controls */
     --coarse-target: 2.75rem;
     --control-height: calc(var(--space-v-3) + var(--space-v-half));
 
-    /* Borders, outlines & elevation */
+    /* Borders & focus ring */
     --border-width: 1px;
     --border-color-hovered: color-mix(in oklch, var(--color-invert-3) 50%, transparent);
     --border-subtle: var(--border-width) solid color-mix(in oklch, var(--color-invert-4) 18%, transparent);
     --border-strong: var(--border-width) solid color-mix(in oklch, var(--color-invert-2) 45%, transparent);
-    --border-transparent: var(--border-width) solid transparent;
     --border-pressable: var(--border-width) solid light-dark(
       color-mix(in oklch, var(--color-2), oklch(0 0 none) 12%),
       color-mix(in oklch, var(--color-2), oklch(1 0 none) 12%)
     );
 
-    --outline-focus: 2px solid var(--color-focus);
-    --outline-offset: 2px;
+    --ring: 2px solid var(--color-ring);
+    --ring-offset: 2px;
 
     /* Shadows — Tabler-inspired unified elevation scale */
     --shadow-color: light-dark(oklch(0.18 0.012 280 / 0.4), oklch(0 0 none));
@@ -127,7 +128,6 @@
 
     --line-height-body: 1.5;
     --line-height-heading: 1.2;
-    --underline-offset: 0.15em;
 
     --font-size-2xl: clamp(1.875rem, 1.58rem + 1.46vw, 2.75rem);
     --font-size-xl: clamp(1.375rem, 1.25rem + 0.625vw, 1.75rem);
@@ -143,6 +143,7 @@
     /* Motion */
     --duration-fast: 120ms;
     --duration-press: 140ms;
+    --duration-base: 200ms;
     --scale-press: 0.985;
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
@@ -155,5 +156,4 @@
   [data-theme="dark"] {
     color-scheme: dark;
   }
-
 }

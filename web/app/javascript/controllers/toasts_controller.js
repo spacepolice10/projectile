@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus";
 
-const FADE_AWAY_MS = 3200;
+const FADE_AWAY_MS = 3300;
 
 export default class extends Controller {
   static targets = ["errmsg", "notify"];
@@ -23,7 +23,7 @@ export default class extends Controller {
     };
 
     const onAnimationEnd = (event) => {
-      if (event.animationName == "toasts--fade-away") remove();
+      if (event.animationName == "slide-up") remove();
     };
 
     const cleanup = () => {

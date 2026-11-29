@@ -22,7 +22,8 @@
   .project-sidebar-heading {
     grid-column: 1 / -1;
     justify-content: space-between;
-    padding: var(--space-v) var(--space-h-half);
+    padding-block: var(--space-v);
+    padding-inline: var(--space-h-half);
     background-color: var(--color-1);
     border-block-end: var(--border-subtle);
 
@@ -32,21 +33,22 @@
   }
 
   .project-rail {
-    padding: var(--space-v) var(--space-h-half);
+    padding-block: var(--space-v);
+    padding-inline: var(--space-h-half);
     background-color: var(--color-2);
     border-inline-end: var(--border-subtle);
     overflow: auto;
     overscroll-behavior: contain;
 
     & > a {
-      --rail-item: calc(48px + var(--space-v-half) * 2);
+      --_rail-item: calc(48px + var(--space-v-half) * 2);
 
       align-self: center;
       justify-content: center;
-      inline-size: var(--rail-item);
-      block-size: var(--rail-item);
-      min-inline-size: var(--rail-item);
-      min-block-size: var(--rail-item);
+      inline-size: var(--_rail-item);
+      block-size: var(--_rail-item);
+      min-inline-size: var(--_rail-item);
+      min-block-size: var(--_rail-item);
       padding: var(--space-v-half);
     }
   }
@@ -81,8 +83,17 @@
         margin-inline: var(--space-h-half);
       }
     }
-    & > nav { padding: var(--space-v) var(--space-h-half); border-block-start: var(--border-subtle); }
-    & nav > a { justify-content: start; white-space: normal; }
+
+    & > nav {
+      padding-block: var(--space-v);
+      padding-inline: var(--space-h-half);
+      border-block-start: var(--border-subtle);
+    }
+
+    & nav > a {
+      justify-content: start;
+      white-space: normal;
+    }
   }
 
   .project-content {
@@ -90,9 +101,14 @@
     block-size: 100%;
     overflow: auto;
     overscroll-behavior: contain;
-    padding: var(--space-v-4) var(--space-h-2);
+    padding-block: var(--space-v-4);
+    padding-inline: var(--space-h-2);
 
-    & > main { display: flex; flex-direction: column; gap: var(--space-v-2); }
+    & > main {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-v-2);
+    }
 
     & > main:has(> [data-form]) {
       min-block-size: 100%;
@@ -111,7 +127,8 @@
     }
 
     .project-content {
-      padding: var(--space-v-2) var(--space-h);
+      padding-block: var(--space-v-2);
+      padding-inline: var(--space-h);
     }
   }
 }

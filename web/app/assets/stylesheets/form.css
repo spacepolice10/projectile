@@ -1,37 +1,38 @@
 @layer components {
   :where([data-form]) {
-    --pad-block: var(--space-v-2);
-    --pad-inline: var(--space-h);
+    --_form-padding-block: var(--space-v-2);
+    --_form-padding-inline: var(--space-h);
+    --_form-radius: var(--radius-base);
 
     max-inline-size: var(--container-sm);
     margin-inline: auto;
-    padding: var(--pad-block) var(--pad-inline);
-    --radius: var(--radius-base);
-
+    padding-block: var(--_form-padding-block);
+    padding-inline: var(--_form-padding-inline);
     background-color: var(--color-2);
     border: var(--border-subtle);
-    border-radius: var(--radius);
+    border-radius: var(--_form-radius);
     box-shadow: var(--shadow-md);
 
     & > header {
-      --header-edge: var(--border-width) solid color-mix(in oklch, var(--header-face), oklch(0 0 none) 16%);
-      --header-gradient: linear-gradient(
-      180deg,
-      color-mix(in oklch, var(--header-face), oklch(1 0 none) 4%),
-      var(--header-face) 55%,
-      color-mix(in oklch, var(--header-face), oklch(0 0 none) 8%)
-    );
-      --header-face: var(--color-1);
+      --_form-header-face: var(--color-1);
+
       position: relative;
       display: grid;
       align-items: center;
-      margin: calc(var(--pad-block) * -1) calc(var(--pad-inline) * -1) 0;
-      padding: var(--space-v) var(--pad-inline);
-      background-color: var(--header-face);
-      background-image: var(--header-gradient);
-      border-block-end: var(--header-edge);
-      border-start-start-radius: calc(var(--radius) - var(--border-width));
-      border-start-end-radius: calc(var(--radius) - var(--border-width));
+      margin-block: calc(var(--_form-padding-block) * -1) 0;
+      margin-inline: calc(var(--_form-padding-inline) * -1);
+      padding-block: var(--space-v);
+      padding-inline: var(--_form-padding-inline);
+      background-color: var(--_form-header-face);
+      background-image: linear-gradient(
+        180deg,
+        color-mix(in oklch, var(--_form-header-face), oklch(1 0 none) 4%),
+        var(--_form-header-face) 55%,
+        color-mix(in oklch, var(--_form-header-face), oklch(0 0 none) 8%)
+      );
+      border-block-end: var(--border-width) solid color-mix(in oklch, var(--_form-header-face), oklch(0 0 none) 16%);
+      border-start-start-radius: calc(var(--_form-radius) - var(--border-width));
+      border-start-end-radius: calc(var(--_form-radius) - var(--border-width));
       box-shadow: var(--shadow-xs);
 
       & h1 {

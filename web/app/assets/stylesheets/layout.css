@@ -3,13 +3,17 @@
     --layout-gap: initial;
   }
 
+  :where([data-container-size], [data-layout="breakout"]) {
+    --layout-padding: var(--space-h);
+  }
+
   :where([data-container-size]) {
     --container-size: var(--container-xl);
 
     display: block;
     inline-size: min(100%, var(--container-size));
     margin-inline: auto;
-    padding-inline: var(--container-gutter);
+    padding-inline: var(--layout-padding);
     container-type: inline-size;
   }
 
@@ -55,7 +59,7 @@
     display: grid;
     grid-template-columns: repeat(
       auto-fill,
-      minmax(min(100%, 14rem), 1fr)
+      minmax(min(100%, var(--grid-min-inline, 14rem)), 1fr)
     );
     gap: var(--layout-gap, var(--space-v) var(--space-h-half));
     align-items: stretch;
@@ -63,7 +67,7 @@
 
   :where([data-layout="auto-grid"]) {
     display: block;
-    column-width: 24rem;
+    column-width: var(--auto-grid-column-width, 24rem);
     column-gap: var(--layout-gap, var(--space-h));
 
     & > * {
@@ -99,21 +103,21 @@
   }
 
   :where([data-layout="breakout"]) {
-    --breakout-content: var(--container-size, var(--container-md));
+    --_breakout-content: var(--container-size, var(--container-md));
 
     display: grid;
     inline-size: 100%;
     padding-inline: 0;
     row-gap: var(--layout-gap, var(--space-v));
     grid-template-columns:
-      [full-width-start] minmax(var(--container-gutter), 1fr)
+      [full-width-start] minmax(var(--layout-padding), 1fr)
       [breakout-start] minmax(0, var(--space-h-4))
       [content-start] min(
-        100% - var(--container-gutter) * 2,
-        var(--breakout-content)
+        100% - var(--layout-padding) * 2,
+        var(--_breakout-content)
       ) [content-end]
       minmax(0, var(--space-h-4)) [breakout-end]
-      minmax(var(--container-gutter), 1fr) [full-width-end];
+      minmax(var(--layout-padding), 1fr) [full-width-end];
 
     & > * {
       grid-column: content;

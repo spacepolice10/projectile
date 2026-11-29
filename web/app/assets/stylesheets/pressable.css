@@ -1,20 +1,4 @@
 @layer base {
-  /* Set on the control, not :root, so --surface resolves to that control's face. */
-  :where(
-    button,
-    input:is([type="submit"], [type="button"], [type="reset"], [type="file"]),
-    [role="button"],
-    a:is([data-intent], .pressable),
-    .pressable,
-    [data-upload],
-    input[type="checkbox"][role="switch"]
-  ) {
-    --shadow-raised:
-      inset 0 1px 0 0 color-mix(in oklch, var(--surface, var(--color-2)), oklch(1 0 none) 18%),
-      inset 0 -1px 0 0 color-mix(in oklch, var(--surface, var(--color-2)), oklch(0 0 none) 4%),
-      var(--shadow-xs);
-  }
-
   :where(
     button,
     input:is([type="submit"], [type="button"], [type="reset"]),
@@ -23,21 +7,16 @@
     .pressable
   ) {
     --pressable-bg: var(--color-2);
-    --surface: var(--pressable-bg);
     --pressable-fg: var(--color-invert-1);
     --pressable-border: var(--border-pressable);
     --pressable-gradient: var(--surface-gradient);
-    --pressable-shadow: var(--shadow-raised);
+    --pressable-shadow:
+      inset 0 1px 0 0 color-mix(in oklch, var(--pressable-bg), oklch(1 0 none) 18%),
+      inset 0 -1px 0 0 color-mix(in oklch, var(--pressable-bg), oklch(0 0 none) 4%),
+      var(--shadow-xs);
 
     --pressable-hovered-bg: var(--color-3);
-    --pressable-hovered-fg: var(--pressable-fg);
-    --pressable-hovered-border: var(--pressable-border);
-    --pressable-hovered-gradient: var(--pressable-gradient);
-    --pressable-hovered-shadow: var(--pressable-shadow);
-
     --pressable-active-bg: var(--color-4);
-    --pressable-active-fg: var(--pressable-fg);
-    --pressable-active-border: var(--pressable-border);
     --pressable-active-gradient: none;
     --pressable-active-shadow: var(--shadow-inset);
 
@@ -71,16 +50,19 @@
       color var(--duration-fast) var(--ease-out);
 
     &:focus-visible {
-      outline: var(--outline-focus);
-      outline-offset: var(--outline-offset);
+      outline: var(--ring);
+      outline-offset: var(--ring-offset);
+      background-color: var(--pressable-focused-bg, var(--pressable-bg));
+      border: var(--pressable-focused-border, var(--pressable-border));
+      color: var(--pressable-focused-fg, var(--pressable-fg));
     }
 
     &:active:not(:disabled, [aria-disabled="true"]) {
-      background-color: var(--pressable-active-bg);
-      background-image: var(--pressable-active-gradient);
-      border: var(--pressable-active-border);
-      box-shadow: var(--pressable-active-shadow);
-      color: var(--pressable-active-fg);
+      background-color: var(--pressable-active-bg, var(--pressable-bg));
+      background-image: var(--pressable-active-gradient, var(--pressable-gradient));
+      border: var(--pressable-active-border, var(--pressable-border));
+      box-shadow: var(--pressable-active-shadow, var(--pressable-shadow));
+      color: var(--pressable-active-fg, var(--pressable-fg));
       transform: scale(var(--scale-press));
     }
 
@@ -95,7 +77,6 @@
       --pressable-bg: var(--color-invert-1);
       --pressable-fg: var(--color-1);
       --pressable-border: var(--border-width) solid color-mix(in oklch, var(--color-invert-1), oklch(0 0 none) 10%);
-      --pressable-gradient: var(--surface-gradient);
       --pressable-hovered-bg: color-mix(in oklch, var(--color-invert-1) 86%, var(--color-1));
       --pressable-active-bg: color-mix(in oklch, var(--color-invert-1) 76%, var(--color-1));
       font-weight: var(--font-weight-strong);
@@ -103,9 +84,8 @@
 
     &[data-intent="accent"] {
       --pressable-bg: var(--color-accent-1);
-      --pressable-fg: light-dark(oklch(0.30 0.10 241), oklch(0.32 0.09 241));
+      --pressable-fg: var(--color-invert-accent-1);
       --pressable-border: var(--border-width) solid color-mix(in oklch, var(--color-accent-1), oklch(0 0 none) 10%);
-      --pressable-gradient: var(--surface-gradient);
       --pressable-hovered-bg: color-mix(in oklch, var(--color-accent-1) 88%, var(--color-invert-1));
       --pressable-active-bg: color-mix(in oklch, var(--color-accent-1) 78%, var(--color-invert-1));
       font-weight: var(--font-weight-strong);
@@ -115,30 +95,22 @@
       --pressable-bg: var(--color-negative);
       --pressable-fg: var(--color-invert-negative);
       --pressable-border: var(--border-width) solid color-mix(in oklch, var(--color-negative), oklch(0 0 none) 10%);
-      --pressable-gradient: var(--surface-gradient);
       --pressable-hovered-bg: color-mix(in oklch, var(--color-negative) 88%, var(--color-invert-negative));
       --pressable-active-bg: color-mix(in oklch, var(--color-negative) 78%, var(--color-invert-negative));
     }
 
-    &[data-intent="ghost"] {
+    &[data-intent="text"] {
       --pressable-bg: transparent;
       --pressable-fg: var(--color-invert-2);
-      --pressable-border: var(--border-pressable);
       --pressable-gradient: none;
       --pressable-shadow: none;
       --pressable-hovered-bg: var(--color-2);
       --pressable-hovered-fg: var(--color-invert-1);
-      --pressable-hovered-border: var(--border-pressable);
-      --pressable-hovered-gradient: none;
-      --pressable-hovered-shadow: none;
       --pressable-active-bg: var(--color-3);
-      --pressable-active-border: var(--border-pressable);
     }
 
-    &[data-intent="ghost"][data-width="full"] {
-      --pressable-border: var(--border-transparent);
-      --pressable-hovered-border: var(--border-transparent);
-      --pressable-active-border: var(--border-transparent);
+    &[data-intent="text"][data-width="full"] {
+      --pressable-border: var(--border-width) solid transparent;
     }
 
     &[data-size="sm"] {
@@ -176,11 +148,11 @@
       a:is([data-intent], .pressable),
       .pressable
     ):hover:not(:active, :disabled, [aria-disabled="true"]) {
-      background-color: var(--pressable-hovered-bg);
-      background-image: var(--pressable-hovered-gradient);
-      border: var(--pressable-hovered-border);
-      box-shadow: var(--pressable-hovered-shadow);
-      color: var(--pressable-hovered-fg);
+      background-color: var(--pressable-hovered-bg, var(--pressable-bg));
+      background-image: var(--pressable-hovered-gradient, var(--pressable-gradient));
+      border: var(--pressable-hovered-border, var(--pressable-border));
+      box-shadow: var(--pressable-hovered-shadow, var(--pressable-shadow));
+      color: var(--pressable-hovered-fg, var(--pressable-fg));
     }
   }
 

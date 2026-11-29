@@ -1,0 +1,131 @@
+@layer base {
+  :where(input[type="checkbox"][role="switch"]) {
+    --switch-size: 1.25em;
+    --_switch-inline-size: calc(var(--switch-size) * 2);
+    --_switch-padding: calc(var(--switch-size) * 0.11);
+    --_switch-thumb-size: calc(var(--switch-size) - var(--_switch-padding) * 2);
+    --_switch-travel: calc(var(--_switch-inline-size) - var(--_switch-thumb-size) - var(--_switch-padding) * 2);
+    --_switch-spin: 140deg;
+    --_switch-knob: light-dark(oklch(0.995 0.002 80), oklch(0.96 0.006 82));
+
+    appearance: none;
+    position: relative;
+    display: inline-grid;
+    place-content: center;
+    flex: none;
+    vertical-align: middle;
+    inline-size: var(--_switch-inline-size);
+    block-size: var(--switch-size);
+    border: 0;
+    border-radius: var(--radius-full);
+    background-color: transparent;
+    cursor: pointer;
+    touch-action: manipulation;
+
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      display: block;
+    }
+
+    /* Recessed track. The input itself stays unpainted. */
+    &::before {
+      inset: 0;
+      border-radius: inherit;
+      background-color: light-dark(oklch(0.8 0.01 80), oklch(0.16 0.005 82));
+      box-shadow: var(--shadow-inset);
+      transition: background-color var(--duration-fast) var(--ease-out);
+    }
+
+    /* Raised knob, same bevel as tactile controls. */
+    &::after {
+      inset-block-start: var(--_switch-padding);
+      inset-inline-start: var(--_switch-padding);
+      inline-size: var(--_switch-thumb-size);
+      block-size: var(--_switch-thumb-size);
+      border-radius: var(--radius-full);
+      background-color: var(--_switch-knob);
+      background-image:
+        radial-gradient(circle at 32% 28%, oklch(1 0 none / 0.72), transparent 46%),
+        linear-gradient(128deg, oklch(1 0 none / 0.34), transparent 42% 62%, oklch(1 0 none / 0.16) 78%, transparent 88%),
+        var(--surface-gradient);
+      box-shadow:
+        inset 0 1px 0 0 color-mix(in oklch, var(--_switch-knob), oklch(1 0 none) 18%),
+        inset 0 -1px 0 0 color-mix(in oklch, var(--_switch-knob), oklch(0 0 none) 4%),
+        var(--shadow-xs);
+      translate: 0 0;
+      rotate: 0deg;
+    }
+
+    &:checked::before {
+      background-color: var(--color-ring);
+    }
+
+    &:checked::after {
+      translate: var(--_switch-travel) 0;
+      rotate: var(--_switch-spin);
+    }
+
+    &:dir(rtl):checked::after {
+      translate: calc(var(--_switch-travel) * -1) 0;
+      rotate: calc(var(--_switch-spin) * -1);
+    }
+
+    &:focus-visible {
+      outline: var(--ring);
+      outline-offset: var(--ring-offset);
+    }
+
+    &:active:not(:disabled)::after {
+      scale: 0.96;
+      box-shadow: var(--shadow-inset);
+    }
+
+    &:disabled {
+      opacity: var(--opacity-half);
+      cursor: not-allowed;
+    }
+  }
+
+  :where(label:has(> input[type="checkbox"][role="switch"])) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-h-half);
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+
+    &:has(> input:disabled) {
+      opacity: var(--opacity-half);
+      cursor: not-allowed;
+    }
+  }
+
+  :where(input[type="checkbox"][role="switch"] + label) {
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  :where(input[type="checkbox"][role="switch"]:disabled + label) {
+    opacity: var(--opacity-half);
+    cursor: not-allowed;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :where(input[type="checkbox"][role="switch"])::after {
+      transition:
+        translate calc(var(--duration-press) * 2) var(--ease-out),
+        rotate calc(var(--duration-press) * 2) var(--ease-out),
+        scale var(--duration-press) var(--ease-out),
+        box-shadow var(--duration-fast) var(--ease-out);
+    }
+  }
+
+  @media (pointer: coarse) {
+    :where(label:has(> input[type="checkbox"][role="switch"])) {
+      min-block-size: var(--coarse-target);
+    }
+  }
+}

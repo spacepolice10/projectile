@@ -23,7 +23,7 @@
     background-color: var(--color-1);
     box-shadow: var(--shadow-xs);
     color: var(--color-invert-1);
-    caret-color: var(--color-focus);
+    caret-color: var(--color-ring);
     transition:
       border-color var(--duration-fast) var(--ease-out),
       background-color var(--duration-fast) var(--ease-out);
@@ -34,9 +34,9 @@
     }
 
     &:focus-visible {
-      outline: var(--outline-focus);
-      outline-offset: var(--outline-offset);
-      border-color: var(--color-focus);
+      outline: var(--ring);
+      outline-offset: var(--ring-offset);
+      border-color: var(--color-ring);
     }
 
     &:user-invalid {
@@ -81,7 +81,10 @@
       border-radius: var(--radius-base);
       background-color: var(--color-2);
       background-image: var(--surface-gradient);
-      box-shadow: var(--shadow-raised);
+      box-shadow:
+        inset 0 1px 0 0 color-mix(in oklch, var(--color-2), oklch(1 0 none) 18%),
+        inset 0 -1px 0 0 color-mix(in oklch, var(--color-2), oklch(0 0 none) 4%),
+        var(--shadow-xs);
       color: var(--color-invert-1);
       font: inherit;
       font-weight: var(--font-weight-medium);
@@ -106,7 +109,7 @@
     --lexxy-color-ink: var(--color-invert-1);
     --lexxy-color-ink-medium: var(--color-invert-3);
     --lexxy-color-canvas: var(--color-1);
-    --lexxy-focus-ring-color: var(--color-focus);
+    --lexxy-focus-ring-color: var(--color-ring);
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -164,9 +167,9 @@ lexxy-editor {
   box-shadow: var(--shadow-xs);
 
   &:focus-within {
-    outline: var(--outline-focus);
-    outline-offset: var(--outline-offset);
-    border-color: var(--color-focus);
+    outline: var(--ring);
+    outline-offset: var(--ring-offset);
+    border-color: var(--color-ring);
   }
 }
 

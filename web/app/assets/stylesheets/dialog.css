@@ -31,10 +31,9 @@
     box-shadow: var(--shadow-lg);
     opacity: 0;
     transition:
-      opacity 0.2s var(--ease-out),
-      translate 0.2s var(--ease-out),
-      display 0.2s allow-discrete,
-      overlay 0.2s allow-discrete;
+      opacity var(--duration-base) var(--ease-out),
+      display var(--duration-base) allow-discrete,
+      overlay var(--duration-base) allow-discrete;
   }
 
   dialog.dialog[open] {
@@ -45,9 +44,9 @@
     background-color: oklch(0 0 none / 0.35);
     opacity: 0;
     transition:
-      opacity 0.2s var(--ease-out),
-      display 0.2s allow-discrete,
-      overlay 0.2s allow-discrete;
+      opacity var(--duration-base) var(--ease-out),
+      display var(--duration-base) allow-discrete,
+      overlay var(--duration-base) allow-discrete;
   }
 
   dialog.dialog[open]::backdrop {
@@ -58,22 +57,6 @@
     dialog.dialog[open],
     dialog.dialog[open]::backdrop {
       opacity: 0;
-    }
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    dialog.dialog {
-      translate: 0 0.5rem;
-    }
-
-    dialog.dialog[open] {
-      translate: 0 0;
-    }
-
-    @starting-style {
-      dialog.dialog[open] {
-        translate: 0 0.5rem;
-      }
     }
   }
 }
