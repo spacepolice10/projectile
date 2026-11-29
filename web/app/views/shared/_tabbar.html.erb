@@ -1,11 +1,8 @@
 <nav class="tabbar" aria-label="Tabs">
-  <%= tag.button type: "button",
-        commandfor: "tabbar_dialog",
-        command: "show-modal",
-        aria: { label: "Open" },
-        data: { intent: "primary", radius: "full" } do %>
+  <button type="button" aria-label="Open" aria-controls="tabbar_dialog" aria-expanded="false" data-intent="primary" data-radius="full" data-action="contained-dialog#open" data-contained-dialog-target="trigger">
     <%= icon("plus") %>
-  <% end %>
+  </button>
 </nav>
 
-<dialog id="tabbar_dialog" class="dialog" closedby="any" aria-label="Dialog"></dialog>
+<div class="contained-dialog-backdrop" hidden data-contained-dialog-target="backdrop" data-action="click->contained-dialog#close" aria-hidden="true"></div>
+<dialog id="tabbar_dialog" class="dialog sliding-from-bottom" closedby="none" tabindex="-1" aria-label="Dialog" data-contained-dialog-target="dialog" data-action="close->contained-dialog#reset"></dialog>

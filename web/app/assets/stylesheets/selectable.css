@@ -8,19 +8,21 @@
     padding-block: var(--space-v-half);
     padding-inline: var(--space-h);
     border: var(--border-subtle);
-    border-radius: var(--radius-base);
+    border-radius: var(--radius-sm);
     background-color: var(--color-1);
+    box-shadow: var(--shadow-sm);
     color: var(--color-invert-1);
+    font-size: var(--font-size-base-typing);
     cursor: pointer;
     touch-action: manipulation;
     transition:
-      border-color var(--duration-fast) var(--ease-out),
-      background-color var(--duration-fast) var(--ease-out);
+      border-color var(--duration-fast) ease-out,
+      background-color var(--duration-fast) ease-out;
 
     &:focus-visible {
-      outline: var(--outline-focus);
-      outline-offset: var(--outline-offset);
-      border-color: var(--color-focus);
+      outline: var(--ring);
+      outline-offset: var(--ring-offset);
+      border-color: var(--color-accent-1);
     }
 
     &:user-invalid {
@@ -52,29 +54,29 @@
         padding-block: var(--space-v-half);
         padding-inline: var(--space-h-half);
         border: var(--border-subtle);
-        border-radius: var(--radius-base);
+        border-radius: var(--radius-sm);
         background-color: var(--color-1);
         color: var(--color-invert-1);
-        box-shadow: var(--shadow-medium);
-        opacity: var(--opacity-none);
+        box-shadow: var(--shadow-lg);
+        opacity: 0;
         transition:
-          opacity var(--duration-fast) var(--ease-out),
+          opacity var(--duration-fast) ease-out,
           display var(--duration-fast) allow-discrete,
           overlay var(--duration-fast) allow-discrete;
       }
 
       &:open::picker(select) {
-        opacity: var(--opacity-full);
+        opacity: 1;
 
         @starting-style {
-          opacity: var(--opacity-none);
+          opacity: 0;
         }
       }
 
       & option {
         padding-block: var(--space-v-half);
         padding-inline: var(--space-h-half);
-        border-radius: var(--radius-subtle);
+        border-radius: var(--radius-sm);
       }
 
       & option:checked {
@@ -92,7 +94,7 @@
 
   @media (hover: hover) and (pointer: fine) {
     :where(select):hover:not(:disabled, :focus-visible) {
-      border-color: var(--border-color-hover);
+      border-color: color-mix(in oklch, var(--color-invert-3) 50%, transparent);
       background-color: var(--color-2);
     }
   }

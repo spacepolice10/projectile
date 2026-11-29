@@ -17,25 +17,27 @@
     inline-size: 100%;
     min-block-size: var(--control-height);
     padding-block: var(--space-v-half);
-    padding-inline: var(--space-h);
+    padding-inline: var(--space-h-half);
     border: var(--border-subtle);
-    border-radius: var(--radius-base);
+    border-radius: var(--radius-sm);
     background-color: var(--color-1);
+    box-shadow: var(--shadow-sm);
     color: var(--color-invert-1);
-    caret-color: var(--color-focus);
+    font-size: var(--font-size-base-typing);
+    caret-color: var(--color-accent-1);
     transition:
-      border-color var(--duration-fast) var(--ease-out),
-      background-color var(--duration-fast) var(--ease-out);
+      border-color var(--duration-fast) ease-out,
+      background-color var(--duration-fast) ease-out;
 
     &::placeholder {
       color: var(--color-invert-3);
-      opacity: var(--opacity-full);
+      opacity: 1;
     }
 
     &:focus-visible {
-      outline: var(--outline-focus);
-      outline-offset: var(--outline-offset);
-      border-color: var(--color-focus);
+      outline: var(--ring);
+      outline-offset: var(--ring-offset);
+      border-color: var(--color-accent-1);
     }
 
     &:user-invalid {
@@ -58,8 +60,8 @@
   }
 
   :where(textarea) {
-    min-block-size: var(--textarea-min-block);
-    max-block-size: var(--textarea-max-block);
+    min-block-size: 4lh;
+    max-block-size: 18lh;
     padding-block: var(--space-v);
   }
 
@@ -76,18 +78,24 @@
       padding-block: var(--space-v-half);
       padding-inline: var(--space-h);
       margin-inline-end: var(--space-h-half);
-      border: var(--border-pressable);
-      border-radius: var(--radius-base);
+      border: 1px solid light-dark(
+        color-mix(in oklch, var(--color-2), oklch(0 0 none) 12%),
+        color-mix(in oklch, var(--color-2), oklch(1 0 none) 12%)
+      );
+      border-radius: var(--radius-sm);
       background-color: var(--color-2);
-      background-image: var(--surface-sheen);
-      box-shadow: var(--shadow-pressable);
+      background-image: var(--background-surface-gradient);
+      box-shadow:
+        inset 0 1px 0 0 color-mix(in oklch, var(--color-2), oklch(1 0 none) 18%),
+        inset 0 -1px 0 0 color-mix(in oklch, var(--color-2), oklch(0 0 none) 4%),
+        var(--shadow-sm);
       color: var(--color-invert-1);
       font: inherit;
       font-weight: var(--font-weight-medium);
       cursor: pointer;
       transition:
-        background-color var(--duration-fast) var(--ease-out),
-        box-shadow var(--duration-fast) var(--ease-out);
+        background-color var(--duration-fast) ease-out,
+        box-shadow var(--duration-fast) ease-out;
     }
 
     &:disabled {
@@ -105,7 +113,7 @@
     --lexxy-color-ink: var(--color-invert-1);
     --lexxy-color-ink-medium: var(--color-invert-3);
     --lexxy-color-canvas: var(--color-1);
-    --lexxy-focus-ring-color: var(--color-focus);
+    --lexxy-focus-ring-color: var(--color-accent-1);
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -123,12 +131,11 @@
       ),
       textarea
     ):hover:not(:disabled, :focus-visible) {
-      border-color: var(--border-color-hover);
+      border-color: color-mix(in oklch, var(--color-invert-3) 50%, transparent);
     }
 
     :where(input[type="file"]):not(:disabled)::file-selector-button:hover {
       background-color: var(--color-3);
-      box-shadow: var(--shadow-pressable-hover);
     }
   }
 
@@ -154,4 +161,23 @@
       min-block-size: var(--coarse-target);
     }
   }
+}
+
+/* Lexxy draws its own border and placeholder unlayered, after these files. Match text fields. */
+lexxy-editor {
+  border: var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-1);
+  box-shadow: var(--shadow-sm);
+
+  &:focus-within {
+    outline: var(--ring);
+    outline-offset: var(--ring-offset);
+    border-color: var(--color-accent-1);
+  }
+}
+
+lexxy-editor.lexxy-editor--empty .lexxy-editor__content::before {
+  color: var(--color-invert-3);
+  opacity: 1;
 }

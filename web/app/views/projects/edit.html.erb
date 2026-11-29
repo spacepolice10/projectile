@@ -1,9 +1,6 @@
 <main>
-  <h1>Edit project</h1>
-  <%= avatar @project, size: 96, fresh: true %>
   <%= render "form", project: @project %>
-  <% if @project.avatar.attached? %>
-    <%= button_to "Remove avatar", project_avatar_path(@project), method: :delete %>
+  <% if current_project_membership&.allowed_destroy_project? && !@project.default? %>
+    <%= button_to "Delete project", @project, method: :delete, form: { data: { layout: "column", horizontally_centered: true, turbo_confirm: "Delete this project?" } }, data: { intent: "danger" } %>
   <% end %>
-  <%= link_to "Back to project", @project %>
 </main>
