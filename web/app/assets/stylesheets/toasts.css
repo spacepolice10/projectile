@@ -18,13 +18,13 @@
     text-align: center;
     padding-block: var(--space-v);
     padding-inline: var(--space-h-2);
-    border-radius: var(--radius-base);
+    border-radius: var(--radius-sm);
     animation:
-      slide-down var(--duration-base) var(--ease-out),
-      slide-up var(--duration-base) var(--ease-out) 3s forwards;
+      slide-down var(--duration-slow) ease-out,
+      slide-up var(--duration-slow) ease-out 3s forwards;
     transition:
-      opacity var(--duration-base) allow-discrete,
-      display var(--duration-base) allow-discrete;
+      opacity var(--duration-slow) allow-discrete,
+      display var(--duration-slow) allow-discrete;
 
     ul {
       list-style: none;
@@ -39,14 +39,14 @@
   .toasts--errmsg {
     background: var(--color-negative);
     border: var(--border-width) solid var(--color-invert-negative);
-    box-shadow: var(--shadow-md);
+    box-shadow: var(--shadow-lg);
     color: var(--color-invert-negative);
   }
 
   .toasts--notify {
     background: var(--color-positive);
     border: var(--border-width) solid var(--color-invert-positive);
-    box-shadow: var(--shadow-md);
+    box-shadow: var(--shadow-lg);
     color: var(--color-invert-positive);
   }
 

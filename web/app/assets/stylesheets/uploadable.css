@@ -1,7 +1,7 @@
 @layer base {
   :where([data-upload]) {
     --_upload-padding: var(--space-v-half);
-    --_upload-radius: var(--radius-subtle);
+    --_upload-radius: var(--radius-sm);
     --_upload-surface: var(--color-3);
 
     position: relative;
@@ -10,13 +10,16 @@
     gap: var(--space-h);
     inline-size: 100%;
     padding: var(--_upload-padding);
-    border: var(--border-pressable);
+    border: var(--border-width) solid light-dark(
+      color-mix(in oklch, var(--_upload-surface), oklch(0 0 none) 12%),
+      color-mix(in oklch, var(--_upload-surface), oklch(1 0 none) 12%)
+    );
     border-radius: calc(var(--_upload-radius) + var(--_upload-padding));
     background-color: var(--_upload-surface);
     box-shadow:
       inset 0 1px 0 0 color-mix(in oklch, var(--_upload-surface), oklch(1 0 none) 18%),
       inset 0 -1px 0 0 color-mix(in oklch, var(--_upload-surface), oklch(0 0 none) 4%),
-      var(--shadow-xs);
+      var(--shadow-sm);
     color: var(--color-invert-1);
     font-weight: var(--font-weight-medium);
     line-height: var(--line-height-heading);
@@ -79,7 +82,7 @@
 
     &:active {
       box-shadow: var(--shadow-inset);
-      transform: scale(var(--scale-press));
+      transform: scale(0.985);
     }
   }
 
@@ -92,9 +95,9 @@
   @media (prefers-reduced-motion: no-preference) {
     :where([data-upload]) {
       transition:
-        transform var(--duration-press) var(--ease-out),
-        background-color var(--duration-fast) var(--ease-out),
-        box-shadow var(--duration-fast) var(--ease-out);
+        transform var(--duration-fast) ease-out,
+        background-color var(--duration-fast) ease-out,
+        box-shadow var(--duration-fast) ease-out;
     }
   }
 }

@@ -35,7 +35,7 @@
       border-radius: inherit;
       background-color: light-dark(oklch(0.8 0.01 80), oklch(0.16 0.005 82));
       box-shadow: var(--shadow-inset);
-      transition: background-color var(--duration-fast) var(--ease-out);
+      transition: background-color var(--duration-fast) ease-out;
     }
 
     /* Raised knob, same bevel as tactile controls. */
@@ -49,11 +49,11 @@
       background-image:
         radial-gradient(circle at 32% 28%, oklch(1 0 none / 0.72), transparent 46%),
         linear-gradient(128deg, oklch(1 0 none / 0.34), transparent 42% 62%, oklch(1 0 none / 0.16) 78%, transparent 88%),
-        var(--surface-gradient);
+        var(--background-surface-gradient);
       box-shadow:
         inset 0 1px 0 0 color-mix(in oklch, var(--_switch-knob), oklch(1 0 none) 18%),
         inset 0 -1px 0 0 color-mix(in oklch, var(--_switch-knob), oklch(0 0 none) 4%),
-        var(--shadow-xs);
+        var(--shadow-sm);
       translate: 0 0;
       rotate: 0deg;
     }
@@ -116,10 +116,10 @@
   @media (prefers-reduced-motion: no-preference) {
     :where(input[type="checkbox"][role="switch"])::after {
       transition:
-        translate calc(var(--duration-press) * 2) var(--ease-out),
-        rotate calc(var(--duration-press) * 2) var(--ease-out),
-        scale var(--duration-press) var(--ease-out),
-        box-shadow var(--duration-fast) var(--ease-out);
+        translate var(--duration-slow) ease-out,
+        rotate var(--duration-slow) ease-out,
+        scale var(--duration-fast) ease-out,
+        box-shadow var(--duration-fast) ease-out;
     }
   }
 

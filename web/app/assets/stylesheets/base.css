@@ -6,7 +6,7 @@
 
   body {
     font-family: var(--font-family-sans);
-    font-size: var(--font-size-base);
+    font-size: var(--font-size-base-reading);
     line-height: var(--line-height-body);
   }
 
@@ -36,7 +36,7 @@
   h4,
   h5,
   h6 {
-    font-size: var(--font-size-base);
+    font-size: var(--font-size-base-reading);
   }
 
   small {
@@ -65,7 +65,7 @@
     color: var(--color-invert-2);
     text-decoration: underline;
     text-underline-offset: 0.15em;
-    transition: color var(--duration-fast) var(--ease-out);
+    transition: color var(--duration-fast) ease-out;
 
     &:active {
       opacity: var(--opacity-half);

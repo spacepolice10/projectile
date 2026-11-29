@@ -17,23 +17,23 @@
     z-index: var(--z-dialog);
     inset-block-end: 0;
     inset-inline: 0;
-    inline-size: min(100%, var(--container-md));
+    inline-size: min(100%, var(--container-lg));
     min-block-size: 30dvh;
     max-block-size: min(75dvh, 100dvb - env(safe-area-inset-top, 0px));
     margin-block: auto 0;
     margin-inline: auto;
     padding: 0;
     overflow: clip;
-    border-start-start-radius: var(--radius-strong);
-    border-start-end-radius: var(--radius-strong);
+    border-start-start-radius: var(--radius-lg);
+    border-start-end-radius: var(--radius-lg);
     background-color: var(--color-1);
     color: var(--color-invert-1);
     box-shadow: var(--shadow-lg);
     opacity: 0;
     transition:
-      opacity var(--duration-base) var(--ease-out),
-      display var(--duration-base) allow-discrete,
-      overlay var(--duration-base) allow-discrete;
+      opacity var(--duration-slow) ease-out,
+      display var(--duration-slow) allow-discrete,
+      overlay var(--duration-slow) allow-discrete;
   }
 
   dialog.dialog[open] {
@@ -44,9 +44,9 @@
     background-color: oklch(0 0 none / 0.35);
     opacity: 0;
     transition:
-      opacity var(--duration-base) var(--ease-out),
-      display var(--duration-base) allow-discrete,
-      overlay var(--duration-base) allow-discrete;
+      opacity var(--duration-slow) ease-out,
+      display var(--duration-slow) allow-discrete,
+      overlay var(--duration-slow) allow-discrete;
   }
 
   dialog.dialog[open]::backdrop {

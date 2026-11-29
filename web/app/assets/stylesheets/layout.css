@@ -25,10 +25,6 @@
     --container-size: var(--container-sm);
   }
 
-  :where([data-container-size="md"]) {
-    --container-size: var(--container-md);
-  }
-
   :where([data-container-size="lg"]) {
     --container-size: var(--container-lg);
   }
@@ -83,7 +79,7 @@
     gap: var(--layout-gap, var(--space-v) var(--space-h));
 
     & > :first-child {
-      flex-basis: var(--sidebar-inline);
+      flex-basis: var(--sidebar-inline, 20rem);
       flex-grow: 1;
     }
 
@@ -103,7 +99,7 @@
   }
 
   :where([data-layout="breakout"]) {
-    --_breakout-content: var(--container-size, var(--container-md));
+    --_breakout-content: var(--container-size, var(--container-lg));
 
     display: grid;
     inline-size: 100%;

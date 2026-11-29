@@ -12,12 +12,12 @@
     block-size: var(--checkable-size);
     background-color: var(--color-1);
     border: var(--border-strong);
-    box-shadow: var(--shadow-xs);
+    box-shadow: var(--shadow-sm);
     cursor: pointer;
     touch-action: manipulation;
     transition:
-      background-color var(--duration-fast) var(--ease-out),
-      border-color var(--duration-fast) var(--ease-out);
+      background-color var(--duration-fast) ease-out,
+      border-color var(--duration-fast) ease-out;
 
     &::before {
       content: "";
@@ -42,7 +42,7 @@
     }
 
     &:active:not(:disabled) {
-      transform: scale(var(--scale-press));
+      transform: scale(0.985);
     }
 
     &:disabled {
@@ -54,7 +54,7 @@
   :where(input[type="checkbox"]:not([role="switch"])) {
     --_checkable-mark-size: calc(var(--checkable-size) * 0.58);
 
-    border-radius: var(--radius-subtle);
+    border-radius: var(--radius-sm);
 
     &::before {
       inline-size: var(--_checkable-mark-size);
@@ -120,12 +120,12 @@
   @media (prefers-reduced-motion: no-preference) {
     :where(input[type="checkbox"]:not([role="switch"]), input[type="radio"]) {
       transition:
-        background-color var(--duration-fast) var(--ease-out),
-        border-color var(--duration-fast) var(--ease-out),
-        transform var(--duration-press) var(--ease-out);
+        background-color var(--duration-fast) ease-out,
+        border-color var(--duration-fast) ease-out,
+        transform var(--duration-fast) ease-out;
 
       &::before {
-        transition: transform var(--duration-press) var(--ease-out);
+        transition: transform var(--duration-fast) ease-out;
       }
     }
   }

@@ -51,7 +51,7 @@
           ["Tasks", "circle-check", project_tasks_path(project), task_section],
           ["Notes", "note", project_notes_path(project), note_section]].each do |label, symbol, path, selected| %>
         <% next if label != "Dashboard" && !membership %>
-        <%= link_to path, data: { intent: selected ? "default" : "text", width: "full", radius: "subtle" }, aria: { current: ("page" if selected) } do %>
+        <%= link_to path, data: { intent: selected ? "default" : "text", width: "full", radius: "sm" }, aria: { current: ("page" if selected) } do %>
           <%= icon symbol %><%= label %>
         <% end %>
       <% end %>

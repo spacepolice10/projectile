@@ -1,4 +1,4 @@
-/* Shared design tokens (:root and theme switches only — never component selectors).
+/* Shared design tokens (:root only — never component selectors).
  *
  * Component-specific hooks (--<component>-*) and private internal variables
  * (--_<component>-*) live in their own component stylesheets.
@@ -12,30 +12,40 @@
     --color-3: light-dark(oklch(0.92 0.006 80), oklch(0.35 0.009 82));
     --color-4: light-dark(oklch(0.88 0.008 80), oklch(0.40 0.010 82));
 
-    /* Ink (inverted) */
+    /* Ink (contrasting foregrounds on surfaces) */
     --color-invert-1: light-dark(oklch(0.02 0.004 80), oklch(0.98 0.007 82));
     --color-invert-2: light-dark(oklch(0.22 0.010 80), oklch(0.86 0.014 82));
     --color-invert-3: light-dark(oklch(0.42 0.014 80), oklch(0.72 0.018 82));
     --color-invert-4: light-dark(oklch(0.62 0.016 80), oklch(0.58 0.020 82));
 
-    /* Accents & ring */
+    /* Accents (surface / subtle tint / contrasting ink) */
     --color-accent-1: light-dark(oklch(0.743 0.123 241), oklch(0.82 0.11 241));
     --color-accent-1-subtle: light-dark(oklch(0.92 0.06 241), oklch(0.34 0.09 241));
     --color-invert-accent-1: light-dark(oklch(0.30 0.10 241), oklch(0.32 0.09 241));
+
     --color-accent-2: light-dark(oklch(0.775 0.154 56), oklch(0.84 0.14 56));
     --color-accent-2-subtle: light-dark(oklch(0.92 0.08 56), oklch(0.35 0.10 56));
-    --color-ring: light-dark(oklch(0.50 0.12 241), oklch(0.82 0.11 241));
+    --color-invert-accent-2: light-dark(oklch(0.28 0.10 56), oklch(0.28 0.09 56));
 
-    /* Status */
+    /* Status (surface / subtle tint / contrasting ink) */
     --color-positive: light-dark(oklch(0.867 0.291 143), oklch(0.25 0.05 143));
-    --color-negative: light-dark(oklch(0.742 0.133 35), oklch(0.40 0.10 35));
+    --color-positive-subtle: light-dark(oklch(0.94 0.08 143), oklch(0.20 0.04 143));
     --color-invert-positive: light-dark(oklch(0.153 0.291 143), oklch(0.95 0.05 143));
+
+    --color-negative: light-dark(oklch(0.742 0.133 35), oklch(0.40 0.10 35));
+    --color-negative-subtle: light-dark(oklch(0.93 0.06 35), oklch(0.28 0.06 35));
     --color-invert-negative: light-dark(oklch(0.20 0.133 35), oklch(0.95 0.03 35));
 
-    /* Canvas texture */
+    /* Focus ring */
+    --color-ring: light-dark(oklch(0.50 0.12 241), oklch(0.82 0.11 241));
+    --ring: 2px solid var(--color-ring);
+    --ring-offset: 2px;
+
+    /* Backgrounds */
     --background-linen-cloth:
       url("linen-cloth.webp") 0 0 / 128px 128px repeat,
       light-dark(oklch(0.965 0.005 80), oklch(0.24 0.007 82));
+    --background-surface-gradient: linear-gradient(180deg, oklch(1 0 none / 0.12), transparent);
 
     /* Spacing — derived from vertical (block) and horizontal (inline) base units */
     --space-v: 1ch;
@@ -58,58 +68,33 @@
     /* Layout */
     --container-xs: 30rem;
     --container-sm: 40rem;
-    --container-md: 48rem;
     --container-lg: 50rem;
     --container-xl: 80rem;
-    --sidebar-inline: 20rem;
 
     /* Controls */
     --coarse-target: 2.75rem;
     --control-height: calc(var(--space-v-3) + var(--space-v-half));
 
-    /* Borders & focus ring */
+    /* Borders */
     --border-width: 1px;
-    --border-color-hovered: color-mix(in oklch, var(--color-invert-3) 50%, transparent);
     --border-subtle: var(--border-width) solid color-mix(in oklch, var(--color-invert-4) 18%, transparent);
     --border-strong: var(--border-width) solid color-mix(in oklch, var(--color-invert-2) 45%, transparent);
-    --border-pressable: var(--border-width) solid light-dark(
-      color-mix(in oklch, var(--color-2), oklch(0 0 none) 12%),
-      color-mix(in oklch, var(--color-2), oklch(1 0 none) 12%)
-    );
 
-    --ring: 2px solid var(--color-ring);
-    --ring-offset: 2px;
-
-    /* Shadows — Tabler-inspired unified elevation scale */
+    /* Shadows */
     --shadow-color: light-dark(oklch(0.18 0.012 280 / 0.4), oklch(0 0 none));
-    --shadow-xs: 0 1px 2px 0 color-mix(in oklch, var(--shadow-color) 12.5%, transparent);
-    --shadow-sm:
-      0 1px 3px 0 color-mix(in oklch, var(--shadow-color) 25%, transparent),
-      0 1px 2px 0 color-mix(in oklch, var(--shadow-color) 15%, transparent);
-    --shadow-md:
-      0 2px 4px -1px color-mix(in oklch, var(--shadow-color) 15%, transparent),
-      0 4px 6px -1px color-mix(in oklch, var(--shadow-color) 20%, transparent);
+    --shadow-sm: 0 1px 2px 0 color-mix(in oklch, var(--shadow-color) 12.5%, transparent);
     --shadow-lg:
       0 4px 6px -2px color-mix(in oklch, var(--shadow-color) 12.5%, transparent),
       0 10px 15px -3px color-mix(in oklch, var(--shadow-color) 20%, transparent);
     --shadow-inset: inset 0 1px 2px color-mix(in oklch, var(--shadow-color) 18.75%, transparent);
-    --shadow-overlay:
-      0 2px 4px 0 color-mix(in oklch, var(--shadow-color) 10%, transparent),
-      0 5px 8px 0 color-mix(in oklch, var(--shadow-color) 10%, transparent),
-      0 10px 18px 0 color-mix(in oklch, var(--shadow-color) 7.5%, transparent),
-      0 24px 48px 0 color-mix(in oklch, var(--shadow-color) 7.5%, transparent),
-      0 0 0 1px color-mix(in oklch, var(--shadow-color) 25%, transparent);
-
     --text-shadow-raised:
       0 -1px 0 color-mix(in oklch, oklch(1 0 none) 18%, transparent),
       0 1px 1px color-mix(in oklch, var(--shadow-color) 45%, transparent);
 
-    --surface-gradient: linear-gradient(180deg, oklch(1 0 none / 0.12), transparent);
-
     /* Radii */
-    --radius-subtle: 6px;
-    --radius-base: 8px;
-    --radius-strong: 18px;
+    --radius-none: 0;
+    --radius-sm: 6px;
+    --radius-lg: 18px;
     --radius-full: 9999px;
 
     /* Opacity */
@@ -132,9 +117,11 @@
     --font-size-2xl: clamp(1.875rem, 1.58rem + 1.46vw, 2.75rem);
     --font-size-xl: clamp(1.375rem, 1.25rem + 0.625vw, 1.75rem);
     --font-size-lg: clamp(1.125rem, 1.08rem + 0.21vw, 1.25rem);
-    --font-size-base: clamp(0.9375rem, 0.92rem + 0.1vw, 1rem);
+    --font-size-base-typing: max(16px, 1rem);
+    --font-size-base-reading: clamp(0.9375rem, 0.92rem + 0.1vw, 1rem);
     --font-size-sm: clamp(0.875rem, 0.85rem + 0.1vw, 0.9375rem);
     --font-size-xs: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
+    --font-size-2xs: clamp(0.75rem, 0.73rem + 0.1vw, 0.8125rem);
 
     --font-weight-regular: 400;
     --font-weight-medium: 600;
@@ -142,18 +129,6 @@
 
     /* Motion */
     --duration-fast: 120ms;
-    --duration-press: 140ms;
-    --duration-base: 200ms;
-    --scale-press: 0.985;
-    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-  }
-
-  [data-theme="light"] {
-    color-scheme: light;
-  }
-
-  [data-theme="dark"] {
-    color-scheme: dark;
+    --duration-slow: 200ms;
   }
 }

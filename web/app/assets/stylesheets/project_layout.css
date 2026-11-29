@@ -1,7 +1,7 @@
 @layer components {
   .project-layout {
     display: grid;
-    grid-template-columns: var(--sidebar-inline) minmax(0, 1fr);
+    grid-template-columns: 20rem minmax(0, 1fr);
     block-size: 100dvh;
   }
 
@@ -55,7 +55,7 @@
 
   .project-sidebar img {
     flex: none;
-    border-radius: var(--radius-subtle);
+    border-radius: var(--radius-sm);
   }
 
   .project-navigation {

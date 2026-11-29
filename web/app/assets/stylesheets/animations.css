@@ -43,7 +43,7 @@
 
   :where(.sliding-from-bottom, .sliding-from-left, .sliding-down, .sliding-up) {
     --animation-distance: 0.5rem;
-    --animation-duration: var(--duration-base);
+    --animation-duration: var(--duration-slow);
     --_animation-direction: 1;
 
     &:dir(rtl) {
@@ -52,26 +52,26 @@
   }
 
   .sliding-from-bottom:not(dialog, [popover]) {
-    animation: slide-from-bottom var(--animation-duration) var(--ease-out);
+    animation: slide-from-bottom var(--animation-duration) ease-out;
   }
 
   .sliding-from-left:not(dialog, [popover]) {
-    animation: slide-from-left var(--animation-duration) var(--ease-out);
+    animation: slide-from-left var(--animation-duration) ease-out;
   }
 
   .sliding-down {
-    animation: slide-down var(--animation-duration) var(--ease-out);
+    animation: slide-down var(--animation-duration) ease-out;
   }
 
   .sliding-up {
-    animation: slide-up var(--animation-duration) var(--ease-out) forwards;
+    animation: slide-up var(--animation-duration) ease-out forwards;
   }
 
   dialog:is(.sliding-from-bottom, .sliding-from-left),
   [popover]:is(.sliding-from-bottom, .sliding-from-left) {
     opacity: 0;
     transition:
-      opacity var(--animation-duration) var(--ease-out),
+      opacity var(--animation-duration) ease-out,
       display var(--animation-duration) allow-discrete,
       overlay var(--animation-duration) allow-discrete;
   }
@@ -139,8 +139,8 @@
     dialog:is(.sliding-from-bottom, .sliding-from-left),
     [popover]:is(.sliding-from-bottom, .sliding-from-left) {
       transition:
-        opacity var(--animation-duration) var(--ease-out),
-        translate var(--animation-duration) var(--ease-out),
+        opacity var(--animation-duration) ease-out,
+        translate var(--animation-duration) ease-out,
         display var(--animation-duration) allow-discrete,
         overlay var(--animation-duration) allow-discrete;
     }
