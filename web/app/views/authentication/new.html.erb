@@ -1,15 +1,24 @@
 <% content_for(:title, "Sign in · Projectile") %>
 
 <main>
-  <h1>Sign in to Projectile</h1>
+  <%= form_with url: authentication_path, data: { form: true, container_size: "xs", layout: "column", gapped: "md" } do |form| %>
+    <header>
+      <h1>Sign in to Projectile</h1>
+    </header>
 
-  <% if @auth_code&.errors&.any? %>
-    <p role="alert"><%= @auth_code.errors.full_messages.to_sentence %></p>
-  <% end %>
+    <% if @auth_code&.errors&.any? %>
+      <ul role="alert">
+        <% @auth_code.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    <% end %>
 
-  <%= form_with url: authentication_path do |form| %>
-    <%= form.label :email_address, "Email address" %>
-    <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", maxlength: 254, value: params[:email_address] %>
-    <%= form.submit "Send sign-in code" %>
+    <div data-layout="column" data-gapped="sm">
+      <%= form.label :email_address, "Email address" %>
+      <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", maxlength: 254, placeholder: "name@example.com", value: params[:email_address] %>
+    </div>
+
+    <%= form.submit "Send sign-in code", data: { intent: "accent", width: "full" } %>
   <% end %>
 </main>

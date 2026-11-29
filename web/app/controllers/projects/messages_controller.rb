@@ -1,13 +1,12 @@
 class Projects::MessagesController < ApplicationController
-  include ProjectAuthorization
+  include ProjectScoped
 
-  before_action :set_project
   before_action :require_project_member
   before_action :set_record
-  before_action :require_message_create, only: :create
+  before_action -> { require_permission(:allowed_create_message?, @record) }, only: :create
   before_action :set_message, only: %i[ edit update destroy ]
-  before_action :require_message_update, only: %i[ edit update ]
-  before_action :require_message_destroy, only: :destroy
+  before_action -> { require_permission(:allowed_update_message?, @message) }, only: %i[ edit update ]
+  before_action -> { require_permission(:allowed_destroy_message?, @message) }, only: :destroy
 
   def index
     @message = @record.messages.build
@@ -42,10 +41,6 @@ class Projects::MessagesController < ApplicationController
   end
 
   private
-    def set_project
-      @project = Project.find(params[:project_id])
-    end
-
     def set_record
       @record = @project.records.find(params[:record_id])
     end

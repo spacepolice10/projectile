@@ -44,7 +44,7 @@ class ProjectInvitationWorkflowsTest < ActionDispatch::IntegrationTest
 
     assert_equal [ "person@example.com" ], @mail.to
     assert_equal "Invitation to Workshop", @mail.subject
-    assert_includes @mail.text_part.body.decoded, "/invitations/#{invitation.token}"
+    assert_includes @mail.text_part.body.decoded, "/invitations/#{invitation.code}"
     assert_includes @mail.text_part.body.decoded, "contributor"
 
     assert_no_difference "ProjectInvitation.count" do
@@ -90,14 +90,14 @@ class ProjectInvitationWorkflowsTest < ActionDispatch::IntegrationTest
     get project_path(project)
     assert_select "a", text: "Invite", count: 0
     get new_project_invitation_path(project)
-    assert_response :not_found
+    assert_response :forbidden
     post project_invitations_path(project), params: invitation_params("stranger@example.com", "contributor")
-    assert_response :not_found
+    assert_response :forbidden
     delete project_invitation_path(project, invitation)
-    assert_response :not_found
+    assert_response :forbidden
     assert ProjectInvitation.exists?(invitation.id)
 
-    personal = owner.ensure_default_project!
+    personal = owner.ensure_personal_project!
     sign_in_as(owner)
     get project_path(personal)
     assert_select "a[href=?]", edit_project_path(personal), text: "Edit project"
@@ -114,11 +114,11 @@ class ProjectInvitationWorkflowsTest < ActionDispatch::IntegrationTest
     project = owner.projects.create!(name: "Workshop")
     sign_in_as(owner)
     deliver_invitation(project, email_address: "new@example.com", role: "contributor")
-    token = project.project_invitations.pending.sole.token
+    invitation_code = project.project_invitations.pending.sole.code
     sign_out
 
     assert_no_difference [ "User.count", "Project.count", "ProjectMembership.count" ] do
-      get invitation_path(token)
+      get invitation_path(invitation_code)
       assert_redirected_to new_authentication_path
       @code = request_code_for("new@example.com")
       post authentication_confirmation_path, params: { code: "invalid" }
@@ -132,7 +132,7 @@ class ProjectInvitationWorkflowsTest < ActionDispatch::IntegrationTest
     assert_redirected_to onboarding_path
     follow_redirect!
     patch onboarding_path, params: { user: { name: "New" } }
-    assert_redirected_to invitation_path(token)
+    assert_redirected_to invitation_path(invitation_code)
     follow_redirect!
     assert_select "h1", "Workshop"
     assert_select "p", text: "Contributor"
@@ -140,20 +140,20 @@ class ProjectInvitationWorkflowsTest < ActionDispatch::IntegrationTest
     assert_not project.project_memberships.exists?(user: user)
 
     assert_difference -> { project.project_memberships.count }, 1 do
-      post invitation_acceptance_path(token)
+      post invitation_acceptance_path(invitation_code)
     end
     assert_redirected_to project_path(project)
     follow_redirect!
     assert_select "[role=status]", text: "You joined Workshop."
     membership = project.project_memberships.find_by!(user: user)
     assert membership.contributor?
-    assert project.project_invitations.find_by!(token: token).accepted_at.present?
+    assert project.project_invitations.find_by!(code: invitation_code).accepted_at.present?
 
     assert_no_difference "ProjectMembership.count" do
-      post invitation_acceptance_path(token)
+      post invitation_acceptance_path(invitation_code)
     end
     assert_redirected_to project_path(project)
-    get invitation_path(token)
+    get invitation_path(invitation_code)
     assert_select "a[href=?]", project_path(project), text: "Open project"
     assert_select "p", text: /already joined/
   end
@@ -168,22 +168,22 @@ class ProjectInvitationWorkflowsTest < ActionDispatch::IntegrationTest
     invitation = project.project_invitations.pending.sole
 
     sign_in_as(outsider)
-    get invitation_path(invitation.token)
+    get invitation_path(invitation.code)
     assert_response :success
     assert_select "p", text: "This invitation was sent to #{member.email_address}."
     assert_no_difference "ProjectMembership.count" do
-      post invitation_acceptance_path(invitation.token)
+      post invitation_acceptance_path(invitation.code)
     end
     assert_response :unprocessable_entity
     assert_nil invitation.reload.accepted_at
-    get invitation_path(invitation.token)
+    get invitation_path(invitation.code)
     assert_response :success
 
     sign_in_as(member)
     post project_following_path(project)
     assert project.project_memberships.find_by!(user: member).follower?
     assert_no_difference "ProjectMembership.count" do
-      post invitation_acceptance_path(invitation.token)
+      post invitation_acceptance_path(invitation.code)
     end
     assert_redirected_to project_path(project)
     assert project.project_memberships.find_by!(user: member).contributor?
@@ -199,7 +199,7 @@ class ProjectInvitationWorkflowsTest < ActionDispatch::IntegrationTest
     assert_not ProjectInvitation.exists?(pending.id)
 
     sign_in_as(member)
-    get invitation_path(pending.token)
+    get invitation_path(pending.code)
     assert_response :not_found
     assert_not project.project_memberships.joins(:user).exists?(users: { email_address: "later@example.com" })
   end

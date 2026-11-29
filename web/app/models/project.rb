@@ -1,5 +1,6 @@
 class Project < ApplicationRecord
   include Avatarable
+  include Personal
 
   belongs_to :user
 
@@ -10,8 +11,7 @@ class Project < ApplicationRecord
   has_many :project_invitations, dependent: :destroy
   has_many :members, through: :project_memberships, source: :user
 
-  attr_readonly :user_id, :default
-  before_destroy :prevent_default_project_deletion, prepend: true
+  attr_readonly :user_id
   after_create :create_creator_membership
 
   enum :visibility, { private: 0, public: 1 }, default: :private, prefix: true, validate: true
@@ -43,13 +43,6 @@ class Project < ApplicationRecord
   end
 
   private
-    def prevent_default_project_deletion
-      if default?
-        errors.add(:base, "Your default project cannot be deleted.")
-        throw :abort
-      end
-    end
-
     def create_creator_membership
       project_memberships.create!(user: user, role: :creator)
     end

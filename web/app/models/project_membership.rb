@@ -1,12 +1,12 @@
 class ProjectMembership < ApplicationRecord
-  ASSIGNABLE_ROLES = %w[ viewer follower contributor ].freeze
+  ASSIGNABLE_ROLE_LIST = %w[ viewer follower contributor ].freeze
 
   belongs_to :project
   belongs_to :user
 
   enum :role, { viewer: 0, follower: 1, contributor: 2, creator: 3 }, default: :follower, validate: true
 
-  scope :non_creator, -> { where.not(role: :creator) }
+  scope :unowned, -> { where.not(role: :creator) }
 
   validates :user_id, uniqueness: { scope: :project_id }
   validate :personal_project_membership
@@ -15,12 +15,20 @@ class ProjectMembership < ApplicationRecord
 
   before_destroy :protect_creator_membership
 
+  def self.assignable_role?(role)
+    ASSIGNABLE_ROLE_LIST.include?(role.to_s)
+  end
+
   def allowed_update_project?
     creator?
   end
 
   def allowed_destroy_project?
-    creator?
+    creator? && project.deletable?
+  end
+
+  def allowed_manage_members?
+    creator? && project.shareable?
   end
 
   def allowed_create_record?
@@ -50,7 +58,7 @@ class ProjectMembership < ApplicationRecord
 
   private
     def personal_project_membership
-      if project&.default? && user_id != project.user_id
+      if project && !project.shareable? && user_id != project.user_id
         errors.add(:base, "Personal projects cannot have collaborators")
       end
     end

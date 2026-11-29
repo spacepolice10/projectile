@@ -27,8 +27,8 @@ Rails.application.routes.draw do
     end
   end
 
-  get "invitations/:token", to: "invitation_acceptances#show", as: :invitation
-  post "invitations/:token/acceptance", to: "invitation_acceptances#create", as: :invitation_acceptance
+  get "invitations/:code", to: "invitation_acceptances#show", as: :invitation
+  post "invitations/:code/acceptance", to: "invitation_acceptances#create", as: :invitation_acceptance
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
   # Can be used by load balancers and uptime monitors to verify that the app is live.

@@ -1,10 +1,19 @@
 @layer components {
+  :where(body > main:has(> [data-form])) {
+    display: flex;
+    flex-direction: column;
+    justify-content: safe center;
+    min-block-size: 100dvh;
+    padding-block: var(--space-v-4);
+    padding-inline: var(--space-h);
+  }
+
   :where([data-form]) {
     --_form-padding-block: var(--space-v-2);
     --_form-padding-inline: var(--space-h);
     --_form-radius: var(--radius-sm);
 
-    max-inline-size: var(--container-sm);
+    inline-size: min(100%, var(--container-size, var(--container-sm)));
     margin-inline: auto;
     padding-block: var(--_form-padding-block);
     padding-inline: var(--_form-padding-inline);

@@ -79,6 +79,6 @@ class ProjectNavigationTest < ActionDispatch::IntegrationTest
     assert_select "nav[aria-label='Your projects'] a[href=?] img", project_path(project)
     assert_select "nav[aria-label='Project'] a[href=?]", project_tasks_path(project), count: 0
     get project_tasks_path(project)
-    assert_response :not_found
+    assert_response :forbidden
   end
 end

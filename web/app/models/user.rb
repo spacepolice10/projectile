@@ -5,7 +5,7 @@ class User < ApplicationRecord
   has_many :access_codes, dependent: :destroy
 
   has_many :projects, dependent: :restrict_with_error
-  has_one :default_project, -> { where(default: true) }, class_name: "Project"
+  has_one :personal_project, -> { personal }, class_name: "Project", dependent: :destroy
   has_many :records, dependent: :restrict_with_error
   has_many :messages, dependent: :restrict_with_error
   has_many :project_memberships, dependent: :destroy
@@ -18,9 +18,17 @@ class User < ApplicationRecord
   validates :name, length: { maximum: 240 }
   validates :name, presence: true, on: :profile
 
-  def ensure_default_project!
+  def self.authenticate_by_code(challenge:, code:)
+    transaction do
+      if (email_address = AuthCode.consume!(challenge: challenge, code: code))
+        find_or_create_by!(email_address: email_address).tap(&:ensure_personal_project!)
+      end
+    end
+  end
+
+  def ensure_personal_project!
     with_lock do
-      projects.find_by(default: true) || projects.create!(name: "Personal", default: true)
+      personal_project || projects.create!(personal: true)
     end
   end
 

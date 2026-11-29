@@ -16,7 +16,7 @@
       <%= avatar Current.user, size: 48, fresh: true %>
     <% end %>
     <hr>
-    <% Project.visible_to(Current.user).order(:created_at, :id).each do |joined_project| %>
+    <% Project.visible_to(Current.user).includes(user: :avatar_attachment).order(:created_at, :id).each do |joined_project| %>
       <%= link_to project_path(joined_project),
             title: joined_project.name,
             aria: { label: joined_project.name, current: ("true" if joined_project == project) },
@@ -36,13 +36,13 @@
         <%= avatar project, size: 48, fresh: !!membership&.creator? %>
         <div data-layout="column" data-gapped="none">
           <strong class="utility-line-clamped" title="<%= project.name %>"><%= project.name %></strong>
-          <small class="utility-line-clamped"><%= project.default? ? "Personal project" : "#{project.visibility.humanize} project" %></small>
+          <small class="utility-line-clamped"><%= project.personal? ? "Personal project" : "#{project.visibility.humanize} project" %></small>
         </div>
       </div>
       <% if membership&.allowed_update_project? %>
         <div class="project-navigation-actions" data-layout="flex" data-gapped="xs">
           <%= link_to "Settings", edit_project_path(project), data: { intent: "default", size: "sm" }, aria: { current: ("page" if current_page?(edit_project_path(project))) } %>
-          <% unless project.default? %>
+          <% if membership.allowed_manage_members? %>
             <%= link_to "Invite", new_project_invitation_path(project), data: { intent: "default", size: "sm" }, aria: { current: ("page" if current_page?(new_project_invitation_path(project))) } %>
           <% end %>
         </div>
