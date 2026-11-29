@@ -30,7 +30,7 @@ class Projects::InvitationsController < ApplicationController
 
   private
     def set_project
-      @project = Project.sharable.visible_to(Current.user).find(params[:project_id])
+      @project = Project.shareable.visible_to(Current.user).find(params[:project_id])
     end
 
     def set_invitation

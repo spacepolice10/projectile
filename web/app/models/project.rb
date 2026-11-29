@@ -17,7 +17,7 @@ class Project < ApplicationRecord
 
   validates :name, presence: true
 
-  scope :sharable, -> { where(type: nil) }
+  scope :shareable, -> { where(type: nil) }
 
   scope :joined_by, ->(user) do
     user&.id ? where(id: ProjectMembership.where(user: user).select(:project_id)) : none
@@ -39,7 +39,7 @@ class Project < ApplicationRecord
 
   def personal? = false
   def deletable? = true
-  def sharable? = true
+  def shareable? = true
 
   def membership_of(user)
     return unless persisted? && user&.id

@@ -17,7 +17,7 @@ class Projects::MembershipsController < ApplicationController
 
   private
     def set_project
-      @project = Project.sharable.find(params[:project_id])
+      @project = Project.shareable.find(params[:project_id])
     end
 
     def set_membership

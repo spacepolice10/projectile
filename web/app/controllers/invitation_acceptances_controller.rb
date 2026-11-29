@@ -24,7 +24,7 @@ class InvitationAcceptancesController < ApplicationController
 
   private
     def set_invitation
-      @invitation = ProjectInvitation.find_by!(token: params[:token])
+      @invitation = ProjectInvitation.find_by!(code: params[:code])
     end
 
     def invited_email?

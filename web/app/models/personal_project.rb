@@ -8,7 +8,7 @@ class PersonalProject < Project
 
   def personal? = true
   def deletable? = false
-  def sharable? = false
+  def shareable? = false
 
   def name
     user&.name.presence || "Personal"
