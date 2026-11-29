@@ -18,7 +18,7 @@ Establish a durable, maintainable CSS token architecture for Projectile where `v
    - Single-component geometry, border, variant, or state tokens (`--border-pressable`, `--border-color-hovered`, `--sidebar-inline`, `--scale-press`).
 3. **Vocabulary discipline**:
    - Use **`padding`** and **`margin`** (never `pad` or `gutter`).
-   - Use **`gap`** / **`gapped`** for layout gap utilities (`--layout-gap`, `[data-gapped]`).
+   - Use **`gap`** / **`gapped`** for layout gap utilities (`[data-gapped]` setting `gap` directly via `--space-*`).
    - Use **`ring`** for focus rings (`--ring`, `--ring-offset`), kept in its own section separate from palette colors.
    - Use **`focused`** (parallel to `hovered` and `active`) for element focus-state variables (`--<component>-focused-*`).
    - Use **`invert`** consistently for contrasting ink/foreground drawn on top of a matching surface (`--color-invert-1..4`, `--color-invert-accent-1/2`, `--color-invert-positive/negative`).
@@ -51,5 +51,5 @@ Establish a durable, maintainable CSS token architecture for Projectile where `v
 - `switchable.css` (`@layer base`): standalone switch control (`--switch-size`, `--_switch-*`), leaving `checkable.css` strictly for checkboxes and radios.
 - `pressable.css` (`@layer base`): self-contained raised bevel, local pressable border, usage-site fallback chains (`hovered`/`focused`/`active`), intents `primary`/`accent`/`danger`/`text`, radii `none`/`sm`/`lg`/`full`.
 - `animations.css` (`@layer animations`): `.sliding-from-bottom`, `.sliding-from-left` (RTL-aware), `.sliding-down`, `.sliding-up` with opt-in motion under `prefers-reduced-motion: no-preference`, used by `dialog.css` / `_tabbar.html.erb` and `toasts.css` / `toasts_controller.js`.
-- `layout.css` (`@layer layout`): `--layout-gap` (reset on nested `[data-layout]`), `--layout-padding`, `--container-size` (`xs`/`sm`/`lg`/`xl`/`full`), `--_breakout-content`, and local hooks `--grid-min-inline`, `--auto-grid-column-width`, `--sidebar-inline`.
+- `layout.css` (`@layer layout`): `[data-gapped]` sets `gap` directly with `--space-*` (non-inherited, keeping `column-gap: 0` on `breakout`); `--layout-padding`, `--container-size` (`xs`/`sm`/`lg`/`xl`/`full`), `--_breakout-content`, and local hooks `--grid-min-inline`, `--auto-grid-column-width`, `--sidebar-inline`.
 - `form.css`, `uploadable.css`, `project_layout.css`: prefixed private locals (`--_form-padding-*`, `--_form-radius`, `--_form-header-face`, `--_upload-padding/radius/surface`, `--_rail-item`).

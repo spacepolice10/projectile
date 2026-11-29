@@ -1,8 +1,4 @@
 @layer layout {
-  :where([data-layout]) {
-    --layout-gap: initial;
-  }
-
   :where([data-container-size], [data-layout="breakout"]) {
     --layout-padding: var(--space-h);
   }
@@ -40,7 +36,7 @@
   :where([data-layout="column"]) {
     display: flex;
     flex-direction: column;
-    gap: var(--layout-gap, var(--space-v));
+    gap: var(--space-v);
   }
 
   :where([data-layout="flex"]) {
@@ -48,7 +44,7 @@
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--layout-gap, var(--space-v) var(--space-h-half));
+    gap: var(--space-v) var(--space-h-half);
   }
 
   :where([data-layout="grid"]) {
@@ -57,14 +53,14 @@
       auto-fill,
       minmax(min(100%, var(--grid-min-inline, 14rem)), 1fr)
     );
-    gap: var(--layout-gap, var(--space-v) var(--space-h-half));
+    gap: var(--space-v) var(--space-h-half);
     align-items: stretch;
   }
 
   :where([data-layout="auto-grid"]) {
     display: block;
     column-width: var(--auto-grid-column-width, 24rem);
-    column-gap: var(--layout-gap, var(--space-h));
+    column-gap: var(--space-h);
 
     & > * {
       break-inside: avoid;
@@ -76,7 +72,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: start;
-    gap: var(--layout-gap, var(--space-v) var(--space-h));
+    gap: var(--space-v) var(--space-h);
 
     & > :first-child {
       flex-basis: var(--sidebar-inline, 20rem);
@@ -90,21 +86,13 @@
     }
   }
 
-  :where([data-layout="stack"]) {
-    display: grid;
-
-    & > * {
-      grid-area: 1 / 1;
-    }
-  }
-
   :where([data-layout="breakout"]) {
     --_breakout-content: var(--container-size, var(--container-lg));
 
     display: grid;
     inline-size: 100%;
     padding-inline: 0;
-    row-gap: var(--layout-gap, var(--space-v));
+    row-gap: var(--space-v);
     grid-template-columns:
       [full-width-start] minmax(var(--layout-padding), 1fr)
       [breakout-start] minmax(0, var(--space-h-4))
@@ -135,27 +123,28 @@
   }
 
   :where([data-gapped="false"], [data-gapped="none"]) {
-    --layout-gap: 0;
+    gap: 0;
   }
 
-  :where([data-gapped="true"]) {
-    --layout-gap: var(--space-v);
+  :where([data-gapped="true"], [data-gapped="sm"]) {
+    gap: var(--space-v);
   }
 
   :where([data-gapped="xs"]) {
-    --layout-gap: var(--space-v-half);
-  }
-
-  :where([data-gapped="sm"]) {
-    --layout-gap: var(--space-v);
+    gap: var(--space-v-half);
   }
 
   :where([data-gapped="md"]) {
-    --layout-gap: var(--space-v-2);
+    gap: var(--space-v-2);
   }
 
   :where([data-gapped="lg"]) {
-    --layout-gap: var(--space-v-4);
+    gap: var(--space-v-4);
+  }
+
+  /* Breakout tracks must stay flush horizontally even when data-gapped sets gap. */
+  :where([data-layout="breakout"][data-gapped]) {
+    column-gap: 0;
   }
 
   /* Horizontal centering */
@@ -186,14 +175,12 @@
   }
 
   :where([data-layout="grid"][data-horizontally-centered="true"]),
-  :where([data-layout="stack"][data-horizontally-centered="true"]),
   :where([data-layout="breakout"][data-horizontally-centered="true"]) {
     justify-content: safe center;
     justify-items: safe center;
   }
 
   :where([data-layout="grid"][data-horizontally-centered="false"]),
-  :where([data-layout="stack"][data-horizontally-centered="false"]),
   :where([data-layout="breakout"][data-horizontally-centered="false"]) {
     justify-content: start;
     justify-items: stretch;
@@ -227,14 +214,12 @@
   }
 
   :where([data-layout="grid"][data-vertically-centered="true"]),
-  :where([data-layout="stack"][data-vertically-centered="true"]),
   :where([data-layout="breakout"][data-vertically-centered="true"]) {
     align-content: safe center;
     align-items: safe center;
   }
 
   :where([data-layout="grid"][data-vertically-centered="false"]),
-  :where([data-layout="stack"][data-vertically-centered="false"]),
   :where([data-layout="breakout"][data-vertically-centered="false"]) {
     align-content: start;
     align-items: stretch;
