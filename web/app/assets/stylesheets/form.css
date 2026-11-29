@@ -18,36 +18,50 @@
     padding-block: var(--_form-padding-block);
     padding-inline: var(--_form-padding-inline);
     background-color: var(--color-2);
-    border: var(--border-subtle);
+    border: 1px solid light-dark(
+      color-mix(in oklch, var(--color-invert-1) 18%, transparent),
+      oklch(0 0 none / 0.55)
+    );
     border-radius: var(--_form-radius);
     box-shadow: var(--shadow-lg);
 
     & > header {
-      --_form-header-face: var(--color-1);
+      --_form-header-top: light-dark(oklch(0.99 0.003 80), oklch(0.36 0.008 82));
+      --_form-header-mid: light-dark(oklch(0.945 0.005 80), oklch(0.28 0.008 82));
+      --_form-header-bottom: light-dark(oklch(0.89 0.007 80), oklch(0.21 0.007 82));
+      --_form-header-seam: light-dark(oklch(0.18 0.012 80 / 0.22), oklch(0 0 none / 0.6));
 
       position: relative;
       display: grid;
       align-items: center;
       margin-block: calc(var(--_form-padding-block) * -1) 0;
       margin-inline: calc(var(--_form-padding-inline) * -1);
-      padding-block: var(--space-v);
+      padding-block: calc(var(--space-v) * 1.5);
       padding-inline: var(--_form-padding-inline);
-      background-color: var(--_form-header-face);
+      background-color: var(--_form-header-mid);
       background-image: linear-gradient(
         180deg,
-        color-mix(in oklch, var(--_form-header-face), oklch(1 0 none) 4%),
-        var(--_form-header-face) 55%,
-        color-mix(in oklch, var(--_form-header-face), oklch(0 0 none) 8%)
+        var(--_form-header-top),
+        var(--_form-header-mid) 52%,
+        var(--_form-header-bottom)
       );
-      border-block-end: 1px solid color-mix(in oklch, var(--_form-header-face), oklch(0 0 none) 16%);
+      border-block-end: 1px solid var(--_form-header-seam);
       border-start-start-radius: calc(var(--_form-radius) - 1px);
       border-start-end-radius: calc(var(--_form-radius) - 1px);
-      box-shadow: var(--shadow-sm);
+      box-shadow:
+        inset 0 1px 0 0 light-dark(oklch(1 0 none / 0.9), oklch(1 0 none / 0.16)),
+        inset 0 -1px 0 0 light-dark(oklch(0 0 none / 0.05), oklch(0 0 none / 0.3)),
+        0 1px 0 0 light-dark(oklch(1 0 none / 0.6), oklch(1 0 none / 0.05)),
+        0 3px 6px -2px light-dark(oklch(0.18 0.012 80 / 0.16), oklch(0 0 none / 0.45));
 
       & h1 {
         padding-inline: calc(var(--control-height) + var(--space-h-half));
         font-size: var(--font-size-lg);
         text-align: center;
+        text-shadow: light-dark(
+          0 1px 0 oklch(1 0 none / 0.85),
+          0 -1px 0 oklch(0 0 none / 0.65)
+        );
       }
 
       & a {
