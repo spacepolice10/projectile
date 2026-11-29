@@ -1,14 +1,21 @@
 <% content_for(:title, "Enter code · Projectile") %>
 
 <main>
-  <h1>Check your email</h1>
-  <p>If you have a Projectile account, you’ll receive a one-time sign-in code.</p>
+  <%= form_with url: authentication_confirmation_path, data: { form: true, layout: "column", gapped: "md" } do |form| %>
+    <header>
+      <h1>Check your email</h1>
+    </header>
 
-  <%= form_with url: authentication_confirmation_path do |form| %>
-    <%= form.label :code, "Sign-in code" %>
-    <%= form.text_field :code, required: true, autofocus: true, autocomplete: "one-time-code", maxlength: AuthCode::CODE_LENGTH %>
-    <%= form.submit "Verify code" %>
+    <p>If you have a Projectile account, you’ll receive a one-time sign-in code.</p>
+
+    <div data-layout="column" data-gapped="sm">
+      <%= form.label :code, "Sign-in code" %>
+      <%= form.text_field :code, required: true, autofocus: true, autocomplete: "one-time-code", maxlength: AuthCode::CODE_LENGTH %>
+    </div>
+
+    <div data-layout="column" data-gapped="sm">
+      <%= form.submit "Verify code", data: { intent: "accent", width: "full" } %>
+      <%= link_to "Request a new code", new_authentication_path, data: { intent: "secondary", width: "full" } %>
+    </div>
   <% end %>
-
-  <%= link_to "Request a new code", new_authentication_path %>
 </main>
