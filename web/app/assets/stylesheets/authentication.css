@@ -1,9 +1,9 @@
 @layer components {
   .auth-stage {
-    --_stage-top: light-dark(oklch(0.47 0.068 241), oklch(0.32 0.052 241));
-    --_stage-mid: light-dark(oklch(0.40 0.062 241), oklch(0.24 0.044 241));
-    --_stage-bottom: light-dark(oklch(0.32 0.054 241), oklch(0.18 0.036 241));
-    --_stage-glow: light-dark(oklch(0.72 0.085 241 / 0.42), oklch(0.56 0.08 241 / 0.28));
+    --_stage-top: light-dark(oklch(0.68 0.11 241), oklch(0.44 0.085 241));
+    --_stage-mid: light-dark(oklch(0.59 0.105 241), oklch(0.35 0.075 241));
+    --_stage-bottom: light-dark(oklch(0.49 0.092 241), oklch(0.26 0.062 241));
+    --_stage-glow: light-dark(oklch(0.86 0.08 241 / 0.55), oklch(0.66 0.10 241 / 0.36));
 
     gap: var(--space-v-3);
     background-color: var(--_stage-mid);
