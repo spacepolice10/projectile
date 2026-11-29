@@ -1,6 +1,6 @@
 <main>
   <%= render "form", project: @project %>
-  <% if current_project_membership&.allowed_destroy_project? && !@project.default? %>
+  <% if current_project_membership&.allowed_destroy_project? && @project.deletable? %>
     <%= button_to "Delete project", @project, method: :delete, form: { data: { layout: "column", horizontally_centered: true, turbo_confirm: "Delete this project?" } }, data: { intent: "danger" } %>
   <% end %>
 </main>

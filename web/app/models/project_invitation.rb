@@ -50,7 +50,7 @@ class ProjectInvitation < ApplicationRecord
     end
 
     def project_can_be_shared
-      errors.add(:base, "Personal projects cannot have collaborators") if project&.default?
+      errors.add(:base, "Personal projects cannot have collaborators") if project && !project.sharable?
     end
 
     def email_is_not_already_a_member

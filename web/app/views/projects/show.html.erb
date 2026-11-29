@@ -18,7 +18,7 @@
       <p>Your role: <%= membership.role.humanize %></p>
       <%= button_to "Leave project", project_following_path(@project), method: :delete %>
     <% end %>
-  <% elsif @project.default? %>
+  <% elsif @project.personal? %>
     <p>This is a personal project.</p>
   <% elsif @project.visibility_public? %>
     <p>Join this project to access its content.</p>
@@ -26,7 +26,7 @@
   <% end %>
 
   <% if membership&.allowed_update_project? %>
-    <% unless @project.default? %>
+    <% if membership.allowed_manage_members? %>
       <section>
         <h2>Manage members</h2>
         <ul>
@@ -46,12 +46,12 @@
     <% end %>
     <div data-layout="flex" data-gapped="sm">
       <%= link_to "Edit project", edit_project_path(@project), data: { intent: "default", size: "sm" } %>
-      <% unless @project.default? %>
+      <% if membership.allowed_invite? %>
         <%= link_to "Invite", new_project_invitation_path(@project), data: { intent: "default", size: "sm" } %>
       <% end %>
     </div>
   <% end %>
-  <% if membership&.allowed_destroy_project? && !@project.default? %>
+  <% if membership&.allowed_destroy_project? && @project.deletable? %>
     <%= button_to "Delete project", @project, method: :delete, form: { data: { turbo_confirm: "Delete this project?" } } %>
   <% end %>
 </main>

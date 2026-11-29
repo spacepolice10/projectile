@@ -2,18 +2,33 @@ require "test_helper"
 require "base64"
 
 class ProjectWorkflowsTest < ActionDispatch::IntegrationTest
-  test "a default project can be renamed and used but neither owner nor another user can delete it" do
+  test "a personal project follows the owner profile and neither owner nor another user can delete it" do
     owner = User.create!(email_address: "owner@example.com", name: "Owner", onboarding_finished_at: Time.current)
-    project = owner.ensure_default_project!
+    project = owner.ensure_personal_project!
     other = users(:two)
     sign_in_as owner
+
+    assert_instance_of PersonalProject, project
+    assert_equal "Owner", project.name
 
     get project_path(project)
     assert_response :success
     assert_select "button", text: "Delete project", count: 0
-    patch project_path(project), params: { project: { name: "My tasks", default: false } }
+
+    get edit_project_path(project)
+    assert_response :success
+    assert_select "input[name='project[name]']", count: 0
+    assert_select "input[name='project[avatar]']", count: 0
+    assert_select "a[href=?]", profile_path
+
+    patch project_path(project), params: { project: { name: "My tasks", type: nil, description: "Personal space" } }
     assert_redirected_to project_path(project)
-    assert project.reload.default?
+    assert_instance_of PersonalProject, Project.find(project.id)
+    assert_equal "Owner", project.reload.name
+    assert_equal "Personal space", project.description.to_plain_text
+
+    delete project_avatar_path(project)
+    assert_response :not_found
 
     post project_tasks_path(project), params: { task: { body: "Keep this task" } }
     record = project.records.sole
@@ -25,7 +40,7 @@ class ProjectWorkflowsTest < ActionDispatch::IntegrationTest
       assert_select "[role=alert]", text: /cannot be deleted/
       assert_not project.reload.destroy
     end
-    assert_equal "My tasks", project.reload.name
+    assert_equal "Owner", project.reload.name
     assert_equal "Keep this task", record.reload.task.body.to_plain_text
 
     sign_in_as other
@@ -48,7 +63,7 @@ class ProjectWorkflowsTest < ActionDispatch::IntegrationTest
   test "a public personal project cannot accept collaborators" do
     owner = users(:one)
     other = users(:two)
-    project = owner.ensure_default_project!
+    project = owner.ensure_personal_project!
     sign_in_as owner
     patch project_path(project), params: { project: { visibility: "public" } }
     assert_redirected_to project_path(project)

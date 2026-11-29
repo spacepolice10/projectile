@@ -23,6 +23,14 @@ class ProjectMembership < ApplicationRecord
     creator?
   end
 
+  def allowed_manage_members?
+    creator? && project.sharable?
+  end
+
+  def allowed_invite?
+    creator? && project.sharable?
+  end
+
   def allowed_create_record?
     creator? || contributor?
   end
@@ -50,7 +58,7 @@ class ProjectMembership < ApplicationRecord
 
   private
     def personal_project_membership
-      if project&.default? && user_id != project.user_id
+      if project && !project.sharable? && user_id != project.user_id
         errors.add(:base, "Personal projects cannot have collaborators")
       end
     end

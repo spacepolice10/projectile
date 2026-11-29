@@ -11,7 +11,7 @@ class ProjectsController < ApplicationController
 
   def show
     @members_count = @project.project_memberships.count if current_project_membership
-    @memberships = @project.project_memberships.non_creator.includes(:user) if current_project_membership&.allowed_update_project? && !@project.default?
+    @memberships = @project.project_memberships.non_creator.includes(:user) if current_project_membership&.allowed_manage_members?
   end
 
   def new
@@ -52,6 +52,7 @@ class ProjectsController < ApplicationController
     end
 
     def project_params
-      params.expect(project: %i[ name description avatar visibility ])
+      permitted = @project&.personal? ? %i[ description visibility ] : %i[ name description avatar visibility ]
+      params.expect(project: permitted)
     end
 end

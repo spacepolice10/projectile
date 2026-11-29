@@ -30,8 +30,7 @@ class Projects::InvitationsController < ApplicationController
 
   private
     def set_project
-      @project = Project.visible_to(Current.user).find(params[:project_id])
-      raise ActiveRecord::RecordNotFound if @project.default?
+      @project = Project.sharable.visible_to(Current.user).find(params[:project_id])
     end
 
     def set_invitation

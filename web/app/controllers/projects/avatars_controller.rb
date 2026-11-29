@@ -9,6 +9,8 @@ class Projects::AvatarsController < ApplicationController
   end
 
   def destroy
+    raise ActiveRecord::RecordNotFound if @project.personal?
+
     @project.avatar.purge_later if @project.avatar.attached?
     redirect_to @project, status: :see_other, notice: "Avatar removed."
   end

@@ -5,7 +5,7 @@ class User < ApplicationRecord
   has_many :access_codes, dependent: :destroy
 
   has_many :projects, dependent: :restrict_with_error
-  has_one :default_project, -> { where(default: true) }, class_name: "Project"
+  has_one :personal_project, dependent: :destroy
   has_many :records, dependent: :restrict_with_error
   has_many :messages, dependent: :restrict_with_error
   has_many :project_memberships, dependent: :destroy
@@ -18,9 +18,9 @@ class User < ApplicationRecord
   validates :name, length: { maximum: 240 }
   validates :name, presence: true, on: :profile
 
-  def ensure_default_project!
+  def ensure_personal_project!
     with_lock do
-      projects.find_by(default: true) || projects.create!(name: "Personal", default: true)
+      personal_project || PersonalProject.create!(user: self)
     end
   end
 
