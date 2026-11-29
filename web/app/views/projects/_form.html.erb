@@ -41,7 +41,7 @@
           <small id="project-avatar-hint">JPEG, PNG, GIF or WebP, up to 5 MB.</small>
         </span>
         <%= form.file_field :avatar,
-              accept: Avatarable::CONTENT_TYPES.join(","),
+              accept: Avatarable::CONTENT_TYPE_LIST.join(","),
               aria: { labelledby: "project-avatar-label", describedby: "project-avatar-hint" } %>
       </label>
 

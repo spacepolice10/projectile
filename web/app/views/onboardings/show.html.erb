@@ -23,7 +23,7 @@
     <div>
       <%= form.label :avatar, "Photo (optional)" %>
       <%= avatar @user, size: 80, fresh: true %>
-      <%= form.file_field :avatar, accept: Avatarable::CONTENT_TYPES.join(","), aria: { describedby: "avatar-hint" } %>
+      <%= form.file_field :avatar, accept: Avatarable::CONTENT_TYPE_LIST.join(","), aria: { describedby: "avatar-hint" } %>
       <small id="avatar-hint">JPEG, PNG, GIF or WebP, up to 5 MB.</small>
     </div>
     <%= form.submit "Continue" %>
