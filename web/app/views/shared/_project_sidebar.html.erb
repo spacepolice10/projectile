@@ -2,17 +2,17 @@
 <aside class="project-sidebar" aria-label="Project sidebar" data-controller="contained-dialog"
        data-action="keydown.esc@window->contained-dialog#close turbo:before-cache@document->contained-dialog#close">
   <header class="project-sidebar-heading" data-layout="flex" data-gapped="sm">
-    <%= link_to profile_path, data: { intent: "text", size: "sm" }, aria: { label: "Profile settings" } do %>
+    <%= link_to profile_path, data: { intent: "secondary", size: "sm" }, aria: { label: "Profile settings" } do %>
       <%= icon "settings" %>
     <% end %>
     <strong>Projectile</strong>
-    <%= link_to projects_path, data: { intent: "text", size: "sm" }, aria: { label: "All projects" } do %>
+    <%= link_to projects_path, data: { intent: "secondary", size: "sm" }, aria: { label: "All projects" } do %>
       <%= icon "folder" %>
     <% end %>
   </header>
 
   <nav class="project-rail" aria-label="Your projects" data-layout="column" data-gapped="sm">
-    <%= link_to profile_path, data: { intent: "text", size: "sm" }, aria: { label: "Your profile" } do %>
+    <%= link_to profile_path, data: { intent: "secondary", size: "sm" }, aria: { label: "Your profile" } do %>
       <%= avatar Current.user, size: 48, fresh: true %>
     <% end %>
     <hr>
@@ -20,11 +20,11 @@
       <%= link_to project_path(joined_project),
             title: joined_project.name,
             aria: { label: joined_project.name, current: ("true" if joined_project == project) },
-            data: { intent: joined_project == project ? "default" : "text", size: "sm" } do %>
+            data: { intent: joined_project == project ? "default" : "secondary", size: "sm" } do %>
         <%= avatar joined_project, size: 48 %>
       <% end %>
     <% end %>
-    <%= link_to new_project_path, data: { intent: "text", size: "sm" }, aria: { label: "New project" } do %>
+    <%= link_to new_project_path, data: { intent: "secondary", size: "sm" }, aria: { label: "New project" } do %>
       <%= icon "plus" %>
     <% end %>
   </nav>
@@ -51,7 +51,7 @@
           ["Tasks", "circle-check", project_tasks_path(project), task_section],
           ["Notes", "note", project_notes_path(project), note_section]].each do |label, symbol, path, selected| %>
         <% next if label != "Dashboard" && !membership %>
-        <%= link_to path, data: { intent: selected ? "default" : "text", width: "full", radius: "sm" }, aria: { current: ("page" if selected) } do %>
+        <%= link_to path, data: { intent: selected ? "default" : "secondary", width: "full", radius: "sm" }, aria: { current: ("page" if selected) } do %>
           <%= icon symbol %><%= label %>
         <% end %>
       <% end %>

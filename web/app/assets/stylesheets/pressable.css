@@ -102,7 +102,7 @@
       --pressable-active-bg: color-mix(in oklch, var(--color-negative) 78%, var(--color-invert-negative));
     }
 
-    &[data-intent="text"] {
+    &[data-intent="secondary"] {
       --pressable-bg: transparent;
       --pressable-fg: var(--color-invert-2);
       --pressable-gradient: none;
@@ -112,7 +112,7 @@
       --pressable-active-bg: var(--color-3);
     }
 
-    &[data-intent="text"][data-width="full"] {
+    &[data-intent="secondary"][data-width="full"] {
       --pressable-border: 1px solid transparent;
     }
 
