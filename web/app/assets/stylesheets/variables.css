@@ -79,11 +79,10 @@
     --border-strong: 1px solid color-mix(in oklch, var(--color-invert-2) 45%, transparent);
 
     /* Shadows */
-    --_shadow-color: light-dark(oklch(0.18 0.012 280 / 0.4), oklch(0 0 none));
-    --shadow-sm: 0 1px 2px 0 color-mix(in oklch, var(--_shadow-color) 12.5%, transparent);
+    --shadow-sm: 0 1px 2px 0 light-dark(oklch(0.18 0.012 280 / 0.05), oklch(0 0 none / 0.125));
     --shadow-lg:
-      0 4px 6px -2px color-mix(in oklch, var(--_shadow-color) 12.5%, transparent),
-      0 10px 15px -3px color-mix(in oklch, var(--_shadow-color) 20%, transparent);
+      0 4px 6px -2px light-dark(oklch(0.18 0.012 280 / 0.05), oklch(0 0 none / 0.125)),
+      0 10px 15px -3px light-dark(oklch(0.18 0.012 280 / 0.08), oklch(0 0 none / 0.2));
 
     /* Radii */
     --radius-none: 0;

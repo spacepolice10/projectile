@@ -39,7 +39,7 @@ Establish a durable, maintainable CSS token architecture for Projectile where `v
 - **Layout**: `--container-xs`, `--container-sm`, `--container-lg`, `--container-xl`
 - **Controls**: `--coarse-target`, `--control-height`
 - **Borders**: `--border-subtle`, `--border-strong`
-- **Shadows**: `--shadow-sm`, `--shadow-lg` (built from internal `--_shadow-color`; recessed inset shadows live locally in tactile controls)
+- **Shadows**: `--shadow-sm`, `--shadow-lg` (recessed inset shadows live locally in tactile controls)
 - **Radii**: `--radius-none`, `--radius-sm`, `--radius-lg`, `--radius-full`
 - **Opacity**: `--opacity-quarter`, `--opacity-half`
 - **Z-index**: `--z-dialog-backdrop`, `--z-dialog`, `--z-dropdown`, `--z-toasts`
