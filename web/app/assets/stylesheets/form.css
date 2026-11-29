@@ -13,7 +13,7 @@
     --_form-padding-inline: var(--space-h);
     --_form-radius: var(--radius-sm);
 
-    inline-size: min(100%, var(--container-sm));
+    inline-size: min(100%, var(--container-size, var(--container-sm)));
     margin-inline: auto;
     padding-block: var(--_form-padding-block);
     padding-inline: var(--_form-padding-inline);
