@@ -15,19 +15,19 @@ class ProjectMembership < ApplicationRecord
 
   before_destroy :protect_creator_membership
 
+  def self.assignable_role?(role)
+    ASSIGNABLE_ROLE_LIST.include?(role.to_s)
+  end
+
   def allowed_update_project?
     creator?
   end
 
   def allowed_destroy_project?
-    creator?
+    creator? && project.deletable?
   end
 
   def allowed_manage_members?
-    creator? && project.shareable?
-  end
-
-  def allowed_invite?
     creator? && project.shareable?
   end
 

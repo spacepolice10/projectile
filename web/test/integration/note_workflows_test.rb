@@ -21,9 +21,9 @@ class NoteWorkflowsTest < ActionDispatch::IntegrationTest
 
     sign_in_as member
     get project_notes_path(project)
-    assert_response :not_found
+    assert_response :forbidden
     get project_note_path(project, record)
-    assert_response :not_found
+    assert_response :forbidden
     post project_following_path(project)
     assert_redirected_to project_path(project)
     membership = project.project_memberships.find_by!(user: member)
@@ -34,15 +34,15 @@ class NoteWorkflowsTest < ActionDispatch::IntegrationTest
     get project_note_path(project, record)
     assert_response :success
     get new_project_note_path(project)
-    assert_response :not_found
+    assert_response :forbidden
     get edit_project_note_path(project, record)
-    assert_response :not_found
+    assert_response :forbidden
     post project_notes_path(project), params: { note: { name: "Forbidden" } }
-    assert_response :not_found
+    assert_response :forbidden
     patch project_note_path(project, record), params: { note: { name: "Forbidden" } }
-    assert_response :not_found
+    assert_response :forbidden
     delete project_note_path(project, record)
-    assert_response :not_found
+    assert_response :forbidden
     assert_equal "Plan", record.note.reload.name
 
     sign_in_as owner
@@ -57,7 +57,7 @@ class NoteWorkflowsTest < ActionDispatch::IntegrationTest
     assert_equal "Shared plan", record.note.reload.name
     assert_equal "Updated plan", record.note.body.to_plain_text
     delete project_note_path(project, record)
-    assert_response :not_found
+    assert_response :forbidden
 
     post project_notes_path(project), params: { note: { name: "My note" } }
     own_record = project.records.notes.find_by!(user: member)
@@ -70,10 +70,10 @@ class NoteWorkflowsTest < ActionDispatch::IntegrationTest
     patch project_membership_path(project, membership), params: { role: "viewer" }
     sign_in_as member
     patch project_note_path(project, record), params: { note: { name: "Forbidden" } }
-    assert_response :not_found
+    assert_response :forbidden
     delete project_following_path(project)
     get project_note_path(project, record)
-    assert_response :not_found
+    assert_response :forbidden
 
     sign_in_as owner
     note_id = record.note.id

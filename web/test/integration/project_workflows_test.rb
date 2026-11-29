@@ -8,7 +8,7 @@ class ProjectWorkflowsTest < ActionDispatch::IntegrationTest
     other = users(:two)
     sign_in_as owner
 
-    assert_instance_of PersonalProject, project
+    assert project.personal?
     assert_equal "Owner", project.name
 
     get project_path(project)
@@ -21,23 +21,29 @@ class ProjectWorkflowsTest < ActionDispatch::IntegrationTest
     assert_select "input[name='project[avatar]']", count: 0
     assert_select "a[href=?]", profile_path
 
-    patch project_path(project), params: { project: { name: "My tasks", type: nil, description: "Personal space" } }
+    patch project_path(project), params: { project: { name: "My tasks", personal: false, description: "Personal space" } }
     assert_redirected_to project_path(project)
-    assert_instance_of PersonalProject, Project.find(project.id)
+    assert Project.find(project.id).personal?
     assert_equal "Owner", project.reload.name
     assert_equal "Personal space", project.description.to_plain_text
 
     delete project_avatar_path(project)
     assert_response :not_found
 
+    image = Base64.decode64("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jr1sAAAAASUVORK5CYII=")
+    upload = Rack::Test::UploadedFile.new(StringIO.new(image), "image/png", original_filename: "avatar.png")
+    patch user_avatar_path(owner), params: { avatar: upload }
+    assert_redirected_to profile_path
+    get project_avatar_path(project)
+    assert_response :success
+    assert_equal "image/webp", response.media_type
+
     post project_tasks_path(project), params: { task: { body: "Keep this task" } }
     record = project.records.sole
     assert_redirected_to project_task_path(project, record)
     assert_no_difference [ "Project.count", "Record.count", "Task.count", "ProjectMembership.count" ] do
       delete project_path(project)
-      assert_redirected_to project_path(project)
-      follow_redirect!
-      assert_select "[role=alert]", text: /cannot be deleted/
+      assert_response :forbidden
       assert_not project.reload.destroy
     end
     assert_equal "Owner", project.reload.name
@@ -78,7 +84,7 @@ class ProjectWorkflowsTest < ActionDispatch::IntegrationTest
     post project_following_path(project)
     assert_response :not_found
     get project_tasks_path(project)
-    assert_response :not_found
+    assert_response :forbidden
     assert_equal 1, project.project_memberships.count
   end
 
@@ -136,7 +142,7 @@ class ProjectWorkflowsTest < ActionDispatch::IntegrationTest
     assert_redirected_to project_path(project)
 
     patch project_path(project), params: { project: { name: "Hijacked" } }
-    assert_response :not_found
+    assert_response :forbidden
     assert_equal "Workspace", project.reload.name
 
     sign_in_as(owner)
@@ -151,7 +157,7 @@ class ProjectWorkflowsTest < ActionDispatch::IntegrationTest
     assert_select "img[src=?]", project_avatar_path(project)
 
     delete project_following_path(project)
-    assert_redirected_to project_path(project)
+    assert_redirected_to projects_path
     assert_not_includes Project.joined_by(follower), project
     get projects_path
     assert_response :success
@@ -198,13 +204,13 @@ class ProjectWorkflowsTest < ActionDispatch::IntegrationTest
 
     sign_in_as(member)
     get edit_project_path(project)
-    assert_response :not_found
+    assert_response :forbidden
     patch project_path(project), params: { project: { visibility: "public" } }
-    assert_response :not_found
+    assert_response :forbidden
     patch project_membership_path(project, membership), params: { role: "creator" }
-    assert_response :not_found
+    assert_response :forbidden
     delete project_path(project)
-    assert_response :not_found
+    assert_response :forbidden
     assert project.reload.visibility_private?
 
     sign_in_as(owner)

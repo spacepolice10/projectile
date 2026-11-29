@@ -1,8 +1,8 @@
 class Projects::InvitationsController < ApplicationController
-  include ProjectAuthorization
+  include ProjectScoped
 
-  before_action :set_project
-  before_action :require_project_update
+  before_action :require_shareable_project
+  require_project_permission :allowed_manage_members?
   before_action :set_invitation, only: :destroy
 
   def new
@@ -29,10 +29,6 @@ class Projects::InvitationsController < ApplicationController
   end
 
   private
-    def set_project
-      @project = Project.shareable.visible_to(Current.user).find(params[:project_id])
-    end
-
     def set_invitation
       @invitation = @project.project_invitations.pending.find(params[:id])
     end
@@ -43,7 +39,7 @@ class Projects::InvitationsController < ApplicationController
 
     def invitation_params
       invited = params.expect(project_invitation: %i[ email_address role ])
-      unless ProjectMembership::ASSIGNABLE_ROLE_LIST.include?(invited[:role].to_s)
+      unless ProjectMembership.assignable_role?(invited[:role])
         raise ActionController::BadRequest, "Invalid invitation role"
       end
 

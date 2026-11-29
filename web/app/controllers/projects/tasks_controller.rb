@@ -1,12 +1,11 @@
 class Projects::TasksController < ApplicationController
-  include ProjectAuthorization
+  include ProjectScoped
 
-  before_action :set_project
   before_action :require_project_member
-  before_action :require_record_create, only: %i[ new create ]
+  require_project_permission :allowed_create_record?, only: %i[ new create ]
   before_action :set_record, only: %i[ show edit update destroy ]
-  before_action :require_record_update, only: %i[ edit update ]
-  before_action :require_record_destroy, only: :destroy
+  before_action -> { require_permission(:allowed_update_record?, @record) }, only: %i[ edit update ]
+  before_action -> { require_permission(:allowed_destroy_record?, @record) }, only: :destroy
 
   def index
     @records = @project.records.tasks.includes(recordable: :rich_text_body).order(created_at: :desc)
@@ -48,10 +47,6 @@ class Projects::TasksController < ApplicationController
   end
 
   private
-    def set_project
-      @project = Project.find(params[:project_id])
-    end
-
     def set_record
       @record = @project.records.tasks.find(params[:id])
       @task = @record.task

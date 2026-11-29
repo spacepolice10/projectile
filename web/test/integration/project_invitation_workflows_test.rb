@@ -90,11 +90,11 @@ class ProjectInvitationWorkflowsTest < ActionDispatch::IntegrationTest
     get project_path(project)
     assert_select "a", text: "Invite", count: 0
     get new_project_invitation_path(project)
-    assert_response :not_found
+    assert_response :forbidden
     post project_invitations_path(project), params: invitation_params("stranger@example.com", "contributor")
-    assert_response :not_found
+    assert_response :forbidden
     delete project_invitation_path(project, invitation)
-    assert_response :not_found
+    assert_response :forbidden
     assert ProjectInvitation.exists?(invitation.id)
 
     personal = owner.ensure_personal_project!

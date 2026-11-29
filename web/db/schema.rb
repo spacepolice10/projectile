@@ -122,8 +122,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_120100) do
     t.integer "visibility", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "type"
-    t.index ["user_id"], name: "index_projects_on_personal_owner", unique: true, where: "type = 'PersonalProject'"
+    t.boolean "personal", default: false, null: false
+    t.index ["user_id"], name: "index_projects_on_personal_owner", unique: true, where: "personal = 1"
     t.index ["user_id"], name: "index_projects_on_user_id"
     t.index ["visibility"], name: "index_projects_on_visibility"
     t.check_constraint "visibility IN (0, 1)", name: "projects_visibility_check"

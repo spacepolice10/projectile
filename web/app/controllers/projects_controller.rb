@@ -2,8 +2,8 @@ class ProjectsController < ApplicationController
   include ProjectAuthorization
 
   before_action :set_project, only: %i[ show edit update destroy ]
-  before_action :require_project_update, only: %i[ edit update ]
-  before_action :require_project_destroy, only: :destroy
+  require_project_permission :allowed_update_project?, only: %i[ edit update ]
+  require_project_permission :allowed_destroy_project?, only: :destroy
 
   def index
     @projects = Project.visible_to(Current.user).order(created_at: :desc)

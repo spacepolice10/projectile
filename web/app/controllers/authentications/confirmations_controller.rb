@@ -1,6 +1,6 @@
 module Authentications
   class ConfirmationsController < ApplicationController
-    skip_before_action :require_finished_onboarding
+    allow_incomplete_onboarding
     allow_unauthenticated_access
     before_action :require_pending_authentication
 
@@ -12,7 +12,7 @@ module Authentications
     end
 
     def create
-      if (user = confirm_user)
+      if (user = User.authenticate_by_code(challenge: session[:login_challenge], code: params[:code]))
         path = stashed_authentication_path
         reset_session
         create_session_of(user)
@@ -28,14 +28,6 @@ module Authentications
     end
 
     private
-      def confirm_user
-        User.transaction do
-          if (email_address = AuthCode.consume!(challenge: session[:login_challenge], code: params[:code]))
-            User.find_or_create_by!(email_address: email_address).tap(&:ensure_personal_project!)
-          end
-        end
-      end
-
       def require_pending_authentication
         redirect_to new_authentication_path unless session[:login_challenge].present?
       end

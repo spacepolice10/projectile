@@ -1,8 +1,8 @@
 class Projects::MembershipsController < ApplicationController
-  include ProjectAuthorization
+  include ProjectScoped
 
-  before_action :set_project
-  before_action :require_project_update
+  before_action :require_shareable_project
+  require_project_permission :allowed_manage_members?
   before_action :set_membership, only: %i[ update destroy ]
 
   def update
@@ -16,17 +16,13 @@ class Projects::MembershipsController < ApplicationController
   end
 
   private
-    def set_project
-      @project = Project.shareable.find(params[:project_id])
-    end
-
     def set_membership
       @membership = @project.project_memberships.unowned.find(params[:id])
     end
 
     def membership_role
       role = params.fetch(:role, "follower")
-      unless ProjectMembership::ASSIGNABLE_ROLE_LIST.include?(role)
+      unless ProjectMembership.assignable_role?(role)
         raise ActionController::BadRequest, "Invalid membership role"
       end
 

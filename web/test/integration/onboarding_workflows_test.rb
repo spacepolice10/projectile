@@ -17,7 +17,7 @@ class OnboardingWorkflowsTest < ActionDispatch::IntegrationTest
     end
     user = User.find_by!(email_address: "new@example.com")
     project = user.personal_project
-    assert_instance_of PersonalProject, project
+    assert project.personal?
     assert_equal "Personal", project.name
     assert project.visibility_private?
     assert project.project_memberships.find_by!(user: user).creator?

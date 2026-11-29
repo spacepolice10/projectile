@@ -1,5 +1,5 @@
 class AuthenticationController < ApplicationController
-  skip_before_action :require_finished_onboarding
+  allow_incomplete_onboarding
   allow_unauthenticated_access only: %i[ new create ]
 
   rate_limit to: 5, within: 2.minutes, only: :create, name: "ip", with: -> { rate_limited }

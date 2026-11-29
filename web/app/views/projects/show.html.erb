@@ -46,12 +46,12 @@
     <% end %>
     <div data-layout="flex" data-gapped="sm">
       <%= link_to "Edit project", edit_project_path(@project), data: { intent: "default", size: "sm" } %>
-      <% if membership.allowed_invite? %>
+      <% if membership.allowed_manage_members? %>
         <%= link_to "Invite", new_project_invitation_path(@project), data: { intent: "default", size: "sm" } %>
       <% end %>
     </div>
   <% end %>
-  <% if membership&.allowed_destroy_project? && @project.deletable? %>
+  <% if membership&.allowed_destroy_project? %>
     <%= button_to "Delete project", @project, method: :delete, form: { data: { turbo_confirm: "Delete this project?" } } %>
   <% end %>
 </main>

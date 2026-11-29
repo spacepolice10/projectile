@@ -64,10 +64,10 @@ class Projects::TasksControllerTest < ActionDispatch::IntegrationTest
     sign_in_as users(:two)
 
     get project_tasks_path(@project)
-    assert_response :not_found
+    assert_response :forbidden
 
     get project_task_path(@project, record)
-    assert_response :not_found
+    assert_response :forbidden
   end
 
   test "tasks remain read-only after a follower becomes a viewer" do
@@ -84,23 +84,23 @@ class Projects::TasksControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
 
     get new_project_task_path(@project)
-    assert_response :not_found
+    assert_response :forbidden
 
     get edit_project_task_path(@project, record)
-    assert_response :not_found
+    assert_response :forbidden
 
     assert_no_difference [ "Record.count", "Task.count" ] do
       post project_tasks_path(@project), params: { task: { body: "Forbidden" } }
-      assert_response :not_found
+      assert_response :forbidden
     end
 
     patch project_task_path(@project, record), params: { task: { completed: "1" } }
-    assert_response :not_found
+    assert_response :forbidden
     assert_not record.task.reload.completed?
 
     assert_no_difference [ "Record.count", "Task.count" ] do
       delete project_task_path(@project, record)
-      assert_response :not_found
+      assert_response :forbidden
     end
 
     sign_in_as @user
@@ -111,7 +111,7 @@ class Projects::TasksControllerTest < ActionDispatch::IntegrationTest
     get project_task_path(@project, record)
     assert_response :success
     patch project_task_path(@project, record), params: { task: { completed: "1" } }
-    assert_response :not_found
+    assert_response :forbidden
     assert_not record.task.reload.completed?
   end
 
@@ -133,7 +133,7 @@ class Projects::TasksControllerTest < ActionDispatch::IntegrationTest
     get project_task_path(@project, shared_record)
     assert_select "button", text: "Delete task", count: 0
     delete project_task_path(@project, shared_record)
-    assert_response :not_found
+    assert_response :forbidden
     assert Record.exists?(shared_record.id)
 
     delete project_task_path(@project, record)
