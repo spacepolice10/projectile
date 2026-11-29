@@ -21,7 +21,7 @@ class Projects::MembershipsController < ApplicationController
     end
 
     def set_membership
-      @membership = @project.project_memberships.non_creator.find(params[:id])
+      @membership = @project.project_memberships.unowned.find(params[:id])
     end
 
     def membership_role

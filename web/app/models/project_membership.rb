@@ -6,7 +6,7 @@ class ProjectMembership < ApplicationRecord
 
   enum :role, { viewer: 0, follower: 1, contributor: 2, creator: 3 }, default: :follower, validate: true
 
-  scope :non_creator, -> { where.not(role: :creator) }
+  scope :unowned, -> { where.not(role: :creator) }
 
   validates :user_id, uniqueness: { scope: :project_id }
   validate :personal_project_membership
