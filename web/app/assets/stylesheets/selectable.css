@@ -22,7 +22,7 @@
     &:focus-visible {
       outline: var(--ring);
       outline-offset: var(--ring-offset);
-      border-color: var(--color-ring);
+      border-color: var(--color-accent-1);
     }
 
     &:user-invalid {

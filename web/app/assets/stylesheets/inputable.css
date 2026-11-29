@@ -24,7 +24,7 @@
     box-shadow: var(--shadow-sm);
     color: var(--color-invert-1);
     font-size: var(--font-size-base-typing);
-    caret-color: var(--color-ring);
+    caret-color: var(--color-accent-1);
     transition:
       border-color var(--duration-fast) ease-out,
       background-color var(--duration-fast) ease-out;
@@ -37,7 +37,7 @@
     &:focus-visible {
       outline: var(--ring);
       outline-offset: var(--ring-offset);
-      border-color: var(--color-ring);
+      border-color: var(--color-accent-1);
     }
 
     &:user-invalid {
@@ -113,7 +113,7 @@
     --lexxy-color-ink: var(--color-invert-1);
     --lexxy-color-ink-medium: var(--color-invert-3);
     --lexxy-color-canvas: var(--color-1);
-    --lexxy-focus-ring-color: var(--color-ring);
+    --lexxy-focus-ring-color: var(--color-accent-1);
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -173,7 +173,7 @@ lexxy-editor {
   &:focus-within {
     outline: var(--ring);
     outline-offset: var(--ring-offset);
-    border-color: var(--color-ring);
+    border-color: var(--color-accent-1);
   }
 }
 

@@ -60,7 +60,7 @@
     }
 
     &:checked::before {
-      background-color: var(--color-ring);
+      background-color: var(--color-accent-1);
     }
 
     &:checked::after {

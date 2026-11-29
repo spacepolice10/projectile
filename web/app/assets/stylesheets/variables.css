@@ -37,8 +37,7 @@
     --color-invert-negative: light-dark(oklch(0.20 0.133 35), oklch(0.95 0.03 35));
 
     /* Focus ring */
-    --color-ring: light-dark(oklch(0.50 0.12 241), oklch(0.82 0.11 241));
-    --ring: 2px solid var(--color-ring);
+    --ring: 2px solid var(--color-accent-1);
     --ring-offset: 2px;
 
     /* Backgrounds */

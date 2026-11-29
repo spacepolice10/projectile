@@ -19,7 +19,7 @@ Establish a durable, maintainable CSS token architecture for Projectile where `v
 3. **Vocabulary discipline**:
    - Use **`padding`** and **`margin`** (never `pad` or `gutter`).
    - Use **`gap`** / **`gapped`** for layout gap utilities (`--layout-gap`, `[data-gapped]`).
-   - Use **`ring`** for focus rings (`--color-ring`, `--ring`, `--ring-offset`), kept in its own section separate from palette colors.
+   - Use **`ring`** for focus rings (`--ring`, `--ring-offset`), kept in its own section separate from palette colors.
    - Use **`focused`** (parallel to `hovered` and `active`) for element focus-state variables (`--<component>-focused-*`).
    - Use **`invert`** consistently for contrasting ink/foreground drawn on top of a matching surface (`--color-invert-1..4`, `--color-invert-accent-1/2`, `--color-invert-positive/negative`).
 4. **Component-local custom properties**:
@@ -33,7 +33,7 @@ Establish a durable, maintainable CSS token architecture for Projectile where `v
 - **Ink (contrasting foregrounds)**: `--color-invert-1..4`
 - **Accents (symmetrical surface / subtle / invert triads)**: `--color-accent-1`, `--color-accent-1-subtle`, `--color-invert-accent-1`, `--color-accent-2`, `--color-accent-2-subtle`, `--color-invert-accent-2`
 - **Status (symmetrical surface / subtle / invert triads)**: `--color-positive`, `--color-positive-subtle`, `--color-invert-positive`, `--color-negative`, `--color-negative-subtle`, `--color-invert-negative`
-- **Focus ring**: `--color-ring`, `--ring`, `--ring-offset`
+- **Focus ring**: `--ring`, `--ring-offset`
 - **Backgrounds**: `--background-linen-cloth`, `--background-surface-gradient`
 - **Spacing**: `--space-v`, `--space-h`, `-half`, `-2`, `-3`, `-4`, `-5`, `-6`, `-8`
 - **Layout**: `--container-xs`, `--container-sm`, `--container-lg`, `--container-xl`
