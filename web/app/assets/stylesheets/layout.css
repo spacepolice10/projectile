@@ -224,49 +224,4 @@
     align-content: start;
     align-items: stretch;
   }
-
-  :where([data-form]) {
-    --pad-block: var(--space-v-2);
-    --pad-inline: var(--space-h);
-
-    max-inline-size: var(--container-sm);
-    margin-inline: auto;
-    padding: var(--pad-block) var(--pad-inline);
-    background-color: var(--color-2);
-    border: var(--border-subtle);
-    border-radius: var(--radius-base);
-    box-shadow: var(--shadow-medium);
-
-    & > header {
-      position: relative;
-      display: grid;
-      align-items: center;
-      margin: calc(var(--pad-block) * -1) calc(var(--pad-inline) * -1) 0;
-      padding: var(--space-v) var(--pad-inline);
-      background-color: var(--color-1);
-      border-block-end: var(--border-subtle);
-      border-start-start-radius: calc(var(--radius-base) - var(--border-width));
-      border-start-end-radius: calc(var(--radius-base) - var(--border-width));
-
-      & h1 {
-        padding-inline: calc(var(--control-height) + var(--space-h-half));
-        font-size: var(--font-size-lg);
-        text-align: center;
-      }
-
-      & a {
-        position: absolute;
-        inset-block-start: 50%;
-        inset-inline-end: var(--space-v-half);
-        translate: 0 -50%;
-        padding-inline: var(--space-v-half);
-
-        &::after {
-          content: "";
-          position: absolute;
-          inset: min(0px, calc((100% - var(--coarse-target)) / 2));
-        }
-      }
-    }
-  }
 }

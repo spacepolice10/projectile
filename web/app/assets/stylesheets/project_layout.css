@@ -63,7 +63,7 @@
       padding-block: var(--space-v);
       padding-inline: 0;
 
-      & > [data-layout="flex"] {
+      & > [data-layout="flex"]:not(.project-navigation-actions) {
         flex-wrap: nowrap;
         padding-inline: var(--space-h-half);
         padding-block-end: var(--space-v);
@@ -75,8 +75,8 @@
         }
       }
 
-      & > a {
-        margin-inline: var(--space-h-half);
+      & > .project-navigation-actions {
+        padding-inline: var(--space-h-half);
       }
     }
 

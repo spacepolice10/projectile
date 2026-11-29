@@ -9,11 +9,12 @@ class ProjectInvitationWorkflowsTest < ActionDispatch::IntegrationTest
     sign_in_as(owner)
 
     get project_path(project)
-    assert_select "a[href=?]", new_project_invitation_path(project), text: "Invite"
+    assert_select ".project-sidebar a[href=?]", new_project_invitation_path(project), text: "Invite"
     assert_select "input[value=?]", "Add member", count: 0
 
     get new_project_invitation_path(project)
     assert_response :success
+    assert_select ".project-sidebar a[href=?][aria-current='page']", new_project_invitation_path(project), text: "Invite"
     assert_select "h1", "Invite someone"
     assert_select "a[href=?][aria-label=?]", project_path(project), "Close"
     assert_select "input[type=email][name=?]", "project_invitation[email_address]"
