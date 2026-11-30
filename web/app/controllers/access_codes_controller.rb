@@ -14,21 +14,29 @@ class AccessCodesController < ApplicationController
 
     if @access_code.save
       response.headers["Cache-Control"] = "no-store"
-      render :create, status: :created
+      respond_to do |format|
+        format.html { render :create, status: :created }
+        format.json { render :create, status: :created }
+      end
     else
-      render :new, status: :unprocessable_entity
+      respond_to do |format|
+        format.html { render :new, status: :unprocessable_entity }
+        format.json { render json: @access_code.errors, status: :unprocessable_entity }
+      end
     end
   end
 
   def destroy
     Current.user.access_codes.find(params[:id]).destroy!
-    redirect_to access_codes_path, status: :see_other
+    respond_to do |format|
+      format.html { redirect_to access_codes_path, status: :see_other }
+      format.json { head :no_content }
+    end
   end
 
   def current
     response.headers["Cache-Control"] = "no-store"
-    bearer = request.authorization&.match(/\ABearer (\S+)\z/i)&.[](1)
-    if (access_code = AccessCode.authenticate(bearer))
+    if (access_code = AccessCode.authenticate(bearer_credentials))
       render json: access_code.as_json(only: %i[ id code_prefix description created_at ])
     else
       response.headers["WWW-Authenticate"] = "Bearer"

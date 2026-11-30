@@ -19,10 +19,17 @@ module ProjectAuthorization
     end
 
     def require_project_member
-      head :forbidden unless current_project_membership
+      render_forbidden unless current_project_membership
     end
 
     def require_permission(permission, *args)
-      head :forbidden unless current_project_membership&.public_send(permission, *args)
+      render_forbidden unless current_project_membership&.public_send(permission, *args)
+    end
+
+    def render_forbidden
+      respond_to do |format|
+        format.html { head :forbidden }
+        format.json { render json: { error: "Forbidden" }, status: :forbidden }
+      end
     end
 end

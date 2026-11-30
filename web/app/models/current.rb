@@ -1,4 +1,7 @@
 class Current < ActiveSupport::CurrentAttributes
-  attribute :session
-  delegate :user, to: :session, allow_nil: true
+  attribute :session, :access_code
+
+  def user
+    session&.user || access_code&.user
+  end
 end

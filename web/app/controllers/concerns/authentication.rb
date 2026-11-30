@@ -14,24 +14,50 @@ module Authentication
 
   private
     def authenticated?
-      resume_session
+      resume_session || with_access_code?
     end
 
     def require_authentication
-      resume_session || request_authentication
+      resume_session || authenticate_by_access_code || request_authentication
     end
 
     def resume_session
       Current.session ||= find_session_by_cookie
     end
 
+    def with_access_code?
+      Current.access_code.present?
+    end
+
     def find_session_by_cookie
       Session.find_by(id: cookies.signed[:session_id]) if cookies.signed[:session_id]
     end
 
+    def authenticate_by_access_code
+      return unless request.format.json?
+
+      access_code = AccessCode.authenticate(bearer_credentials)
+      return unless access_code
+
+      Current.access_code = access_code
+      true
+    end
+
+    def bearer_credentials
+      request.authorization&.match(/\ABearer (\S+)\z/i)&.[](1)
+    end
+
     def request_authentication
-      session[:stashed_authentication_path] = request.fullpath if request.get? || request.head?
-      redirect_to new_authentication_path
+      respond_to do |format|
+        format.html do
+          session[:stashed_authentication_path] = request.fullpath if request.get? || request.head?
+          redirect_to new_authentication_path
+        end
+        format.json do
+          response.headers["WWW-Authenticate"] = "Bearer"
+          render json: { error: "Unauthorized" }, status: :unauthorized
+        end
+      end
     end
 
     def stashed_authentication_path

@@ -14,6 +14,11 @@ module Onboarding
 
   private
     def require_finished_onboarding
-      redirect_to onboarding_path if Current.user && !Current.user.onboarding_finished?
+      return unless Current.user && !Current.user.onboarding_finished?
+
+      respond_to do |format|
+        format.html { redirect_to onboarding_path }
+        format.json { render json: { error: "Onboarding required" }, status: :forbidden }
+      end
     end
 end
