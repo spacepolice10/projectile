@@ -17,26 +17,25 @@
   </header>
 
   <div data-container-size="sm" data-layout="column" data-gapped="md">
-    <section class="dashboard-summary">
-      <div class="dashboard-summary-header">
-        <span class="dashboard-project-avatar"><%= avatar @project, size: 48, fresh: !!membership&.creator? %></span>
-        <div class="dashboard-summary-info">
-          <% if @project.description.present? %>
-            <div class="dashboard-description"><%= @project.description %></div>
-          <% end %>
-          <% if membership %>
-            <p class="dashboard-meta">Members: <%= @members_number %></p>
-          <% elsif @project.personal? %>
-            <p class="dashboard-meta">This is a personal project.</p>
-          <% elsif @project.visibility_public? %>
-            <p class="dashboard-meta">Join this project to access its content.</p>
+    <% if @project.description.present? || !membership %>
+      <section class="dashboard-summary">
+        <div class="dashboard-summary-header">
+          <div class="dashboard-summary-info">
+            <% if @project.description.present? %>
+              <div class="dashboard-description"><%= @project.description %></div>
+            <% end %>
+            <% if !membership && @project.personal? %>
+              <p class="dashboard-meta">This is a personal project.</p>
+            <% elsif !membership && @project.visibility_public? %>
+              <p class="dashboard-meta">Join this project to access its content.</p>
+            <% end %>
+          </div>
+          <% if !membership && @project.shareable? && @project.visibility_public? %>
+            <%= button_to "Join project", project_following_path(@project), data: { intent: "accent", size: "sm" } %>
           <% end %>
         </div>
-        <% if !membership && @project.shareable? && @project.visibility_public? %>
-          <%= button_to "Join project", project_following_path(@project), data: { intent: "accent", size: "sm" } %>
-        <% end %>
-      </div>
-    </section>
+      </section>
+    <% end %>
 
     <% if membership %>
       <% if membership.allowed_create_record? %>

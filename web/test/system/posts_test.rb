@@ -28,8 +28,7 @@ class PostsTest < ActionDispatch::SystemTestCase
 
     editor = find("form.post-composer .lexxy-editor__content")
     editor.click
-    editor.send_keys("Weekly progress update")
-    click_button "Post"
+    editor.send_keys("Weekly progress update", :enter)
 
     assert_selector "#posts li.post-card .post-body", text: "Weekly progress update"
     assert_no_selector "#posts-empty"

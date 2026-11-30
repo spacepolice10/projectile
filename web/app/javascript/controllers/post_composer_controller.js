@@ -3,20 +3,16 @@ import { Controller } from "@hotwired/stimulus"
 export default class extends Controller {
   static targets = [ "editor" ]
 
-  submitOnShortcut(event) {
+  submitOnEnter(event) {
     if (event.key !== "Enter") return
-    if (!(event.metaKey || event.ctrlKey) || event.isComposing) return
+    if (event.isComposing || event.shiftKey || event.ctrlKey || event.altKey || event.metaKey) return
 
     event.preventDefault()
-    if (this.#isBlank) return
+
+    const text = this.editorTarget.editorContentElement?.textContent ?? ""
+    if (text.trim().length === 0) return
 
     this.element.requestSubmit()
-  }
-
-  guardBlank(event) {
-    if (this.#isBlank) {
-      event.preventDefault()
-    }
   }
 
   reset(event) {
@@ -24,10 +20,5 @@ export default class extends Controller {
 
     this.editorTarget.value = ""
     this.editorTarget.focus()
-  }
-
-  get #isBlank() {
-    const text = this.editorTarget.editorContentElement?.textContent ?? ""
-    return text.trim().length === 0
   }
 }

@@ -117,7 +117,7 @@ class ProjectWorkflowsTest < ActionDispatch::IntegrationTest
     assert_select "img[src=?]", project_avatar_path(project)
     assert_select "button", text: "Join project"
     assert_includes response.body, "Project description"
-    assert_select "p", text: /Members:/, count: 0
+    assert_select "#posts", count: 0
 
     2.times { post project_following_path(project), params: { role: "creator" } }
     membership = project.project_memberships.find_by!(user: follower)
@@ -129,14 +129,14 @@ class ProjectWorkflowsTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_includes response.body, "Project description"
     assert_select "button", text: "Join project", count: 0
-    assert_select "p", text: /Members:/
+    assert_select "#posts"
 
     delete project_following_path(project)
     assert_redirected_to project_path(project)
     get project_path(project)
     assert_response :success
     assert_includes response.body, "Project description"
-    assert_select "p", text: /Members:/, count: 0
+    assert_select "#posts", count: 0
     assert_select "button", text: "Join project"
     post project_following_path(project)
     assert_redirected_to project_path(project)

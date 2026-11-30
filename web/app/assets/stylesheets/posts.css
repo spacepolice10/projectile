@@ -67,14 +67,16 @@
     --_composer-padding: var(--space-v-half);
     --_composer-radius: calc(var(--radius-sm) + var(--_composer-padding));
     --_composer-surface: light-dark(
-      oklch(0.99 0.002 80 / 0.92),
+      oklch(0.99 0.002 80 / 0.88),
       oklch(0.22 0.007 82 / 0.92)
     );
 
     display: flex;
-    flex-direction: column;
-    gap: var(--space-v-half);
-    padding: var(--space-v) var(--space-h);
+    align-items: center;
+    gap: var(--space-h-half);
+    min-block-size: var(--control-height);
+    padding-block: var(--_composer-padding);
+    padding-inline: var(--space-h-half);
     border: 1px solid light-dark(
       oklch(0.18 0.012 80 / 0.2),
       oklch(0 0 none / 0.6)
@@ -93,15 +95,23 @@
     }
   }
 
-  .post-composer-main {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--space-h-half);
-  }
+  .post-composer-avatar {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    overflow: clip;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-2);
+    box-shadow:
+      0 0 0 1px light-dark(oklch(0.18 0.012 80 / 0.12), oklch(1 0 none / 0.1));
 
-  .post-composer-footer {
-    display: flex;
-    justify-content: flex-end;
+    & > img {
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
+    }
   }
 
   .post-avatar {
@@ -254,8 +264,8 @@
 
 /* Unlayered override matching inputable.css: Lexxy ships unlayered borders and row height. */
 .post-composer lexxy-editor {
-  --lexxy-editor-rows: 2lh;
-  --lexxy-editor-padding: 0.25rem 0;
+  --lexxy-editor-rows: 1lh;
+  --lexxy-editor-padding: 0;
   --lexxy-content-margin: 0;
   --lexxy-color-canvas: transparent;
 
