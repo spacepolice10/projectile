@@ -54,8 +54,11 @@ class TasksTest < ActionDispatch::SystemTestCase
       find("button.task-checkbox").click
       assert_no_selector ".task-row--completed"
 
+      height_before = page.evaluate_script("document.querySelector('#tasks li[data-list-item]:first-child').getBoundingClientRect().height")
       click_link "Call dentist"
       inline_editor = find("form.task-inline-edit .lexxy-editor__content")
+      height_editing = page.evaluate_script("document.querySelector('#tasks li[data-list-item]:first-child').getBoundingClientRect().height")
+      assert_in_delta height_before, height_editing, 1
       inline_editor.click
       inline_editor.send_keys(" tomorrow")
       click_button "Save"

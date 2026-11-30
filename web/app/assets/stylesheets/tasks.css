@@ -147,18 +147,25 @@
 
   .task-inline-edit {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-v-half) var(--space-h-half);
-    padding-block: var(--space-v-half);
+    gap: var(--space-h-half);
+    min-block-size: var(--control-height);
+    padding-block: 0.25rem;
     padding-inline: var(--space-h-half);
+    background-color: var(--color-1);
   }
 
   .task-inline-edit-actions {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-h-half);
-    margin-inline-start: auto;
+    flex: none;
+    gap: 0.25rem;
+
+    & > :is(input[type="submit"], a) {
+      min-block-size: 1.75rem;
+      padding-block: 0.125rem;
+      padding-inline: 0.625rem;
+    }
   }
 
   .task-detail-meta {
@@ -241,17 +248,35 @@
 
 .task-inline-edit lexxy-editor {
   --lexxy-editor-rows: 1lh;
-  --lexxy-editor-padding: var(--space-v-half) var(--space-h-half);
+  --lexxy-editor-padding: 0.25rem;
   --lexxy-content-margin: 0;
+  --lexxy-color-canvas: transparent;
 
-  flex: 1 1 16rem;
+  flex: 1;
   min-inline-size: 0;
-  min-block-size: var(--control-height);
+  min-block-size: 2rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background-color: transparent;
+  box-shadow: none;
+
+  &:focus-within {
+    outline: 0;
+    border-color: transparent;
+  }
 }
 
-.task-composer lexxy-editor .lexxy-editor__content,
-.task-inline-edit lexxy-editor .lexxy-editor__content {
+.task-composer lexxy-editor .lexxy-editor__content {
   font-size: var(--font-size-base-typing);
+  line-height: var(--line-height-body);
+
+  & > p {
+    margin: 0;
+  }
+}
+
+.task-inline-edit lexxy-editor .lexxy-editor__content {
+  font-size: var(--font-size-base-reading);
   line-height: var(--line-height-body);
 
   & > p {
