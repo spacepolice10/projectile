@@ -182,7 +182,7 @@
     display: none;
   }
 
-  .task-detail-rows {
+  .task-detail-links {
     display: flex;
     flex-direction: column;
     overflow: clip;
@@ -192,7 +192,7 @@
     box-shadow: var(--shadow-sm);
   }
 
-  .task-detail-row {
+  .task-detail-link {
     display: flex;
     align-items: center;
     gap: var(--space-h-half);
@@ -217,7 +217,7 @@
     }
   }
 
-  .task-detail-row + .task-detail-row {
+  .task-detail-link + .task-detail-link {
     border-block-start: var(--border-subtle);
   }
 
@@ -261,7 +261,7 @@
       background-color: light-dark(oklch(1 0 none / 0.35), oklch(1 0 none / 0.04));
     }
 
-    .task-detail-row:hover {
+    .task-detail-link:hover {
       background-color: var(--color-2);
     }
 
@@ -285,7 +285,7 @@
   }
 }
 
-/* Unlayered override matching inputable.css: Lexxy ships unlayered borders and row height. */
+/* Unlayered override matching inputable.css: Lexxy ships unlayered borders and a single-line height. */
 .task-composer lexxy-editor {
   --lexxy-editor-rows: 1lh;
   --lexxy-editor-padding: 0;

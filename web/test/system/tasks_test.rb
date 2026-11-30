@@ -54,13 +54,13 @@ class TasksTest < ActionDispatch::SystemTestCase
       find("button.task-checkbox").click
       assert_no_selector ".task-rail--completed"
 
-      page.execute_script("document.querySelector('#tasks li[data-list-item]:first-child .task-rail').dataset.sameRow = 'yes'")
+      page.execute_script("document.querySelector('#tasks li[data-list-item]:first-child .task-rail').dataset.sameRail = 'yes'")
       find("button.task-favorite").click
       assert_selector "button.task-favorite--active[aria-pressed='true']"
-      assert_equal "yes", page.evaluate_script("document.querySelector('#tasks li[data-list-item]:first-child .task-rail').dataset.sameRow")
+      assert_equal "yes", page.evaluate_script("document.querySelector('#tasks li[data-list-item]:first-child .task-rail').dataset.sameRail")
       find("button.task-favorite").click
       assert_selector "button.task-favorite[aria-pressed='false']"
-      assert_equal "yes", page.evaluate_script("document.querySelector('#tasks li[data-list-item]:first-child .task-rail').dataset.sameRow")
+      assert_equal "yes", page.evaluate_script("document.querySelector('#tasks li[data-list-item]:first-child .task-rail').dataset.sameRail")
 
       height_before = page.evaluate_script("document.querySelector('#tasks li[data-list-item]:first-child').getBoundingClientRect().height")
       click_link "Call dentist"

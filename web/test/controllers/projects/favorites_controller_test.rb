@@ -20,7 +20,7 @@ class Projects::FavoritesControllerTest < ActionDispatch::IntegrationTest
     assert_select "turbo-stream[action='replace'][target=?]", dom_id(@record, :favorite) do
       assert_select "turbo-frame##{dom_id(@record, :favorite)} button.task-favorite--active[aria-pressed='true']"
     end
-    assert_select "turbo-stream[target=?]", dom_id(@record, :row), count: 0
+    assert_select "turbo-stream[target=?]", dom_id(@record, :rail), count: 0
 
     assert_no_difference "Favorite.count" do
       post project_record_favorite_path(@project, @record), as: :turbo_stream

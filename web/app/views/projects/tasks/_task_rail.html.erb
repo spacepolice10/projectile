@@ -1,4 +1,4 @@
-<%= turbo_frame_tag dom_id(record, :row) do %>
+<%= turbo_frame_tag dom_id(record, :rail) do %>
   <div class="<%= class_names("task-rail", "task-rail--completed": record.task.completed?) %>">
     <div class="task-actions">
       <% if current_project_membership.allowed_update_record?(record) %>

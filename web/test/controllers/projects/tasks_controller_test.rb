@@ -182,7 +182,7 @@ class Projects::TasksControllerTest < ActionDispatch::IntegrationTest
     assert_equal Mime[:turbo_stream].to_s, response.media_type
     assert_select "turbo-stream[action='prepend'][target='tasks']" do
       assert_select "li##{dom_id(record)}[data-list-item]" do
-        assert_select "turbo-frame##{dom_id(record, :row)}" do
+        assert_select "turbo-frame##{dom_id(record, :rail)}" do
           assert_select "form.task-checkbox-form[action=?] button.task-checkbox:not([disabled])", project_task_path(@project, record)
           assert_select "turbo-frame##{dom_id(record, :favorite)} button.task-favorite[aria-pressed='false']"
           assert_select "a.task-link[href=?]", edit_project_task_path(@project, record), text: "Buy milk"
@@ -193,19 +193,19 @@ class Projects::TasksControllerTest < ActionDispatch::IntegrationTest
     assert_select "turbo-stream[action='remove'][target='tasks-empty']"
 
     get edit_project_task_path(@project, record),
-        headers: { "Turbo-Frame" => dom_id(record, :row) }
+        headers: { "Turbo-Frame" => dom_id(record, :rail) }
     assert_response :success
-    assert_select "turbo-frame##{dom_id(record, :row)} form.task-inline-edit input[type='submit'][value='Save']"
+    assert_select "turbo-frame##{dom_id(record, :rail)} form.task-inline-edit input[type='submit'][value='Save']"
 
     patch project_task_path(@project, record),
           params: { task: { completed: "1" } },
-          headers: { "Turbo-Frame" => dom_id(record, :row) },
+          headers: { "Turbo-Frame" => dom_id(record, :rail) },
           as: :turbo_stream
     assert_response :success
     assert_equal Mime[:turbo_stream].to_s, response.media_type
     assert record.task.reload.completed?
-    assert_select "turbo-stream[action='replace'][target=?]", dom_id(record, :row) do
-      assert_select "turbo-frame##{dom_id(record, :row)} .task-rail--completed button.task-checkbox--completed"
+    assert_select "turbo-stream[action='replace'][target=?]", dom_id(record, :rail) do
+      assert_select "turbo-frame##{dom_id(record, :rail)} .task-rail--completed button.task-checkbox--completed"
     end
   end
 
