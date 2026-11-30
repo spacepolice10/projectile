@@ -1,0 +1,44 @@
+# Projectile JSON API
+
+Send `Accept: application/json` (or use the `.json` route suffix). Authenticate
+with `Authorization: Bearer <access-code>`; create an access code from the
+Access codes page in the web UI after signing in and completing onboarding.
+Browser sessions also work on JSON endpoints. Browserless JSON write requests
+without a session cookie do not need a CSRF token.
+
+## Available operations
+
+| Purpose | Routes | Response |
+| --- | --- | --- |
+| Access codes | `GET/POST /access_codes`, `DELETE /access_codes/:id`, `GET /access_codes/current` | List, one-time secret (`Cache-Control: no-store`), `204`, or current metadata |
+| Profile | `GET/PATCH /profile` | Current user profile |
+| Projects | `GET /`, `GET/POST /projects`, `GET/PATCH/DELETE /projects/:id` | Project objects (`201` + `Location`) or `204` |
+| Tasks | `GET/POST /projects/:project_id/tasks`, `GET/PATCH/DELETE /projects/:project_id/tasks/:id` | Task objects (`201` + `Location`) or `204` |
+| Notes | `GET/POST /projects/:project_id/notes`, `GET/PATCH/DELETE /projects/:project_id/notes/:id` | Note objects (`201` + `Location`) or `204` |
+| Messages | `GET/POST /projects/:project_id/records/:record_id/messages`, `PATCH/DELETE .../messages/:id` | Message objects or `204` |
+| People & Memberships | `GET /projects/:project_id/people`, `PATCH/DELETE /projects/:project_id/memberships/:id` | Membership list, updated membership, or `204` |
+| Invitations | `GET/POST /projects/:project_id/invitations`, `DELETE /projects/:project_id/invitations/:id` | Pending invitations list, created invitation, or `204` |
+| Following | `POST/DELETE /projects/:project_id/following` | Membership (`201`) or `204` |
+| Invitation acceptance | `GET /invitations/:code`, `POST /invitations/:code/acceptance` | Invitation summary or joined project |
+
+## Conventions
+
+- **Collections** return plain JSON arrays.
+- **Rich text** fields expose plain text in `body` / `description` and HTML in
+  `body_html` / `description_html`.
+- **Embedded users** expose only `{ id, name, avatar_url }`. `email_address` is
+  only included on `GET /profile` and invitation endpoints.
+- **Errors**:
+  - `401 Unauthorized` with `WWW-Authenticate: Bearer` when unauthenticated.
+  - `403 Forbidden` when lacking project permission or when onboarding is incomplete.
+  - `404 Not Found` when a record is missing or not visible to the caller.
+  - `422 Unprocessable Entity` with attribute-keyed arrays of messages on validation errors.
+
+## Routes that remain HTML or asset-only
+
+| Routes | Reason |
+| --- | --- |
+| `/authentication`, `/authentication/confirmation`, `/onboarding` | Registration and onboarding are web-only; generate an access code in the web UI for CLI/TUI/agent use. |
+| `*/new`, `*/edit` | HTML form screens. Use the corresponding JSON read or write route. |
+| `/users/:id/avatar`, `/projects/:id/avatar` | Image/SVG assets referenced by `avatar_url` in JSON payloads. |
+| `/up` | Health check endpoint. |
