@@ -1,7 +1,7 @@
 <% content_for(:title, "Sign in · Projectile") %>
 
-<main class="auth-stage">
-  <%= render "authentication/brand" %>
+<main class="auth-background">
+  <%= render "shared/logo" %>
 
   <%= form_with url: authentication_path, data: { form: true, container_size: "xs", layout: "column", gapped: "md" } do |form| %>
     <header>

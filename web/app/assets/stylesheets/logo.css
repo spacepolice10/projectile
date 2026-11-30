@@ -1,0 +1,39 @@
+@layer components {
+  .logo {
+    color: oklch(0.99 0.004 241);
+    font-family: "Pacifico", "Snell Roundhand", "Bradley Hand", cursive;
+    font-size: clamp(2.25rem, 1.9rem + 1.6vw, 3rem);
+    font-weight: var(--font-weight-regular);
+    line-height: 1.15;
+    letter-spacing: 0.01em;
+    text-align: center;
+    rotate: -2deg;
+    text-shadow:
+      0 3px 10px oklch(0.12 0.04 241 / 0.5),
+      0 1px 0 oklch(0.12 0.04 241 / 0.65);
+  }
+
+  .logo-accent-detail {
+    position: relative;
+    display: inline-block;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset-inline-start: 91%;
+      inset-block-start: 0.24em;
+      inline-size: 0.19em;
+      block-size: 0.19em;
+      border-radius: var(--radius-full);
+      background: radial-gradient(
+        circle at 35% 30%,
+        oklch(0.93 0.14 75),
+        var(--color-accent-2) 55%,
+        oklch(0.62 0.16 48)
+      );
+      box-shadow:
+        0 2px 5px oklch(0.12 0.04 241 / 0.45),
+        0 0 8px oklch(0.84 0.14 56 / 0.4);
+    }
+  }
+}
