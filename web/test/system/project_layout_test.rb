@@ -45,7 +45,7 @@ class ProjectLayoutTest < ActionDispatch::SystemTestCase
 
     within(".project-sidebar") { find("button[aria-label='Open']").click }
     assert_selector "dialog[open]"
-    within(".project-content") { click_link "All projects" }
+    within(".project-content") { find("a[aria-label='All projects']").click }
     assert_current_path projects_path
     assert_no_selector "dialog[open]"
 

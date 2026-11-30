@@ -109,7 +109,7 @@ class ProjectInvitationWorkflowsTest < ActionDispatch::IntegrationTest
     personal = owner.ensure_personal_project!
     sign_in_as(owner)
     get project_path(personal)
-    assert_select "a[href=?]", edit_project_path(personal), text: "Edit project"
+    assert_select "a[href=?]", edit_project_path(personal), text: "Settings"
     assert_select "a", text: "Invite", count: 0
     get new_project_invitation_path(personal)
     assert_response :not_found

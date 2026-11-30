@@ -1,0 +1,37 @@
+<% messages_count = local_assigns.fetch(:messages_count, 0) %>
+<% author_name = record.user.name.presence || record.user.email_address %>
+
+<li id="<%= dom_id(record) %>" data-list-item class="post-card">
+  <header class="post-header">
+    <span class="post-avatar"><%= avatar record.user, size: 40 %></span>
+    <div class="post-author">
+      <strong><%= author_name %></strong>
+      <time datetime="<%= record.created_at.iso8601 %>"><%= l(record.created_at, format: :short) %></time>
+    </div>
+    <div class="post-header-actions">
+      <%= render "projects/favorites/button", project: project, record: record %>
+    </div>
+  </header>
+
+  <div class="post-body">
+    <%= record.post.body %>
+  </div>
+
+  <footer class="post-footer">
+    <%= link_to project_record_messages_path(project, record), class: "post-discussion-link" do %>
+      <%= icon "message" %>
+      <span><%= messages_count > 0 ? "Discussion · #{messages_count}" : "Discussion" %></span>
+    <% end %>
+
+    <% if current_project_membership.allowed_destroy_record?(record) %>
+      <%= button_to project_post_path(project, record),
+            method: :delete,
+            form: { class: "post-delete-form", data: { turbo_confirm: "Delete this post?" } },
+            class: "post-delete",
+            data: { intent: "secondary", size: "sm" },
+            aria: { label: "Delete post" } do %>
+        <%= icon "trash" %>
+      <% end %>
+    <% end %>
+  </footer>
+</li>

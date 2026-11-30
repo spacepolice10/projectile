@@ -1,0 +1,22 @@
+<%= form_with model: Post.new,
+              url: project_posts_path(project),
+              class: "post-composer",
+              data: {
+                controller: "post-composer",
+                action: "submit->post-composer#guardBlank turbo:submit-end->post-composer#reset"
+              } do |form| %>
+  <div class="post-composer-main">
+    <span class="post-avatar"><%= avatar Current.user, size: 40 %></span>
+    <%= form.rich_text_area :body,
+          toolbar: false,
+          placeholder: "Share an update…",
+          aria: { label: "Write a post" },
+          data: {
+            post_composer_target: "editor",
+            action: "keydown->post-composer#submitOnShortcut"
+          } %>
+  </div>
+  <div class="post-composer-footer">
+    <%= form.submit "Post", data: { intent: "accent", size: "sm" } %>
+  </div>
+<% end %>

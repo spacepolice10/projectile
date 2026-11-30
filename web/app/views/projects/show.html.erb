@@ -1,39 +1,60 @@
+<% content_for(:title, "#{@project.name} · Projectile") %>
+<% membership = current_project_membership %>
+
 <main>
-  <%= link_to "All projects", projects_path %>
-  <% membership = current_project_membership %>
-  <%= avatar @project, size: 96, fresh: !!membership&.creator? %>
-  <h1><%= @project.name %></h1>
-  <section>
-    <h2>Description</h2>
-    <%= @project.description %>
-  </section>
-  <p>Visibility: <%= @project.visibility %></p>
-
-  <% if membership %>
-    <p><%= link_to "Tasks", project_tasks_path(@project) %></p>
-    <p><%= link_to "Notes", project_notes_path(@project) %></p>
-    <% if @project.shareable? %>
-      <p><%= link_to "People", project_people_path(@project) %></p>
+  <header data-page-header>
+    <%= link_to projects_path, data: { intent: "secondary", size: "sm" }, aria: { label: "All projects" } do %>
+      <%= icon "arrow-left" %>
     <% end %>
-    <p>Creator: <%= membership.creator? ? "You" : "User ##{@project.user_id}" %></p>
-    <p>Members: <%= @members_number %></p>
-    <% unless membership.creator? %>
-      <p>Your role: <%= membership.role.humanize %></p>
-      <%= button_to "Leave project", project_following_path(@project), method: :delete %>
+    <h1><%= @project.name %></h1>
+    <% if membership && !membership.creator? %>
+      <%= button_to "Leave",
+            project_following_path(@project),
+            method: :delete,
+            form: { data: { turbo_confirm: "Leave #{@project.name}?" } },
+            data: { intent: "secondary", size: "sm" } %>
     <% end %>
-  <% elsif @project.personal? %>
-    <p>This is a personal project.</p>
-  <% elsif @project.visibility_public? %>
-    <p>Join this project to access its content.</p>
-    <%= button_to "Join project", project_following_path(@project) %>
-  <% end %>
+  </header>
 
-  <% if membership&.allowed_update_project? %>
-    <div data-layout="flex" data-gapped="sm">
-      <%= link_to "Edit project", edit_project_path(@project), data: { intent: "default", size: "sm" } %>
-    </div>
-  <% end %>
-  <% if membership&.allowed_destroy_project? %>
-    <%= button_to "Delete project", @project, method: :delete, form: { data: { turbo_confirm: "Delete this project?" } } %>
-  <% end %>
+  <div data-container-size="sm" data-layout="column" data-gapped="md">
+    <section class="dashboard-summary">
+      <div class="dashboard-summary-header">
+        <span class="dashboard-project-avatar"><%= avatar @project, size: 48, fresh: !!membership&.creator? %></span>
+        <div class="dashboard-summary-info">
+          <% if @project.description.present? %>
+            <div class="dashboard-description"><%= @project.description %></div>
+          <% end %>
+          <% if membership %>
+            <p class="dashboard-meta">Members: <%= @members_number %></p>
+          <% elsif @project.personal? %>
+            <p class="dashboard-meta">This is a personal project.</p>
+          <% elsif @project.visibility_public? %>
+            <p class="dashboard-meta">Join this project to access its content.</p>
+          <% end %>
+        </div>
+        <% if !membership && @project.shareable? && @project.visibility_public? %>
+          <%= button_to "Join project", project_following_path(@project), data: { intent: "accent", size: "sm" } %>
+        <% end %>
+      </div>
+    </section>
+
+    <% if membership %>
+      <% if membership.allowed_create_record? %>
+        <%= render "projects/posts/composer", project: @project %>
+      <% end %>
+
+      <ul id="posts" data-list role="list">
+        <% @posts.each do |record| %>
+          <%= render "projects/posts/post",
+                project: @project,
+                record: record,
+                messages_count: @post_message_counts.fetch(record.id, 0) %>
+        <% end %>
+      </ul>
+
+      <% if @posts.empty? %>
+        <p id="posts-empty" data-list-empty>No posts yet.</p>
+      <% end %>
+    <% end %>
+  </div>
 </main>
