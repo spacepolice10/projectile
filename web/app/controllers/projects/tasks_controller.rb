@@ -8,7 +8,9 @@ class Projects::TasksController < ApplicationController
   before_action -> { require_permission(:allowed_destroy_record?, @record) }, only: :destroy
 
   def index
-    @records = @project.records.tasks.includes(recordable: :rich_text_body).order(created_at: :desc)
+    @records = @project.records.tasks
+      .includes(user: :avatar_attachment, recordable: :rich_text_body)
+      .order(created_at: :desc)
   end
 
   def show
@@ -24,9 +26,18 @@ class Projects::TasksController < ApplicationController
     @record = @project.records.new(user: Current.user, recordable: @task)
 
     if @record.save
-      redirect_to project_task_path(@project, @record), notice: "Task created.", status: :see_other
+      respond_to do |format|
+        format.html { redirect_to project_task_path(@project, @record), notice: "Task created.", status: :see_other }
+        format.json do
+          response.set_header("Location", project_task_url(@project, @record))
+          render :show, status: :created
+        end
+      end
     else
-      render :new, status: :unprocessable_entity
+      respond_to do |format|
+        format.html { render :new, status: :unprocessable_entity }
+        format.json { render json: @record.errors, status: :unprocessable_entity }
+      end
     end
   end
 
@@ -35,15 +46,24 @@ class Projects::TasksController < ApplicationController
 
   def update
     if @task.update(task_params)
-      redirect_to project_task_path(@project, @record), notice: "Task updated.", status: :see_other
+      respond_to do |format|
+        format.html { redirect_to project_task_path(@project, @record), notice: "Task updated.", status: :see_other }
+        format.json { render :show }
+      end
     else
-      render :edit, status: :unprocessable_entity
+      respond_to do |format|
+        format.html { render :edit, status: :unprocessable_entity }
+        format.json { render json: @task.errors, status: :unprocessable_entity }
+      end
     end
   end
 
   def destroy
     @record.destroy!
-    redirect_to project_tasks_path(@project), notice: "Task deleted.", status: :see_other
+    respond_to do |format|
+      format.html { redirect_to project_tasks_path(@project), notice: "Task deleted.", status: :see_other }
+      format.json { head :no_content }
+    end
   end
 
   private

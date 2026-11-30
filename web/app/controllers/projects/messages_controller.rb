@@ -17,10 +17,18 @@ class Projects::MessagesController < ApplicationController
     @message = @record.messages.build(message_params.merge(user: Current.user))
 
     if @message.save
-      redirect_to project_record_messages_path(@project, @record), notice: "Message sent.", status: :see_other
+      respond_to do |format|
+        format.html { redirect_to project_record_messages_path(@project, @record), notice: "Message sent.", status: :see_other }
+        format.json { render :show, status: :created }
+      end
     else
-      set_messages
-      render :index, status: :unprocessable_entity
+      respond_to do |format|
+        format.html do
+          set_messages
+          render :index, status: :unprocessable_entity
+        end
+        format.json { render json: @message.errors, status: :unprocessable_entity }
+      end
     end
   end
 
@@ -29,15 +37,24 @@ class Projects::MessagesController < ApplicationController
 
   def update
     if @message.update(message_params)
-      redirect_to project_record_messages_path(@project, @record), notice: "Message updated.", status: :see_other
+      respond_to do |format|
+        format.html { redirect_to project_record_messages_path(@project, @record), notice: "Message updated.", status: :see_other }
+        format.json { render :show }
+      end
     else
-      render :edit, status: :unprocessable_entity
+      respond_to do |format|
+        format.html { render :edit, status: :unprocessable_entity }
+        format.json { render json: @message.errors, status: :unprocessable_entity }
+      end
     end
   end
 
   def destroy
     @message.destroy!
-    redirect_to project_record_messages_path(@project, @record), notice: "Message deleted.", status: :see_other
+    respond_to do |format|
+      format.html { redirect_to project_record_messages_path(@project, @record), notice: "Message deleted.", status: :see_other }
+      format.json { head :no_content }
+    end
   end
 
   private
@@ -50,7 +67,7 @@ class Projects::MessagesController < ApplicationController
     end
 
     def set_messages
-      @messages = @record.messages.includes(:user, :rich_text_body).order(:created_at, :id)
+      @messages = @record.messages.includes({ user: :avatar_attachment }, :rich_text_body).order(:created_at, :id)
     end
 
     def message_params

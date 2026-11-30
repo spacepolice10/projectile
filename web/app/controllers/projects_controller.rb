@@ -6,7 +6,13 @@ class ProjectsController < ApplicationController
   require_project_permission :allowed_destroy_project?, only: :destroy
 
   def index
-    @projects = Project.visible_to(Current.user).order(created_at: :desc)
+    @projects = Project.visible_to(Current.user)
+      .includes(:rich_text_description, :avatar_attachment)
+      .order(created_at: :desc)
+    @project_roles = Current.user.project_memberships
+      .where(project_id: @projects)
+      .pluck(:project_id, :role)
+      .to_h
   end
 
   def show
@@ -20,9 +26,19 @@ class ProjectsController < ApplicationController
   def create
     @project = Current.user.projects.new(project_params)
     if @project.save
-      redirect_to @project, notice: "Project created."
+      @members_number = @project.project_memberships.count
+      respond_to do |format|
+        format.html { redirect_to @project, notice: "Project created." }
+        format.json do
+          response.set_header("Location", project_url(@project))
+          render :show, status: :created
+        end
+      end
     else
-      render :new, status: :unprocessable_entity
+      respond_to do |format|
+        format.html { render :new, status: :unprocessable_entity }
+        format.json { render json: @project.errors, status: :unprocessable_entity }
+      end
     end
   end
 
@@ -31,17 +47,30 @@ class ProjectsController < ApplicationController
 
   def update
     if @project.update(project_params)
-      redirect_to @project, notice: "Project updated.", status: :see_other
+      @members_number = @project.project_memberships.count if current_project_membership
+      respond_to do |format|
+        format.html { redirect_to @project, notice: "Project updated.", status: :see_other }
+        format.json { render :show }
+      end
     else
-      render :edit, status: :unprocessable_entity
+      respond_to do |format|
+        format.html { render :edit, status: :unprocessable_entity }
+        format.json { render json: @project.errors, status: :unprocessable_entity }
+      end
     end
   end
 
   def destroy
     if @project.destroy
-      redirect_to projects_path, notice: "Project deleted.", status: :see_other
+      respond_to do |format|
+        format.html { redirect_to projects_path, notice: "Project deleted.", status: :see_other }
+        format.json { head :no_content }
+      end
     else
-      redirect_to @project, alert: @project.errors.full_messages.to_sentence, status: :see_other
+      respond_to do |format|
+        format.html { redirect_to @project, alert: @project.errors.full_messages.to_sentence, status: :see_other }
+        format.json { render json: @project.errors, status: :unprocessable_entity }
+      end
     end
   end
 

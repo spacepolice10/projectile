@@ -8,7 +8,9 @@ class Projects::NotesController < ApplicationController
   before_action -> { require_permission(:allowed_destroy_record?, @record) }, only: :destroy
 
   def index
-    @records = @project.records.notes.includes(recordable: :rich_text_body).order(created_at: :desc)
+    @records = @project.records.notes
+      .includes(user: :avatar_attachment, recordable: :rich_text_body)
+      .order(created_at: :desc)
   end
 
   def show
@@ -24,9 +26,18 @@ class Projects::NotesController < ApplicationController
     @record = @project.records.new(user: Current.user, recordable: @note)
 
     if @record.save
-      redirect_to project_note_path(@project, @record), notice: "Note created.", status: :see_other
+      respond_to do |format|
+        format.html { redirect_to project_note_path(@project, @record), notice: "Note created.", status: :see_other }
+        format.json do
+          response.set_header("Location", project_note_url(@project, @record))
+          render :show, status: :created
+        end
+      end
     else
-      render :new, status: :unprocessable_entity
+      respond_to do |format|
+        format.html { render :new, status: :unprocessable_entity }
+        format.json { render json: @record.errors, status: :unprocessable_entity }
+      end
     end
   end
 
@@ -35,15 +46,24 @@ class Projects::NotesController < ApplicationController
 
   def update
     if @note.update(note_params)
-      redirect_to project_note_path(@project, @record), notice: "Note updated.", status: :see_other
+      respond_to do |format|
+        format.html { redirect_to project_note_path(@project, @record), notice: "Note updated.", status: :see_other }
+        format.json { render :show }
+      end
     else
-      render :edit, status: :unprocessable_entity
+      respond_to do |format|
+        format.html { render :edit, status: :unprocessable_entity }
+        format.json { render json: @note.errors, status: :unprocessable_entity }
+      end
     end
   end
 
   def destroy
     @record.destroy!
-    redirect_to project_notes_path(@project), notice: "Note deleted.", status: :see_other
+    respond_to do |format|
+      format.html { redirect_to project_notes_path(@project), notice: "Note deleted.", status: :see_other }
+      format.json { head :no_content }
+    end
   end
 
   private
