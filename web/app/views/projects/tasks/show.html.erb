@@ -29,7 +29,8 @@
         <%= button_to project_task_path(@project, @record),
               method: :delete,
               form: { class: "task-delete-form", data: { turbo_confirm: "Delete this task?" } },
-              class: "task-action task-delete",
+              class: "task-delete",
+              data: { intent: "secondary", size: "sm" },
               aria: { label: "Delete task" } do %>
           <%= icon "trash" %>
         <% end %>
