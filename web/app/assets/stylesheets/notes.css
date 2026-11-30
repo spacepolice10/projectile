@@ -27,10 +27,6 @@
   }
 
   .note-card-title {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 1;
-    overflow: hidden;
     color: var(--color-invert-1);
     font-size: var(--font-size-base-reading);
     font-weight: var(--font-weight-strong);

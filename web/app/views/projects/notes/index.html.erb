@@ -10,7 +10,7 @@
           <% note = record.note %>
           <li id="<%= dom_id(record) %>" data-list-item class="note-item">
             <%= link_to project_note_path(@project, record), class: "note-card" do %>
-              <strong class="note-card-title"><%= note.name %></strong>
+              <strong class="note-card-title utility-line-clamped"><%= note.name %></strong>
               <% if (excerpt = note.excerpt) %>
                 <p class="note-card-excerpt"><%= excerpt %></p>
               <% end %>

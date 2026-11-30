@@ -3,7 +3,7 @@
 <main>
   <article data-form class="note-detail" data-layout="column" data-gapped="md">
     <header>
-      <h1><%= @note.name %></h1>
+      <h1 class="utility-line-clamped"><%= @note.name %></h1>
       <%= link_to project_notes_path(@project), data: { intent: "secondary", size: "sm" }, aria: { label: "Close" } do %>
         <%= icon "x" %>
       <% end %>
