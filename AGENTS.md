@@ -4,6 +4,16 @@
 
 - Do not add comments unless the case is highly specific (non-obvious invariants, workarounds, or constraints the code cannot express on its own).
 
+## Universal HTML + JSON API
+
+Every new data endpoint must support both HTML and JSON on the same route (Fizzy/Dotted pattern) so the web app, CLI, TUI, Mobile, and agent clients share one source of truth.
+
+- Serve JSON via `Accept: application/json` or `.json` using `respond_to` for mutations and Jbuilder templates (`*.json.jbuilder`) for reads—do not create a separate `/api` namespace.
+- Return `201` + `Location` (for resources with a `show` route) on `create`, `200` on `show`/`update`, `204` on `destroy`, and `422` with attribute-keyed `errors` on validation failure.
+- Return plain JSON arrays for collections, expose rich text as plain text (`body`/`description`) plus HTML (`body_html`/`description_html`), include canonical `url` fields, and reuse `users/_user.json.jbuilder` so `email_address` is never leaked on shared resources.
+- Preload associations used in Jbuilder templates to avoid N+1 queries, and update `docs/json-api.md` when adding or changing endpoints.
+- Only browser-only form screens (`new`/`edit`), web-only registration/onboarding, and binary/SVG asset endpoints remain HTML/asset-only.
+
 ## Testing
 
 Test product behavior, not the framework.
