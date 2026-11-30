@@ -6,20 +6,7 @@
   <div data-container-size="sm" data-layout="column" data-gapped="md">
     <% if @records.any? %>
       <ul data-list role="list">
-        <% @records.each do |record| %>
-          <% note = record.note %>
-          <li id="<%= dom_id(record) %>" data-list-item class="note-item">
-            <%= link_to project_note_path(@project, record), class: "note-card" do %>
-              <strong class="note-card-title utility-line-clamped"><%= note.name %></strong>
-              <% if (excerpt = note.excerpt) %>
-                <p class="note-card-excerpt"><%= excerpt %></p>
-              <% end %>
-            <% end %>
-            <div class="note-card-favorite">
-              <%= render "projects/favorites/button", project: @project, record: record %>
-            </div>
-          </li>
-        <% end %>
+        <%= render partial: "projects/notes/note", collection: @records, as: :record, locals: { project: @project } %>
       </ul>
     <% else %>
       <p data-list-empty>No notes yet.</p>

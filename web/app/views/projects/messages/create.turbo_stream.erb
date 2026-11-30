@@ -1,0 +1,2 @@
+<%= turbo_stream.append "messages", partial: "projects/messages/message", locals: { message: @message } %>
+<%= turbo_stream.remove "messages-empty" %>

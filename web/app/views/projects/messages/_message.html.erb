@@ -1,0 +1,38 @@
+<% record = message.discussable %>
+<% project = record.project %>
+<% author_name = message.user.name.presence || message.user.email_address %>
+<% membership = respond_to?(:current_project_membership) ? current_project_membership : nil %>
+
+<li id="<%= dom_id(message) %>" data-list-item class="message-card">
+  <div class="message-rail">
+    <span class="post-avatar"><%= avatar message.user, size: 32 %></span>
+    <div class="message-main">
+      <div class="message-meta">
+        <strong><%= author_name %></strong>
+        <time datetime="<%= message.created_at.iso8601 %>"><%= l(message.created_at, format: :short) %></time>
+      </div>
+      <div class="message-body"><%= message.body %></div>
+    </div>
+    <% if membership&.allowed_update_message?(message) || membership&.allowed_destroy_message?(message) %>
+      <div class="message-actions">
+        <% if membership.allowed_update_message?(message) %>
+          <%= link_to edit_project_record_message_path(project, record, message),
+                class: "task-action",
+                aria: { label: "Edit message" } do %>
+            <%= icon "pencil" %>
+          <% end %>
+        <% end %>
+        <% if membership.allowed_destroy_message?(message) %>
+          <%= button_to project_record_message_path(project, record, message),
+                method: :delete,
+                form: { class: "message-delete-form", data: { turbo_confirm: "Delete this message?" } },
+                class: "message-delete",
+                data: { intent: "secondary", size: "sm" },
+                aria: { label: "Delete message" } do %>
+            <%= icon "trash" %>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</li>

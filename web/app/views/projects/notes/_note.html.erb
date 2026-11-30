@@ -1,0 +1,12 @@
+<li id="<%= dom_id(record) %>" data-list-item class="note-item">
+  <% note = record.note %>
+  <%= link_to project_note_path(project, record), class: "note-card" do %>
+    <strong class="note-card-title utility-line-clamped"><%= note.name %></strong>
+    <% if (excerpt = note.excerpt) %>
+      <p class="note-card-excerpt"><%= excerpt %></p>
+    <% end %>
+  <% end %>
+  <div class="note-card-favorite">
+    <%= render "projects/favorites/button", project: project, record: record %>
+  </div>
+</li>

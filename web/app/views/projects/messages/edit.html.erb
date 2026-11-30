@@ -1,5 +1,25 @@
+<% content_for(:title, "Edit message · #{@project.name} · Projectile") %>
+
 <main>
-  <%= link_to "Back to discussion", project_record_messages_path(@project, @record) %>
-  <h1>Edit message</h1>
-  <%= render "messages/form", message: @message, url: project_record_message_path(@project, @record, @message) %>
+  <%= form_with model: @message,
+        url: project_record_message_path(@project, @record, @message),
+        data: { form: true, layout: "column", gapped: "md" } do |form| %>
+    <header>
+      <h1>Edit message</h1>
+      <%= link_to project_record_messages_path(@project, @record), data: { intent: "secondary", size: "sm" }, aria: { label: "Close" } do %>
+        <%= icon "x" %>
+      <% end %>
+    </header>
+
+    <% if @message.errors.any? %>
+      <ul role="alert">
+        <% @message.errors.full_messages.each do |error| %>
+          <li><%= error %></li>
+        <% end %>
+      </ul>
+    <% end %>
+
+    <%= form.rich_text_area :body, toolbar: false, aria: { label: "Message" } %>
+    <%= form.submit "Update message", data: { intent: "accent", width: "full" } %>
+  <% end %>
 </main>

@@ -29,7 +29,7 @@ class Projects::PostsControllerTest < ActionDispatch::IntegrationTest
     assert_select "turbo-stream[action='prepend'][target='posts']" do
       assert_select "li##{dom_id(record)}[data-list-item].post-card" do
         assert_select ".post-body p", text: "Launch update"
-        assert_select "a.post-discussion-link[href=?]", project_record_messages_path(@project, record), text: "Discussion"
+        assert_select "a.post-discussion[href=?][aria-label='Discussion']", project_record_messages_path(@project, record)
         assert_select "turbo-frame##{dom_id(record, :favorite)}"
       end
     end
@@ -37,7 +37,7 @@ class Projects::PostsControllerTest < ActionDispatch::IntegrationTest
 
     post project_record_messages_path(@project, record), params: { message: { body: "<p>Nice!</p>" } }
     get project_path(@project)
-    assert_select "a.post-discussion-link[href=?]", project_record_messages_path(@project, record), text: "Discussion · 1"
+    assert_select "a.post-discussion[href=?][aria-label='Discussion, 1'] .post-discussion-count", project_record_messages_path(@project, record), text: "1"
 
     assert_difference [ "Record.count", "Post.count" ], -1 do
       delete project_post_path(@project, record), as: :turbo_stream

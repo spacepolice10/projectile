@@ -1,12 +1,33 @@
+<% content_for(:title, "Discussion · #{@project.name} · Projectile") %>
+<% back_path = @record.post? ? project_dashboard_path(@project) : polymorphic_path([ @project, @record.recordable_name.to_sym ], id: @record) %>
+
 <main>
-  <%= link_to "Back to record", polymorphic_path([ @project, @record.recordable_name.to_sym ], id: @record.id) %>
-  <h1>Discussion</h1>
-  <% @messages.each do |message| %>
-    <%= render "messages/message", message: message,
-      edit_url: (edit_project_record_message_path(@project, @record, message) if current_project_membership.allowed_update_message?(message)),
-      destroy_url: (project_record_message_path(@project, @record, message) if current_project_membership.allowed_destroy_message?(message)) %>
-  <% end %>
-  <% if current_project_membership.allowed_create_message?(@record) %>
-    <%= render "messages/form", message: @message, url: project_record_messages_path(@project, @record) %>
-  <% end %>
+  <header data-page-header>
+    <%= link_to back_path, data: { intent: "secondary", size: "sm" }, aria: { label: "Back" } do %>
+      <%= icon "arrow-left" %>
+    <% end %>
+    <h1>Discussion</h1>
+  </header>
+
+  <%= turbo_stream_from @record %>
+
+  <div data-container-size="sm" data-layout="column" data-gapped="md">
+    <ul data-list role="list">
+      <%= render "projects/tasks/task", project: @project, record: @record if @record.task? %>
+      <%= render "projects/notes/note", project: @project, record: @record if @record.note? %>
+      <%= render "projects/posts/post", project: @project, record: @record, messages_count: @messages.size if @record.post? %>
+    </ul>
+
+    <% if current_project_membership.allowed_create_message?(@record) %>
+      <%= render "messages/form", message: @message, url: project_record_messages_path(@project, @record) %>
+    <% end %>
+
+    <ul id="messages" data-list role="list">
+      <%= render partial: "projects/messages/message", collection: @messages, as: :message %>
+    </ul>
+
+    <% if @messages.empty? %>
+      <p id="messages-empty" data-list-empty>No messages yet.</p>
+    <% end %>
+  </div>
 </main>

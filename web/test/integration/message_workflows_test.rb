@@ -26,6 +26,7 @@ class MessageWorkflowsTest < ActionDispatch::IntegrationTest
 
     get discussion_path
     assert_response :success
+    assert_select ".task-rail"
     assert_select "p", text: "Owner message"
     assert_select "a[href=?]", project_task_path(project, record)
     post discussion_path, params: { message: { body: "" } }
@@ -88,6 +89,7 @@ class MessageWorkflowsTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", project_record_messages_path(project, note), text: "Discussion"
     get project_record_messages_path(project, note)
     assert_response :success
+    assert_select ".note-card-title", text: "Plan"
     assert_select "p", text: "Note discussion"
     get project_record_messages_path(other, note)
     assert_response :not_found
@@ -102,5 +104,29 @@ class MessageWorkflowsTest < ActionDispatch::IntegrationTest
     delete project_record_message_path(project, note, message)
     assert_redirected_to project_record_messages_path(project, note)
     assert_not Message.exists?(message.id)
+  end
+
+  test "a message appends over turbo stream and broadcasts to the discussion" do
+    owner = users(:one)
+    project = owner.projects.create!(name: "Workspace")
+    record = project.records.create!(user: owner, recordable: Post.new(body: "<p>Update</p>"))
+    sign_in_as owner
+    get project_record_messages_path(project, record)
+    assert_response :success
+    assert_select ".post-card .post-body", text: "Update"
+
+    assert_turbo_stream_broadcasts record do
+      post project_record_messages_path(project, record),
+        params: { message: { body: "<p>Live reply</p>" } },
+        as: :turbo_stream
+    end
+
+    message = record.messages.sole
+    assert_response :success
+    assert_equal Mime[:turbo_stream].to_s, response.media_type
+    assert_select "turbo-stream[action='append'][target='messages']" do
+      assert_select "li##{dom_id(message)} .message-body", text: "Live reply"
+    end
+    assert_select "turbo-stream[action='remove'][target='messages-empty']"
   end
 end

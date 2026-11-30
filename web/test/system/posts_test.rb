@@ -37,7 +37,7 @@ class PostsTest < ActionDispatch::SystemTestCase
     within "#posts li.post-card:first-child" do
       find("button.task-favorite").click
       assert_selector "button.task-favorite--active[aria-pressed='true']"
-      assert_selector "a.post-discussion-link", text: "Discussion"
+      assert_selector "a.post-discussion[aria-label='Discussion']"
     end
     assert_equal "same-document", page.evaluate_script("window.__dashboardMarker")
   end

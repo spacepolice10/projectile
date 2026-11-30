@@ -135,30 +135,33 @@
     }
   }
 
-  .post-card {
+  .post-rail {
     display: flex;
-    flex-direction: column;
-  }
-
-  .post-header {
-    display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: var(--space-h-half);
     padding-block: var(--space-v);
-    padding-inline: var(--space-h);
+    padding-inline: var(--space-h-half);
   }
 
-  .post-author {
+  .post-main {
     display: flex;
     flex-direction: column;
-    gap: 0.1rem;
+    gap: 0.2rem;
     flex: 1;
+    min-inline-size: 0;
+    padding-block-start: 0.15rem;
+  }
+
+  .post-meta {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6ch;
     min-inline-size: 0;
 
     & > strong {
       overflow: hidden;
       color: var(--color-invert-1);
-      font-size: var(--font-size-base-reading);
+      font-size: var(--font-size-sm);
       font-weight: var(--font-weight-strong);
       line-height: var(--line-height-heading);
       text-overflow: ellipsis;
@@ -166,17 +169,18 @@
     }
 
     & > time {
+      flex: none;
       color: var(--color-invert-3);
       font-size: var(--font-size-xs);
       line-height: var(--line-height-heading);
     }
   }
 
-  .post-header-actions {
+  .post-actions {
     display: inline-flex;
     align-items: center;
     flex: none;
-    margin-inline-start: auto;
+    gap: 0.125rem;
 
     & > turbo-frame {
       display: inline-flex;
@@ -184,56 +188,35 @@
   }
 
   .post-body {
-    padding-block: 0 var(--space-v-2);
-    padding-inline: var(--space-h);
     color: var(--color-invert-1);
     font-size: var(--font-size-base-reading);
     line-height: var(--line-height-body);
     overflow-wrap: anywhere;
 
-    & p:first-child {
-      margin-block-start: 0;
-    }
-
-    & p:last-child {
-      margin-block-end: 0;
+    & p {
+      margin: 0;
     }
   }
 
-  .post-footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-h-half);
-    padding-block: var(--space-v-half);
-    padding-inline: var(--space-h);
-    background-color: light-dark(
-      color-mix(in oklch, var(--color-2) 70%, var(--color-3)),
-      oklch(0.22 0.007 82)
-    );
-    border-block-start: 1px solid light-dark(
-      oklch(0.18 0.012 80 / 0.12),
-      oklch(0 0 none / 0.45)
-    );
-  }
-
-  .post-discussion-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45ch;
-    padding-block: 0.25rem;
-    padding-inline: 0.4rem;
-    margin-inline-start: -0.4rem;
-    border-radius: var(--radius-sm);
-    color: var(--color-invert-2);
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-medium);
+  .post-discussion {
+    position: relative;
+    color: var(--color-invert-3);
     text-decoration: none;
+  }
 
-    &:focus-visible {
-      outline: var(--ring);
-      outline-offset: var(--ring-offset);
-    }
+  .post-discussion-count {
+    position: absolute;
+    inset-block-start: -0.15rem;
+    inset-inline-end: -0.15rem;
+    min-inline-size: 1rem;
+    padding-inline: 0.2rem;
+    border-radius: var(--radius-full);
+    background-color: var(--color-accent-1);
+    color: var(--color-invert-accent-1);
+    font-size: var(--font-size-2xs);
+    font-weight: var(--font-weight-strong);
+    line-height: 1rem;
+    text-align: center;
   }
 
   .post-delete-form {
@@ -255,8 +238,9 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .post-discussion-link:hover {
+    .post-discussion:hover {
       background-color: light-dark(oklch(1 0 none / 0.45), oklch(1 0 none / 0.06));
+      box-shadow: none;
       color: var(--color-invert-1);
     }
   }

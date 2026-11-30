@@ -18,11 +18,13 @@ class Projects::MessagesController < ApplicationController
 
     if @message.save
       respond_to do |format|
+        format.turbo_stream
         format.html { redirect_to project_record_messages_path(@project, @record), notice: "Message sent.", status: :see_other }
         format.json { render :show, status: :created }
       end
     else
       respond_to do |format|
+        format.turbo_stream { head :unprocessable_entity }
         format.html do
           set_messages
           render :index, status: :unprocessable_entity
@@ -52,6 +54,7 @@ class Projects::MessagesController < ApplicationController
   def destroy
     @message.destroy!
     respond_to do |format|
+      format.turbo_stream
       format.html { redirect_to project_record_messages_path(@project, @record), notice: "Message deleted.", status: :see_other }
       format.json { head :no_content }
     end
@@ -59,7 +62,9 @@ class Projects::MessagesController < ApplicationController
 
   private
     def set_record
-      @record = @project.records.find(params[:record_id])
+      @record = @project.records
+        .includes(:favorites, user: :avatar_attachment, recordable: :rich_text_body)
+        .find(params[:record_id])
     end
 
     def set_message

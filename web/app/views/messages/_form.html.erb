@@ -1,14 +1,26 @@
-<%= form_with model: message, url: url do |form| %>
+<%= form_with model: message,
+      url: url,
+      class: "message-composer",
+      data: { controller: "post-composer", action: "turbo:submit-end->post-composer#reset" } do |form| %>
   <% if message.errors.any? %>
-    <ul>
+    <ul role="alert">
       <% message.errors.full_messages.each do |error| %>
         <li><%= error %></li>
       <% end %>
     </ul>
   <% end %>
-  <div>
-    <%= form.label :body %>
-    <%= form.rich_text_area :body, toolbar: false %>
-  </div>
-  <%= form.submit message.persisted? ? "Update message" : "Send message" %>
+
+  <% if message.persisted? %>
+    <%= form.rich_text_area :body, toolbar: false, aria: { label: "Message" } %>
+    <%= form.submit "Update message", data: { intent: "accent", width: "full" } %>
+  <% else %>
+    <span class="post-composer-avatar" aria-hidden="true"><%= avatar Current.user, size: 32 %></span>
+    <%= form.rich_text_area :body,
+          toolbar: false,
+          attachments: false,
+          "single-line": true,
+          placeholder: "Write a message…",
+          aria: { label: "Write a message" },
+          data: { post_composer_target: "editor", action: "keydown->post-composer#submitOnEnter" } %>
+  <% end %>
 <% end %>

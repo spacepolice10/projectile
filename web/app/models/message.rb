@@ -5,4 +5,22 @@ class Message < ApplicationRecord
   has_rich_text :body
 
   validates :body, presence: true
+
+  after_create_commit :broadcast_message_created
+  after_update_commit :broadcast_message_updated
+  after_destroy_commit :broadcast_message_removed
+
+  private
+    def broadcast_message_created
+      broadcast_append_to discussable, target: "messages", partial: "projects/messages/message", locals: { message: self }
+      broadcast_remove_to discussable, target: "messages-empty"
+    end
+
+    def broadcast_message_updated
+      broadcast_replace_to discussable, target: self, partial: "projects/messages/message", locals: { message: self }
+    end
+
+    def broadcast_message_removed
+      broadcast_remove_to discussable, target: self
+    end
 end

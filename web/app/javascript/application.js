@@ -2,3 +2,11 @@
 import "@hotwired/turbo-rails"
 import "controllers"
 import "lexxy"
+
+const appendStream = Turbo.StreamActions.append
+Turbo.StreamActions.append = function() {
+  const incoming = this.templateContent.firstElementChild
+  if (incoming?.id && document.getElementById(incoming.id)) return
+
+  appendStream.call(this)
+}
