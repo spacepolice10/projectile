@@ -1,7 +1,7 @@
 note = record.note
 json.id record.id
 json.project_id record.project_id
-json.title note.title
+json.name note.name
 json.body note.body.to_plain_text
 json.body_html note.body.to_s
 json.user do

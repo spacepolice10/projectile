@@ -3,7 +3,7 @@ class Note < ApplicationRecord
 
   has_rich_text :body
 
-  def title
+  def name
     body_lines.first.presence || "Untitled note"
   end
 

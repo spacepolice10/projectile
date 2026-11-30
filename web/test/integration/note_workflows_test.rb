@@ -46,7 +46,7 @@ class NoteWorkflowsTest < ActionDispatch::IntegrationTest
     assert_response :forbidden
     delete project_note_path(project, record)
     assert_response :forbidden
-    assert_equal "Plan", record.note.reload.title
+    assert_equal "Plan", record.note.reload.name
 
     sign_in_as owner
     patch project_membership_path(project, membership), params: { role: "contributor" }
@@ -57,7 +57,7 @@ class NoteWorkflowsTest < ActionDispatch::IntegrationTest
     assert_response :success
     patch project_note_path(project, record), params: { note: { body: "<p>Shared plan</p><p>Updated plan</p>" } }
     assert_redirected_to project_note_path(project, record)
-    assert_equal "Shared plan", record.note.reload.title
+    assert_equal "Shared plan", record.note.reload.name
     assert_equal "Updated plan", record.note.excerpt
     delete project_note_path(project, record)
     assert_response :forbidden
@@ -104,6 +104,6 @@ class NoteWorkflowsTest < ActionDispatch::IntegrationTest
     assert_response :not_found
     delete project_note_path(other, note)
     assert_response :not_found
-    assert_equal "Private note", note.note.reload.title
+    assert_equal "Private note", note.note.reload.name
   end
 end

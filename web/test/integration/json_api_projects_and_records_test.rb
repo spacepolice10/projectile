@@ -75,7 +75,7 @@ class JsonApiProjectsAndRecordsTest < ActionDispatch::IntegrationTest
     assert_response :created
     note = response.parsed_body
     assert_equal project_note_url(project["id"], note["id"]), response.headers["Location"]
-    assert_equal "Spec", note["title"]
+    assert_equal "Spec", note["name"]
     assert_equal "Spec\n\nDetails", note["body"]
 
     get project_notes_path(project["id"]), headers: @creator_headers
@@ -87,7 +87,7 @@ class JsonApiProjectsAndRecordsTest < ActionDispatch::IntegrationTest
       headers: @creator_headers,
       as: :json
     assert_response :ok
-    assert_equal "Spec v2", response.parsed_body["title"]
+    assert_equal "Spec v2", response.parsed_body["name"]
 
     post project_record_messages_path(project["id"], task["id"]),
       params: { message: { body: "<p>Looks good</p>" } },
