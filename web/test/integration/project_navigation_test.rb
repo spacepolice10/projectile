@@ -28,8 +28,8 @@ class ProjectNavigationTest < ActionDispatch::IntegrationTest
     assert_select "nav[aria-label='Your projects'] a[href=?]", project_path(private_project)
 
     [
-      [ project_path(project), project_path(project, view: "content") ],
-      [ project_path(project, view: "content"), project_path(project, view: "content") ],
+      [ project_path(project), project_dashboard_path(project) ],
+      [ project_dashboard_path(project), project_dashboard_path(project) ],
       [ project_tasks_path(project), project_tasks_path(project) ],
       [ project_notes_path(project), project_notes_path(project) ],
       [ project_task_path(project, task), project_tasks_path(project) ],
