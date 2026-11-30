@@ -180,7 +180,11 @@ class Projects::TasksControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_equal Mime[:turbo_stream].to_s, response.media_type
     assert_select "turbo-stream[action='prepend'][target='tasks']" do
-      assert_select "li##{dom_id(record)}[data-list-item] a.task-row[href=?]", project_task_path(@project, record), text: "Buy milk"
+      assert_select "li##{dom_id(record)}[data-list-item]" do
+        assert_select "button.task-checkbox[disabled]"
+        assert_select "a.task-link[href=?]", project_task_path(@project, record), text: "Buy milk"
+        assert_select "button.task-favorite[disabled]"
+      end
     end
     assert_select "turbo-stream[action='remove'][target='tasks-empty']"
   end

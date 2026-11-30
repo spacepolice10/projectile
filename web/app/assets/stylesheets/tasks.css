@@ -45,22 +45,69 @@
   .task-row {
     display: flex;
     align-items: center;
-    gap: var(--space-h);
-    min-block-size: calc(var(--control-height) + var(--space-v-half));
-    padding-block: var(--space-v);
-    padding-inline: var(--space-h);
+    gap: var(--space-h-half);
+    min-block-size: calc(var(--control-height) + var(--space-v));
+    padding: var(--list-item-padding, var(--space-v-half));
+  }
+
+  .task-link {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    min-inline-size: 0;
+    min-block-size: var(--control-height);
+    padding-block: var(--space-v-half);
+    padding-inline: var(--space-h-half);
+    border-radius: var(--list-item-radius, var(--radius-sm));
     color: var(--color-invert-1);
     text-decoration: none;
 
     &:focus-visible {
       outline: var(--ring);
       outline-offset: -2px;
-      border-radius: inherit;
     }
 
     &:active {
       background-color: light-dark(oklch(0 0 none / 0.04), oklch(1 0 none / 0.06));
     }
+  }
+
+  .task-well {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    inline-size: var(--control-height);
+    block-size: var(--control-height);
+    min-block-size: var(--control-height);
+    padding: 0;
+    border: 1px solid light-dark(
+      oklch(0.18 0.012 80 / 0.18),
+      oklch(0 0 none / 0.55)
+    );
+    border-radius: var(--list-item-radius, var(--radius-sm));
+    background-color: light-dark(
+      color-mix(in oklch, var(--color-3) 75%, var(--color-4)),
+      oklch(0.21 0.007 82)
+    );
+    background-image: none;
+    box-shadow:
+      inset 0 2px 3px light-dark(oklch(0.18 0.012 80 / 0.16), oklch(0 0 none / 0.5)),
+      inset 0 1px 1px light-dark(oklch(0.18 0.012 80 / 0.1), oklch(0 0 none / 0.35)),
+      0 1px 0 light-dark(oklch(1 0 none / 0.85), oklch(1 0 none / 0.08));
+    color: var(--color-invert-4);
+
+    &:disabled {
+      opacity: 1;
+      box-shadow:
+        inset 0 2px 3px light-dark(oklch(0.18 0.012 80 / 0.16), oklch(0 0 none / 0.5)),
+        inset 0 1px 1px light-dark(oklch(0.18 0.012 80 / 0.1), oklch(0 0 none / 0.35)),
+        0 1px 0 light-dark(oklch(1 0 none / 0.85), oklch(1 0 none / 0.08));
+      cursor: default;
+    }
+  }
+
+  .task-checkbox--completed {
+    color: var(--color-accent-1);
   }
 
   .task-body {
@@ -72,14 +119,20 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .task-row:hover {
+    .task-link:hover {
       background-color: light-dark(oklch(1 0 none / 0.35), oklch(1 0 none / 0.04));
     }
   }
 
   @media (pointer: coarse) {
     .task-composer,
-    .task-row {
+    .task-link {
+      min-block-size: var(--coarse-target);
+    }
+
+    .task-well {
+      inline-size: var(--coarse-target);
+      block-size: var(--coarse-target);
       min-block-size: var(--coarse-target);
     }
   }

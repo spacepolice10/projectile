@@ -34,7 +34,9 @@ class TasksTest < ActionDispatch::SystemTestCase
     assert_no_selector "#tasks li"
 
     editor.send_keys("Buy groceries", :enter)
-    assert_selector "#tasks li[data-list-item] a.task-row", text: "Buy groceries"
+    assert_selector "#tasks li[data-list-item] a.task-link", text: "Buy groceries"
+    assert_selector "#tasks li[data-list-item] button.task-checkbox[disabled]"
+    assert_selector "#tasks li[data-list-item] button.task-favorite[disabled]"
     assert_no_selector "#tasks-empty"
     assert_equal "same-document", page.evaluate_script("window.__tasksPageMarker")
 
@@ -43,7 +45,7 @@ class TasksTest < ActionDispatch::SystemTestCase
 
     editor.send_keys("Call dentist", :enter)
     assert_selector "#tasks li[data-list-item]", count: 2
-    assert_selector "#tasks li[data-list-item]:first-child a.task-row", text: "Call dentist"
+    assert_selector "#tasks li[data-list-item]:first-child a.task-link", text: "Call dentist"
     assert_equal "same-document", page.evaluate_script("window.__tasksPageMarker")
   end
 end
