@@ -54,7 +54,13 @@ class Projects::TasksController < ApplicationController
   def update
     if @task.update(task_params)
       respond_to do |format|
-        format.html { redirect_to project_task_path(@project, @record), notice: "Task updated.", status: :see_other }
+        format.html do
+          if turbo_frame_request?
+            render partial: "projects/tasks/task_row", locals: { project: @project, record: @record }
+          else
+            redirect_to project_task_path(@project, @record), notice: "Task updated.", status: :see_other
+          end
+        end
         format.json { render :show }
       end
     else

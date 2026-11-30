@@ -181,12 +181,21 @@ class Projects::TasksControllerTest < ActionDispatch::IntegrationTest
     assert_equal Mime[:turbo_stream].to_s, response.media_type
     assert_select "turbo-stream[action='prepend'][target='tasks']" do
       assert_select "li##{dom_id(record)}[data-list-item]" do
-        assert_select "button.task-checkbox[disabled]"
-        assert_select "a.task-link[href=?]", project_task_path(@project, record), text: "Buy milk"
-        assert_select "button.task-favorite[disabled]"
+        assert_select "turbo-frame##{dom_id(record, :row)}" do
+          assert_select "form.task-checkbox-form[action=?] button.task-checkbox:not([disabled])", project_task_path(@project, record)
+          assert_select "a.task-link[href=?][data-turbo-frame='_top']", project_task_path(@project, record), text: "Buy milk"
+          assert_select "button.task-favorite[disabled]"
+        end
       end
     end
     assert_select "turbo-stream[action='remove'][target='tasks-empty']"
+
+    patch project_task_path(@project, record),
+          params: { task: { completed: "1" } },
+          headers: { "Turbo-Frame" => dom_id(record, :row) }
+    assert_response :success
+    assert record.task.reload.completed?
+    assert_select "turbo-frame##{dom_id(record, :row)} .task-row--completed button.task-checkbox--completed"
   end
 
   private

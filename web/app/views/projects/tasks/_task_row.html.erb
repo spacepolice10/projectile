@@ -1,0 +1,34 @@
+<%= turbo_frame_tag dom_id(record, :row) do %>
+  <div class="<%= class_names("task-row", "task-row--completed": record.task.completed?) %>">
+    <div class="task-actions">
+      <% if current_project_membership.allowed_update_record?(record) %>
+        <%= button_to project_task_path(project, record),
+              method: :patch,
+              params: { task: { completed: !record.task.completed? } },
+              form_class: "task-checkbox-form",
+              class: class_names("task-action task-checkbox", "task-checkbox--completed": record.task.completed?),
+              aria: { label: record.task.completed? ? "Mark incomplete" : "Mark complete" } do %>
+          <%= icon record.task.completed? ? "square-check" : "square" %>
+        <% end %>
+      <% else %>
+        <button type="button"
+                class="<%= class_names("task-action task-checkbox", "task-checkbox--completed": record.task.completed?) %>"
+                disabled
+                aria-label="<%= record.task.completed? ? "Completed" : "Open" %>">
+          <%= icon record.task.completed? ? "square-check" : "square" %>
+        </button>
+      <% end %>
+
+      <button type="button"
+              class="task-action task-favorite"
+              disabled
+              aria-label="Favorite">
+        <%= icon "heart" %>
+      </button>
+    </div>
+
+    <%= link_to project_task_path(project, record), class: "task-link", data: { turbo_frame: "_top" } do %>
+      <span class="task-body"><%= record.task.body.to_plain_text.presence || "Untitled task" %></span>
+    <% end %>
+  </div>
+<% end %>
