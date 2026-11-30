@@ -1,0 +1,49 @@
+require "test_helper"
+require "action_dispatch/system_test_case"
+
+module CapybaraChromeStorageReset
+  def reset!
+    super
+  rescue Selenium::WebDriver::Error::InvalidArgumentError => error
+    raise unless error.message.include?("not a valid URL")
+  end
+end
+Capybara::Selenium::Driver::ChromeDriver.prepend(CapybaraChromeStorageReset)
+
+class TasksTest < ActionDispatch::SystemTestCase
+  driven_by :selenium, using: :headless_chrome, screen_size: [ 1200, 900 ]
+
+  test "adding tasks with enter updates the list via turbo without reloading" do
+    owner = users(:one)
+    project = owner.projects.create!(name: "Workspace")
+
+    visit new_authentication_path
+    cookie_jar = ActionDispatch::TestRequest.create.cookie_jar
+    cookie_jar.signed[:session_id] = owner.sessions.create!.id
+    page.driver.browser.manage.add_cookie(name: "session_id", value: cookie_jar[:session_id])
+
+    visit project_tasks_path(project)
+    assert_selector "#tasks-empty", text: "No tasks yet."
+
+    page.execute_script("window.__tasksPageMarker = 'same-document'")
+
+    editor = find("form.task-composer .lexxy-editor__content")
+    editor.click
+    editor.send_keys("   ", :enter)
+    assert_selector "#tasks-empty", text: "No tasks yet."
+    assert_no_selector "#tasks li"
+
+    editor.send_keys("Buy groceries", :enter)
+    assert_selector "#tasks li[data-list-item] a.task-row", text: "Buy groceries"
+    assert_no_selector "#tasks-empty"
+    assert_equal "same-document", page.evaluate_script("window.__tasksPageMarker")
+
+    editor = find("form.task-composer .lexxy-editor__content")
+    assert_equal "", editor.text.strip
+
+    editor.send_keys("Call dentist", :enter)
+    assert_selector "#tasks li[data-list-item]", count: 2
+    assert_selector "#tasks li[data-list-item]:first-child a.task-row", text: "Call dentist"
+    assert_equal "same-document", page.evaluate_script("window.__tasksPageMarker")
+  end
+end
