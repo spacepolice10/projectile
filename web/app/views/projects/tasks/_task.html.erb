@@ -1,12 +1,10 @@
 <li id="<%= dom_id(record) %>" data-list-item>
   <div class="task-row">
     <button type="button"
-            class="<%= class_names("task-well task-checkbox", "task-checkbox--completed": record.task.completed?) %>"
+            class="<%= class_names("task-action task-checkbox", "task-checkbox--completed": record.task.completed?) %>"
             disabled
             aria-label="<%= record.task.completed? ? "Completed" : "Mark complete" %>">
-      <% if record.task.completed? %>
-        <%= icon "check" %>
-      <% end %>
+      <%= icon record.task.completed? ? "square-check" : "square" %>
     </button>
 
     <%= link_to project_task_path(project, record), class: "task-link" do %>
@@ -14,7 +12,7 @@
     <% end %>
 
     <button type="button"
-            class="task-well task-favorite"
+            class="task-action task-favorite"
             disabled
             aria-label="Favorite">
       <%= icon "heart" %>
