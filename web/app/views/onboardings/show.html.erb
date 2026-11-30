@@ -1,32 +1,28 @@
 <% content_for(:title, "Welcome · Projectile") %>
 
 <main>
-  <header>
-    <p>Welcome to Projectile</p>
-    <h1>What should we call you?</h1>
-    <p>Add your name and, if you like, a photo. You can change these in your profile anytime.</p>
-  </header>
+  <%= form_with model: @user, url: onboarding_path, method: :patch, data: { form: true, layout: "column", gapped: "md" } do |form| %>
+    <header>
+      <h1>What should we call you?</h1>
+    </header>
 
-  <% if @user.errors.any? %>
-    <ul role="alert">
-      <% @user.errors.full_messages.each do |message| %>
-        <li><%= message %></li>
-      <% end %>
-    </ul>
-  <% end %>
+    <p>Welcome to Projectile. Add your name and, if you like, a photo. You can change these in your profile anytime.</p>
 
-  <%= form_with model: @user, url: onboarding_path, method: :patch do |form| %>
-    <div>
+    <% if @user.errors.any? %>
+      <ul role="alert">
+        <% @user.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    <% end %>
+
+    <div data-layout="column" data-gapped="sm">
+      <%= render "shared/uploadable", form: form, record: @user, label: "Photo (optional)" %>
+
       <%= form.label :name, "Your name" %>
-      <%= form.text_field :name, required: true, autofocus: true, autocomplete: "name", maxlength: 240 %>
+      <%= form.text_field :name, required: true, autofocus: true, autocomplete: "name", maxlength: 240, placeholder: "Your name" %>
     </div>
-    <div>
-      <%= form.label :avatar, "Photo (optional)" %>
-      <%= avatar @user, size: 80, fresh: true %>
-      <%= form.file_field :avatar, accept: Avatarable::CONTENT_TYPE_LIST.join(","), aria: { describedby: "avatar-hint" } %>
-      <small id="avatar-hint">JPEG, PNG, GIF or WebP, up to 5 MB.</small>
-    </div>
-    <%= form.submit "Continue" %>
-  <% end %>
 
+    <%= form.submit "Continue", data: { intent: "accent", width: "full" } %>
+  <% end %>
 </main>
