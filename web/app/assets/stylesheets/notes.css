@@ -163,3 +163,59 @@
     }
   }
 }
+
+/* Unlayered override matching inputable.css: Lexxy ships unlayered toolbar and editor rules. */
+lexxy-editor.note-editor {
+  --lexxy-color-ink: var(--color-invert-1);
+  --lexxy-color-ink-medium: var(--color-invert-2);
+  --lexxy-color-ink-light: var(--color-invert-3);
+  --lexxy-color-ink-lighter: light-dark(oklch(0.18 0.012 80 / 0.14), oklch(1 0 none / 0.12));
+  --lexxy-color-ink-lightest: var(--color-2);
+  --lexxy-color-canvas: var(--color-1);
+  --lexxy-color-link: var(--color-invert-accent-1);
+  --lexxy-color-selected: var(--color-accent-1-subtle);
+  --lexxy-color-selected-hover: color-mix(in oklch, var(--color-accent-1-subtle), var(--color-accent-1) 25%);
+  --lexxy-focus-ring-color: var(--color-accent-1);
+  --lexxy-editor-rows: 10lh;
+  --lexxy-editor-padding: var(--space-v-2) var(--space-h);
+  --lexxy-toolbar-button-size: 2rem;
+
+  overflow: clip;
+}
+
+lexxy-editor.note-editor lexxy-toolbar {
+  padding: var(--space-v-half);
+  background-color: var(--color-2);
+  border-block-end: var(--border-subtle);
+
+  & button {
+    min-block-size: 0;
+    padding: 0;
+    border: 0;
+    background-color: transparent;
+    background-image: none;
+    box-shadow: none;
+    color: var(--color-invert-2);
+
+    &[aria-pressed="true"] {
+      background-color: var(--lexxy-color-selected);
+      color: var(--color-invert-1);
+    }
+  }
+
+  & .lexxy-editor__toolbar-dropdown-list button,
+  & .lexxy-editor__toolbar-dropdown-actions button,
+  & .lexxy-editor__toolbar-dropdown-reset {
+    padding-block: 0.35rem;
+    padding-inline: 0.65rem;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  lexxy-editor.note-editor lexxy-toolbar button:hover:not([aria-disabled="true"], [aria-pressed="true"]) {
+    background-color: var(--color-3);
+    box-shadow: none;
+    color: var(--color-invert-1);
+  }
+}
+

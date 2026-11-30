@@ -23,11 +23,7 @@
   <% end %>
 
   <div data-layout="column" data-gapped="sm">
-    <%= form.rich_text_area :body,
-          toolbar: false,
-          autofocus: true,
-          placeholder: "Start writing… First line becomes the title.",
-          aria: { label: "Note body" } %>
+    <%= render "projects/notes/editor", form: form, field: :body %>
   </div>
 
   <%= form.submit submit_label, data: { intent: "accent", width: "full" } %>
