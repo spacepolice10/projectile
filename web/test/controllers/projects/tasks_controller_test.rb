@@ -205,7 +205,7 @@ class Projects::TasksControllerTest < ActionDispatch::IntegrationTest
     assert_equal Mime[:turbo_stream].to_s, response.media_type
     assert record.task.reload.completed?
     assert_select "turbo-stream[action='replace'][target=?]", dom_id(record, :row) do
-      assert_select "turbo-frame##{dom_id(record, :row)} .task-row--completed button.task-checkbox--completed"
+      assert_select "turbo-frame##{dom_id(record, :row)} .task-rail--completed button.task-checkbox--completed"
     end
   end
 

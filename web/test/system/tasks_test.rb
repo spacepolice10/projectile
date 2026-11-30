@@ -50,17 +50,17 @@ class TasksTest < ActionDispatch::SystemTestCase
 
     within "#tasks li[data-list-item]:first-child" do
       find("button.task-checkbox").click
-      assert_selector ".task-row--completed button.task-checkbox--completed"
+      assert_selector ".task-rail--completed button.task-checkbox--completed"
       find("button.task-checkbox").click
-      assert_no_selector ".task-row--completed"
+      assert_no_selector ".task-rail--completed"
 
-      page.execute_script("document.querySelector('#tasks li[data-list-item]:first-child .task-row').dataset.sameRow = 'yes'")
+      page.execute_script("document.querySelector('#tasks li[data-list-item]:first-child .task-rail').dataset.sameRow = 'yes'")
       find("button.task-favorite").click
       assert_selector "button.task-favorite--active[aria-pressed='true']"
-      assert_equal "yes", page.evaluate_script("document.querySelector('#tasks li[data-list-item]:first-child .task-row').dataset.sameRow")
+      assert_equal "yes", page.evaluate_script("document.querySelector('#tasks li[data-list-item]:first-child .task-rail').dataset.sameRow")
       find("button.task-favorite").click
       assert_selector "button.task-favorite[aria-pressed='false']"
-      assert_equal "yes", page.evaluate_script("document.querySelector('#tasks li[data-list-item]:first-child .task-row').dataset.sameRow")
+      assert_equal "yes", page.evaluate_script("document.querySelector('#tasks li[data-list-item]:first-child .task-rail').dataset.sameRow")
 
       height_before = page.evaluate_script("document.querySelector('#tasks li[data-list-item]:first-child').getBoundingClientRect().height")
       click_link "Call dentist"
@@ -82,7 +82,7 @@ class TasksTest < ActionDispatch::SystemTestCase
       assert_selector "a.task-link", text: "Call dentist tomorrow"
       assert_no_selector "a.task-more", visible: true
       find("button.task-checkbox").click
-      assert_selector ".task-row--completed button.task-checkbox--completed"
+      assert_selector ".task-rail--completed button.task-checkbox--completed"
       find("button.task-favorite").click
       assert_selector "button.task-favorite--active[aria-pressed='true']"
     end

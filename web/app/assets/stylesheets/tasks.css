@@ -44,7 +44,7 @@
     color: var(--color-accent-1);
   }
 
-  .task-row {
+  .task-rail {
     display: flex;
     align-items: center;
     gap: var(--space-h-half);
@@ -141,7 +141,7 @@
     color: var(--color-negative);
   }
 
-  .task-row--completed .task-body {
+  .task-rail--completed .task-body {
     color: var(--color-invert-3);
     text-decoration: line-through;
   }
@@ -274,7 +274,7 @@
 
   @media (pointer: coarse) {
     .task-composer,
-    .task-row {
+    .task-rail {
       min-block-size: var(--coarse-target);
     }
 
