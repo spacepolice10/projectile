@@ -1,7 +1,28 @@
 @layer components {
   .note-item {
+    --_item-surface: light-dark(oklch(0.975 0.045 96), oklch(0.30 0.030 90));
+    --_note-rule: light-dark(oklch(0.62 0.07 82 / 0.2), oklch(0.85 0.05 90 / 0.09));
+
     display: flex;
     align-items: flex-start;
+    border-color: light-dark(
+      oklch(0.50 0.06 82 / 0.26),
+      oklch(0 0 none / 0.55)
+    );
+    background-color: var(--_item-surface);
+    background-image:
+      repeating-linear-gradient(
+        180deg,
+        transparent 0,
+        transparent calc(1.5rem - 1px),
+        var(--_note-rule) calc(1.5rem - 1px),
+        var(--_note-rule) 1.5rem
+      ),
+      linear-gradient(
+        180deg,
+        color-mix(in oklch, var(--_item-surface), oklch(1 0 none) 10%) 0%,
+        color-mix(in oklch, var(--_item-surface), oklch(0.85 0.05 90) 8%) 100%
+      );
   }
 
   .note-card {
@@ -154,10 +175,6 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .note-card:hover {
-      background-color: light-dark(oklch(1 0 none / 0.35), oklch(1 0 none / 0.04));
-    }
-
     .note-detail-row:hover {
       background-color: var(--color-2);
     }
