@@ -53,6 +53,13 @@
     padding-inline: var(--space-h-half);
   }
 
+  .task-actions {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    gap: 0.125rem;
+  }
+
   .task-link {
     display: flex;
     align-items: center;
