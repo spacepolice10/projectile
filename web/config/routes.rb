@@ -8,9 +8,9 @@ Rails.application.routes.draw do
   end
 
   resource :onboarding, only: %i[ show update ]
-  resource :profile, only: %i[ show update ]
+  resource :profile, only: %i[ edit update ]
   resources :users, only: [] do
-    resource :avatar, only: %i[ show update destroy ], module: :users
+    resource :avatar, only: %i[ show destroy ], module: :users
   end
 
   resources :projects do
@@ -18,11 +18,12 @@ Rails.application.routes.draw do
       resource :avatar, only: %i[ show destroy ]
       resources :tasks
       resources :notes
+      resources :people, only: :index
       resources :records, only: [] do
         resources :messages, only: %i[ index create edit update destroy ]
       end
       resources :memberships, only: %i[ update destroy ]
-      resources :invitations, only: %i[ new create destroy ]
+      resources :invitations, only: %i[ index new create destroy ]
       resource :following, only: %i[ create destroy ]
     end
   end

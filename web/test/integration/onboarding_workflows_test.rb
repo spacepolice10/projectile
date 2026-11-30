@@ -72,8 +72,17 @@ class OnboardingWorkflowsTest < ActionDispatch::IntegrationTest
     assert_redirected_to project_path(project)
     assert_equal "Alex", project.reload.name
     assert_equal "My desk", project.description.to_plain_text
+    get edit_profile_path
+    assert_response :success
+    assert_select "form[data-form][action=?]", profile_path do
+      assert_select "input[name='user[name]'][value='Alex']"
+      assert_select "input[name='user[avatar]']"
+      assert_select "input[name='user[email_address]'][disabled][value='new@example.com']"
+      assert_select "[data-upload] a[href=?][data-turbo-method='delete'][aria-label='Remove avatar']", user_avatar_path(user)
+    end
+
     patch profile_path, params: { user: { name: "Alexandra" } }
-    assert_redirected_to profile_path
+    assert_redirected_to edit_profile_path
     assert_equal "Alexandra", user.reload.name
     assert_equal "Alexandra", project.reload.name
   end
@@ -82,6 +91,8 @@ class OnboardingWorkflowsTest < ActionDispatch::IntegrationTest
     get onboarding_path
     assert_redirected_to new_authentication_path
     patch onboarding_path, params: { user: { name: "Intruder" } }
+    assert_redirected_to new_authentication_path
+    get edit_profile_path
     assert_redirected_to new_authentication_path
     patch profile_path, params: { user: { name: "Intruder" } }
     assert_redirected_to new_authentication_path

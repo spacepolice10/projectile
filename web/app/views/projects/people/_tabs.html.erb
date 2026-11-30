@@ -1,0 +1,8 @@
+<% if current_project_membership.allowed_manage_members? %>
+  <nav data-tabs aria-label="People sections">
+    <%= link_to "Members", project_people_path(project), aria: { current: ("page" if current_page?(project_people_path(project))) } %>
+    <%= link_to project_invitations_path(project), aria: { current: ("page" if current_page?(project_invitations_path(project))) } do %>
+      Pending<% if pending_invitations_number.positive? %> <span>(<%= pending_invitations_number %>)</span><% end %>
+    <% end %>
+  </nav>
+<% end %>

@@ -7,12 +7,12 @@ class Projects::MembershipsController < ApplicationController
 
   def update
     @membership.update!(role: membership_role)
-    redirect_to @project, notice: "Membership updated.", status: :see_other
+    redirect_to project_people_path(@project), notice: "Membership updated.", status: :see_other
   end
 
   def destroy
     @membership.destroy!
-    redirect_to @project, notice: "Member removed.", status: :see_other
+    redirect_to project_people_path(@project), notice: "Member removed.", status: :see_other
   end
 
   private

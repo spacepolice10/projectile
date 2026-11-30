@@ -15,6 +15,7 @@ class ProjectNavigationTest < ActionDispatch::IntegrationTest
     assert_select ".project-layout[data-mobile-view='navigation']"
     assert_select ".project-sidebar > nav.tabbar", count: 1
     assert_select "body > nav.tabbar", count: 0
+    assert_select "nav[aria-label='Your projects'] a[href=?]", edit_profile_path, count: 0
     assert_select "nav[aria-label='Your projects'] a[href=?][aria-label=?]", project_path(project), project.name do
       assert_select "img"
       assert_select "span", count: 0
@@ -42,13 +43,30 @@ class ProjectNavigationTest < ActionDispatch::IntegrationTest
       assert_select ".project-layout[data-mobile-view=?]", path == project_path(project) ? "navigation" : "content"
       assert_select "nav[aria-label='Project'] a[aria-current='page'][href=?]", selected_path
       assert_select "nav[aria-label='Your projects'] a[href=?]", project_path(private_project)
-      assert_select ".project-sidebar a[href=?]", edit_project_path(project)
+      assert_select ".project-navigation-actions a[href=?]", edit_project_path(project)
+      assert_select ".project-navigation-actions a[href=?]", project_people_path(project), text: "People"
+      assert_select ".project-navigation-actions a[href=?]", edit_profile_path, count: 0
+      assert_select ".project-navigation-actions a[href=?]", new_project_invitation_path(project), count: 0
+      assert_select "nav[aria-label='Project'] a[href=?]", project_people_path(project), count: 0
       assert_select ".project-sidebar > nav.tabbar", count: 1 do
         assert_select "button[data-action='contained-dialog#open'][aria-controls='tabbar_dialog']", count: 1
       end
       assert_select ".project-sidebar > dialog#tabbar_dialog[data-contained-dialog-target='dialog']", count: 1
       assert_select "body > nav.tabbar, .project-content nav.tabbar", count: 0
     end
+
+    [ project_people_path(project), project_invitations_path(project), new_project_invitation_path(project) ].each do |path|
+      get path
+      assert_response :success
+      assert_select ".project-navigation-actions a[href=?][aria-current='page']", project_people_path(project), text: "People"
+    end
+
+    personal_project = owner.ensure_personal_project!
+    get project_path(personal_project)
+    assert_response :success
+    assert_select ".project-navigation-actions a[href=?]", edit_project_path(personal_project), text: "Settings"
+    assert_select ".project-navigation-actions a[href=?]", edit_profile_path, text: "Profile"
+    assert_select ".project-navigation-actions a[href=?]", project_people_path(personal_project), count: 0
 
     get project_notes_path(project)
     assert_select ".project-content a[href=?]", project_path(project)
@@ -79,6 +97,8 @@ class ProjectNavigationTest < ActionDispatch::IntegrationTest
     assert_select "nav[aria-label='Your projects'] a[href=?] img", project_path(project)
     assert_select "nav[aria-label='Project'] a[href=?]", project_tasks_path(project), count: 0
     get project_tasks_path(project)
+    assert_response :forbidden
+    get project_people_path(project)
     assert_response :forbidden
   end
 end

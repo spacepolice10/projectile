@@ -93,12 +93,15 @@
   }
 
   .project-content {
+    --_content-padding-block: var(--space-v-4);
+    --_content-padding-inline: var(--space-h-2);
+
     min-inline-size: 0;
     block-size: 100%;
     overflow: auto;
     overscroll-behavior: contain;
-    padding-block: var(--space-v-4);
-    padding-inline: var(--space-h-2);
+    padding-block: var(--_content-padding-block);
+    padding-inline: var(--_content-padding-inline);
 
     & > main {
       display: flex;
@@ -109,6 +112,10 @@
     & > main:has(> [data-form]) {
       min-block-size: 100%;
       justify-content: safe center;
+    }
+
+    & [data-container-size] {
+      --layout-padding: 0;
     }
   }
 
@@ -123,8 +130,8 @@
     }
 
     .project-content {
-      padding-block: var(--space-v-2);
-      padding-inline: var(--space-h);
+      --_content-padding-block: var(--space-v-2);
+      --_content-padding-inline: var(--space-h);
     }
   }
 }

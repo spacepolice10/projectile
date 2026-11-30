@@ -5,9 +5,13 @@ class Projects::InvitationsController < ApplicationController
   require_project_permission :allowed_manage_members?
   before_action :set_invitation, only: :destroy
 
+  def index
+    @invitations = @project.project_invitations.pending.order(:created_at, :id)
+    @pending_invitations_number = @invitations.size
+  end
+
   def new
     @invitation = @project.project_invitations.new
-    load_pending_invitations
   end
 
   def create
@@ -16,25 +20,20 @@ class Projects::InvitationsController < ApplicationController
 
     if @invitation.save
       InvitationMailer.invite(@invitation).deliver_later
-      redirect_to new_project_invitation_path(@project), notice: "Invitation sent.", status: :see_other
+      redirect_to project_invitations_path(@project), notice: "Invitation sent.", status: :see_other
     else
-      load_pending_invitations
       render :new, status: :unprocessable_entity
     end
   end
 
   def destroy
     @invitation.destroy!
-    redirect_to new_project_invitation_path(@project), notice: "Invitation revoked.", status: :see_other
+    redirect_to project_invitations_path(@project), notice: "Invitation revoked.", status: :see_other
   end
 
   private
     def set_invitation
       @invitation = @project.project_invitations.pending.find(params[:id])
-    end
-
-    def load_pending_invitations
-      @invitations = @project.project_invitations.pending.order(:created_at, :id)
     end
 
     def invitation_params

@@ -105,7 +105,7 @@ class Projects::TasksControllerTest < ActionDispatch::IntegrationTest
 
     sign_in_as @user
     patch project_membership_path(@project, membership), params: { role: "viewer" }
-    assert_redirected_to project_path(@project)
+    assert_redirected_to project_people_path(@project)
 
     sign_in_as users(:two)
     get project_task_path(@project, record)

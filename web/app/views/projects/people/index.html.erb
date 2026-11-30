@@ -1,0 +1,62 @@
+<% content_for(:title, "People · #{@project.name} · Projectile") %>
+<% allowed_manage_members = current_project_membership.allowed_manage_members? %>
+
+<main>
+  <%= render "projects/people/header", project: @project %>
+
+  <div data-container-size="sm" data-layout="column" data-gapped="md">
+    <%= render "projects/people/tabs", project: @project, pending_invitations_number: @pending_invitations_number %>
+
+    <ul data-list role="list">
+      <% @memberships.each do |membership| %>
+        <% user = membership.user %>
+        <% display_name = if allowed_manage_members
+          user.name.presence || user.email_address
+        else
+          user.name.presence || "User ##{membership.user_id}"
+        end %>
+        <% subtitle_parts = [ membership.role.humanize ] %>
+        <% subtitle_parts << user.email_address if allowed_manage_members && user.name.present? %>
+        <% subtitle = subtitle_parts.join(" · ") %>
+
+        <li>
+          <% if allowed_manage_members && !membership.creator? %>
+            <% target_role = membership.contributor? ? "follower" : "contributor" %>
+            <details data-list-item name="project-member">
+              <summary class="person-rail">
+                <span class="person-avatar"><%= avatar user, size: 48 %></span>
+                <div class="person-info">
+                  <strong><%= display_name %></strong>
+                  <small><%= subtitle %></small>
+                </div>
+                <span class="person-chevron"><%= icon "chevron-down" %></span>
+              </summary>
+              <div class="person-actions">
+                <%= button_to "Make #{target_role}",
+                      project_membership_path(@project, membership),
+                      method: :patch,
+                      params: { role: target_role },
+                      data: { intent: "default", size: "sm" } %>
+                <%= button_to "Remove",
+                      project_membership_path(@project, membership),
+                      method: :delete,
+                      form: { data: { turbo_confirm: "Remove #{display_name} from #{@project.name}?" } },
+                      data: { intent: "danger", size: "sm" } %>
+              </div>
+            </details>
+          <% else %>
+            <div data-list-item>
+              <div class="person-rail">
+                <span class="person-avatar"><%= avatar user, size: 48 %></span>
+                <div class="person-info">
+                  <strong><%= display_name %></strong>
+                  <small><%= subtitle %></small>
+                </div>
+              </div>
+            </div>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  </div>
+</main>

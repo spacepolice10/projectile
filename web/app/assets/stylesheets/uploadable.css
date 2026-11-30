@@ -24,10 +24,18 @@
     font-weight: var(--font-weight-medium);
     line-height: var(--line-height-heading);
     text-align: start;
-    cursor: pointer;
     user-select: none;
 
-    & > span:has(img, .icon) {
+    & > label {
+      display: flex;
+      align-items: center;
+      gap: var(--space-h);
+      flex: 1;
+      min-inline-size: 0;
+      cursor: pointer;
+    }
+
+    & span:has(> img, > .icon-wrap) {
       display: grid;
       flex: none;
       place-items: center;
@@ -46,12 +54,12 @@
       object-fit: cover;
     }
 
-    & .icon-wrap {
+    & > label .icon-wrap {
       inline-size: 1.75rem;
       block-size: 1.75rem;
     }
 
-    & > span:has(small) {
+    & span:has(> small) {
       display: flex;
       flex-direction: column;
       align-items: flex-start;
@@ -75,19 +83,36 @@
       cursor: pointer;
     }
 
-    &:has(:focus-visible) {
+    & > a {
+      --pressable-hovered-bg: var(--color-negative-subtle);
+      --pressable-hovered-fg: var(--color-invert-negative);
+
+      position: relative;
+      z-index: 2;
+      margin-inline-start: auto;
+      margin-inline-end: var(--space-v-half);
+      padding-inline: var(--space-v-half);
+
+      &::after {
+        content: "";
+        position: absolute;
+        inset: min(0px, calc((100% - var(--coarse-target)) / 2));
+      }
+    }
+
+    &:has(input:focus-visible) {
       outline: var(--ring);
       outline-offset: var(--ring-offset);
     }
 
-    &:active {
+    &:has(> label:active) {
       box-shadow: inset 0 1px 2px light-dark(oklch(0.18 0.012 280 / 0.075), oklch(0 0 none / 0.1875));
       transform: scale(0.985);
     }
   }
 
   @media (hover: hover) and (pointer: fine) {
-    :where([data-upload]):hover {
+    :where([data-upload]):hover:not(:has(> a:hover)) {
       background-color: var(--color-4);
     }
   }

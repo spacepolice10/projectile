@@ -1,0 +1,82 @@
+:root {
+  interpolate-size: allow-keywords;
+}
+
+@layer components {
+  :where([data-list]) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-v);
+    margin: 0;
+    padding: 0;
+  }
+
+  :where([data-list-empty]) {
+    margin: 0;
+    padding-block: var(--space-v-3);
+    color: var(--color-invert-3);
+    text-align: center;
+  }
+
+  :where([data-list-item]) {
+    --list-item-padding: var(--space-v-half);
+    --list-item-radius: var(--radius-sm);
+    --_item-surface: light-dark(oklch(0.97 0.004 80), oklch(0.29 0.008 82));
+
+    overflow: clip;
+    border: 1px solid light-dark(
+      oklch(0.18 0.012 80 / 0.18),
+      oklch(0 0 none / 0.55)
+    );
+    border-radius: calc(var(--list-item-radius) + var(--list-item-padding));
+    background-color: var(--_item-surface);
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in oklch, var(--_item-surface), oklch(1 0 none) 6%) 0%,
+      color-mix(in oklch, var(--_item-surface), oklch(0 0 none) 5%) 100%
+    );
+    box-shadow:
+      inset 0 1px 0 0 light-dark(oklch(1 0 none / 0.95), oklch(1 0 none / 0.14)),
+      inset 0 -1px 0 0 light-dark(oklch(0 0 none / 0.04), oklch(0 0 none / 0.25)),
+      0 2px 4px -1px light-dark(oklch(0.18 0.012 80 / 0.12), oklch(0 0 none / 0.4));
+
+    & > summary {
+      list-style: none;
+      cursor: pointer;
+      user-select: none;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+
+      &:focus-visible {
+        outline: var(--ring);
+        outline-offset: -2px;
+        border-radius: inherit;
+      }
+    }
+
+    &::details-content {
+      height: 0;
+      overflow: clip;
+    }
+
+    &[open]::details-content {
+      height: auto;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    :where([data-list-item]) > summary:hover {
+      background-color: light-dark(oklch(1 0 none / 0.35), oklch(1 0 none / 0.04));
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :where([data-list-item])::details-content {
+      transition:
+        height 220ms cubic-bezier(0.23, 1, 0.32, 1),
+        content-visibility 220ms allow-discrete;
+    }
+  }
+}

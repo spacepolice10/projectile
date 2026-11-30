@@ -1,0 +1,32 @@
+<% content_for(:title, "Pending invitations · #{@project.name} · Projectile") %>
+
+<main>
+  <%= render "projects/people/header", project: @project %>
+
+  <div data-container-size="sm" data-layout="column" data-gapped="md">
+    <%= render "projects/people/tabs", project: @project, pending_invitations_number: @pending_invitations_number %>
+
+    <% if @invitations.any? %>
+      <ul data-list role="list">
+        <% @invitations.each do |invitation| %>
+          <li data-list-item>
+            <div class="person-rail">
+              <span class="person-avatar"><%= icon "mail" %></span>
+              <div class="person-info">
+                <strong><%= invitation.email_address %></strong>
+                <small><%= invitation.role.humanize %></small>
+              </div>
+              <%= button_to "Revoke",
+                    project_invitation_path(@project, invitation),
+                    method: :delete,
+                    form: { data: { turbo_confirm: "Revoke this invitation?" } },
+                    data: { intent: "secondary", size: "sm" } %>
+            </div>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p data-list-empty>No pending invitations.</p>
+    <% end %>
+  </div>
+</main>

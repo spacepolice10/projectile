@@ -29,9 +29,7 @@
     box-shadow: var(--shadow-lg);
 
     & > header {
-      --_form-header-top: light-dark(oklch(0.99 0.003 80), oklch(0.36 0.008 82));
-      --_form-header-mid: light-dark(oklch(0.945 0.005 80), oklch(0.28 0.008 82));
-      --_form-header-bottom: light-dark(oklch(0.89 0.007 80), oklch(0.21 0.007 82));
+      --_form-header-surface: light-dark(oklch(0.945 0.005 80), oklch(0.28 0.008 82));
       --_form-header-seam: light-dark(oklch(0.18 0.012 80 / 0.22), oklch(0 0 none / 0.6));
 
       position: relative;
@@ -42,12 +40,12 @@
       margin-inline: calc(var(--_form-padding-inline) * -1);
       padding-block: var(--space-v-half);
       padding-inline: var(--_form-padding-inline);
-      background-color: var(--_form-header-mid);
+      background-color: var(--_form-header-surface);
       background-image: linear-gradient(
         180deg,
-        var(--_form-header-top),
-        var(--_form-header-mid) 52%,
-        var(--_form-header-bottom)
+        color-mix(in oklch, var(--_form-header-surface), oklch(1 0 none) 12%) 0%,
+        var(--_form-header-surface) 52%,
+        color-mix(in oklch, var(--_form-header-surface), oklch(0 0 none) 8%) 100%
       );
       border-block-end: 1px solid var(--_form-header-seam);
       border-start-start-radius: calc(var(--_form-radius) - 1px);

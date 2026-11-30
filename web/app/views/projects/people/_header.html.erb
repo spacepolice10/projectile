@@ -1,0 +1,11 @@
+<% allowed_manage_members = current_project_membership.allowed_manage_members? %>
+
+<header data-page-header>
+  <%= link_to project_path(project), data: { intent: "secondary", size: "sm" }, aria: { label: "Back to #{project.name}" } do %>
+    <%= icon "arrow-left" %>
+  <% end %>
+  <h1>People</h1>
+  <% if allowed_manage_members %>
+    <%= link_to "Invite", new_project_invitation_path(project), data: { intent: "secondary", size: "sm" } %>
+  <% end %>
+</header>

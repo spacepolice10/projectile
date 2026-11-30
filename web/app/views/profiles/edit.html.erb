@@ -1,0 +1,32 @@
+<% content_for(:title, "Edit profile · Projectile") %>
+
+<main>
+  <%= form_with model: @user, url: profile_path, data: { form: true, layout: "column", gapped: "md" } do |form| %>
+    <header>
+      <h1>Edit profile</h1>
+      <%= link_to root_path, data: { intent: "secondary", size: "sm" }, aria: { label: "Close" } do %>
+        <%= icon "x" %>
+      <% end %>
+    </header>
+
+    <% if @user.errors.any? %>
+      <ul role="alert">
+        <% @user.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    <% end %>
+
+    <div data-layout="column" data-gapped="sm">
+      <%= render "shared/uploadable", form: form, record: @user, remove_path: user_avatar_path(@user), remove_label: "Remove avatar" %>
+
+      <%= form.label :name, "Your name" %>
+      <%= form.text_field :name, required: true, autofocus: true, autocomplete: "name", maxlength: 240, placeholder: "Your name" %>
+
+      <%= form.label :email_address, "Email" %>
+      <%= form.email_field :email_address, disabled: true %>
+    </div>
+
+    <%= form.submit "Save profile", data: { intent: "accent", width: "full" } %>
+  <% end %>
+</main>

@@ -9,14 +9,24 @@ class ProjectInvitationWorkflowsTest < ActionDispatch::IntegrationTest
     sign_in_as(owner)
 
     get project_path(project)
-    assert_select ".project-sidebar a[href=?]", new_project_invitation_path(project), text: "Invite"
+    assert_select ".project-sidebar a[href=?]", new_project_invitation_path(project), count: 0
+    assert_select ".project-navigation-actions a[href=?]", project_people_path(project), text: "People"
     assert_select "input[value=?]", "Add member", count: 0
+
+    get project_people_path(project)
+    assert_response :success
+    assert_select ".project-content a[href=?]", new_project_invitation_path(project), text: "Invite"
+
+    get project_invitations_path(project)
+    assert_response :success
+    assert_select "[data-tabs] a[aria-current='page']", text: /Pending/
+    assert_select "p", text: "No pending invitations."
 
     get new_project_invitation_path(project)
     assert_response :success
-    assert_select ".project-sidebar a[href=?][aria-current='page']", new_project_invitation_path(project), text: "Invite"
+    assert_select ".project-navigation-actions a[href=?][aria-current='page']", project_people_path(project), text: "People"
     assert_select "h1", "Invite someone"
-    assert_select "a[href=?][aria-label=?]", project_path(project), "Close"
+    assert_select "a[href=?][aria-label=?]", project_people_path(project), "Close"
     assert_select "input[type=email][name=?]", "project_invitation[email_address]"
     assert_select "select[name=?]", "project_invitation[role]" do
       assert_select "option", "Viewer"
@@ -24,7 +34,6 @@ class ProjectInvitationWorkflowsTest < ActionDispatch::IntegrationTest
       assert_select "option", "Contributor"
     end
     assert_select "input[type=submit][value=?]", "Send invitation"
-    assert_select "p", text: "No pending invitations."
 
     assert_no_difference [ "User.count", "ProjectMembership.count" ] do
       assert_difference "ProjectInvitation.count", 1 do
@@ -36,7 +45,7 @@ class ProjectInvitationWorkflowsTest < ActionDispatch::IntegrationTest
     assert invitation.contributor?
     assert_equal owner, invitation.inviter
     assert_nil invitation.accepted_at
-    assert_redirected_to new_project_invitation_path(project)
+    assert_redirected_to project_invitations_path(project)
     follow_redirect!
     assert_select "[role=status]", text: "Invitation sent."
     assert_select "li", text: /person@example.com/
@@ -103,6 +112,8 @@ class ProjectInvitationWorkflowsTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", edit_project_path(personal), text: "Edit project"
     assert_select "a", text: "Invite", count: 0
     get new_project_invitation_path(personal)
+    assert_response :not_found
+    get project_people_path(personal)
     assert_response :not_found
     post project_invitations_path(personal), params: invitation_params(other.email_address, "contributor")
     assert_response :not_found
@@ -193,7 +204,7 @@ class ProjectInvitationWorkflowsTest < ActionDispatch::IntegrationTest
     deliver_invitation(project, email_address: "later@example.com", role: "viewer")
     pending = project.project_invitations.pending.sole
     delete project_invitation_path(project, pending)
-    assert_redirected_to new_project_invitation_path(project)
+    assert_redirected_to project_invitations_path(project)
     follow_redirect!
     assert_select "[role=status]", text: "Invitation revoked."
     assert_not ProjectInvitation.exists?(pending.id)

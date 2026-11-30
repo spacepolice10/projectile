@@ -50,8 +50,8 @@ class AvatarDeliveryTest < ActionDispatch::IntegrationTest
     image = Vips::Image.black(32, 32).copy
     image.set_type(Vips::BLOB_TYPE, "xmp-data", "<test>Sample author metadata</test>")
     upload = Rack::Test::UploadedFile.new(StringIO.new(image.jpegsave_buffer), "image/jpeg", original_filename: "avatar.jpg")
-    patch user_avatar_path(@owner), params: { avatar: upload }
-    assert_redirected_to profile_path
+    patch profile_path, params: { user: { avatar: upload } }
+    assert_redirected_to edit_profile_path
 
     get user_avatar_path(@owner), headers: { "If-None-Match" => etag }
     assert_response :success
@@ -63,7 +63,7 @@ class AvatarDeliveryTest < ActionDispatch::IntegrationTest
     assert_not_includes thumbnail.get_fields, "xmp-data"
 
     delete user_avatar_path(@owner)
-    assert_redirected_to profile_path
+    assert_redirected_to edit_profile_path
     get user_avatar_path(@owner), headers: { "If-None-Match" => uploaded_etag }
     assert_response :success
     assert_equal "image/svg+xml", response.media_type
@@ -88,16 +88,16 @@ class AvatarDeliveryTest < ActionDispatch::IntegrationTest
 
   test "invalid replacement preserves previous avatar" do
     sign_in_as @owner
-    patch user_avatar_path(@owner), params: { avatar: png_upload }
-    assert_redirected_to profile_path
+    patch profile_path, params: { user: { avatar: png_upload } }
+    assert_redirected_to edit_profile_path
     previous = @owner.reload.avatar.blob.id
 
     disguised_upload = Rack::Test::UploadedFile.new(StringIO.new("not an image"), "image/png", original_filename: "invalid.png")
-    patch user_avatar_path(@owner), params: { avatar: disguised_upload }
+    patch profile_path, params: { user: { avatar: disguised_upload } }
     assert_response :unprocessable_entity
     assert_equal previous, @owner.reload.avatar.blob.id
 
-    patch user_avatar_path(@owner), params: { avatar: png_upload(width: 5001, height: 5000) }
+    patch profile_path, params: { user: { avatar: png_upload(width: 5001, height: 5000) } }
     assert_response :unprocessable_entity
     assert_select "li", text: "Avatar must have no more than 25 megapixels"
     assert_equal previous, @owner.reload.avatar.blob.id

@@ -1,9 +1,14 @@
 # Projectile — agent instructions
 
+## Comments
+
+- Do not add comments unless the case is highly specific (non-obvious invariants, workarounds, or constraints the code cannot express on its own).
+
 ## Testing
 
 Test product behavior, not the framework.
 
+- Do not write tests unless covering a complex user-behavior scenario—never for isolated methods alone.
 - Write tests for meaningful, complete business workflows that exercise multiple steps, state transitions, user roles, or interactions between application components.
 - Prefer Rails integration tests (`web/test/integration/`) for these workflows. Use system tests when browser interaction or client-side behavior is essential. Use focused lower-level tests only for complex application-specific logic that cannot be adequately covered by a workflow.
 - Do not write standalone tests for basic CRUD, attribute presence, default values, standard validations, associations, generated routes, or other behavior already guaranteed by Rails and its dependencies.

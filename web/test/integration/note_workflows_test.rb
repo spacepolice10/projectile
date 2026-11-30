@@ -47,7 +47,7 @@ class NoteWorkflowsTest < ActionDispatch::IntegrationTest
 
     sign_in_as owner
     patch project_membership_path(project, membership), params: { role: "contributor" }
-    assert_redirected_to project_path(project)
+    assert_redirected_to project_people_path(project)
 
     sign_in_as member
     get edit_project_note_path(project, record)

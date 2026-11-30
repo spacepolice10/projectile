@@ -11,7 +11,6 @@ class ProjectsController < ApplicationController
 
   def show
     @members_number = @project.project_memberships.count if current_project_membership
-    @memberships = @project.project_memberships.unowned.includes(:user) if current_project_membership&.allowed_manage_members?
   end
 
   def new

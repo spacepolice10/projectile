@@ -19,7 +19,7 @@ class ProjectWorkflowsTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "input[name='project[name]']", count: 0
     assert_select "input[name='project[avatar]']", count: 0
-    assert_select "a[href=?]", profile_path
+    assert_select "a[href=?]", edit_profile_path
 
     patch project_path(project), params: { project: { name: "My tasks", personal: false, description: "Personal space" } }
     assert_redirected_to project_path(project)
@@ -32,8 +32,8 @@ class ProjectWorkflowsTest < ActionDispatch::IntegrationTest
 
     image = Base64.decode64("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jr1sAAAAASUVORK5CYII=")
     upload = Rack::Test::UploadedFile.new(StringIO.new(image), "image/png", original_filename: "avatar.png")
-    patch user_avatar_path(owner), params: { avatar: upload }
-    assert_redirected_to profile_path
+    patch profile_path, params: { user: { avatar: upload } }
+    assert_redirected_to edit_profile_path
     get project_avatar_path(project)
     assert_response :success
     assert_equal "image/webp", response.media_type
@@ -190,13 +190,31 @@ class ProjectWorkflowsTest < ActionDispatch::IntegrationTest
     sign_in_as(member)
     get project_path(project)
     assert_response :success
+    get project_people_path(project)
+    assert_response :success
+    assert_select "header[data-page-header] h1", text: "People"
+    assert_select "[data-tabs]", count: 0
+    assert_select ".person-info small", text: "Creator"
+    assert_select ".person-info small", text: "Viewer"
+    assert_select "a[href=?]", new_project_invitation_path(project), count: 0
+    assert_select "button", text: "Remove", count: 0
+    assert_not_includes response.body, owner.email_address
+    get project_invitations_path(project)
+    assert_response :forbidden
     post project_following_path(project)
     assert_redirected_to project_path(project)
     assert membership.reload.viewer?
 
     sign_in_as(owner)
+    get project_people_path(project)
+    assert_response :success
+    assert_select "a[href=?]", new_project_invitation_path(project), text: "Invite"
+    assert_select "[data-tabs] a[aria-current='page']", text: "Members"
+    assert_select "details[data-list-item] button", text: "Make contributor"
+    assert_select "details[data-list-item] button", text: "Remove"
+    assert_includes response.body, member.email_address
     patch project_membership_path(project, membership), params: { role: "contributor" }
-    assert_redirected_to project_path(project)
+    assert_redirected_to project_people_path(project)
     assert membership.reload.contributor?
     assert_includes Project.contributed_by(member), project
     assert_not_includes Project.followed_by(member), project
@@ -215,13 +233,13 @@ class ProjectWorkflowsTest < ActionDispatch::IntegrationTest
 
     sign_in_as(owner)
     patch project_membership_path(project, membership), params: { role: "follower" }
-    assert_redirected_to project_path(project)
+    assert_redirected_to project_people_path(project)
     assert membership.reload.follower?
     assert_includes Project.joined_by(member), project
     assert_not_includes Project.contributed_by(member), project
 
     delete project_membership_path(project, membership)
-    assert_redirected_to project_path(project)
+    assert_redirected_to project_people_path(project)
     assert_not_includes Project.joined_by(member), project
     sign_in_as(member)
     get project_path(project)

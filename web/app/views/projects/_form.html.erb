@@ -24,26 +24,15 @@
         <%= avatar project, size: 64, fresh: true %>
         <div data-layout="column" data-gapped="none">
           <strong><%= project.name %></strong>
-          <small>Name and photo come from your <%= link_to "profile", profile_path %>.</small>
+          <small>Name and photo come from your <%= link_to "profile", edit_profile_path %>.</small>
         </div>
       </div>
     <% else %>
-      <label data-upload>
-        <span>
-          <% if project.persisted? && project.avatar.attached? %>
-            <%= avatar project, size: 64, fresh: true %>
-          <% else %>
-            <%= icon "file" %>
-          <% end %>
-        </span>
-        <span>
-          <span id="project-avatar-label">Upload image</span>
-          <small id="project-avatar-hint">JPEG, PNG, GIF or WebP, up to 5 MB.</small>
-        </span>
-        <%= form.file_field :avatar,
-              accept: Avatarable::CONTENT_TYPE_LIST.join(","),
-              aria: { labelledby: "project-avatar-label", describedby: "project-avatar-hint" } %>
-      </label>
+      <%= render "shared/uploadable",
+            form: form,
+            record: project,
+            remove_path: (project_avatar_path(project) if project.persisted?),
+            remove_label: "Remove avatar" %>
 
       <%= form.label :name, "Project name" %>
       <%= form.text_field :name, required: true, autofocus: true, placeholder: "Project name" %>
