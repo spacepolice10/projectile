@@ -19,12 +19,7 @@
         </button>
       <% end %>
 
-      <button type="button"
-              class="task-action task-favorite"
-              disabled
-              aria-label="Favorite">
-        <%= icon "heart" %>
-      </button>
+      <%= render "projects/favorites/button", project: project, record: record %>
     </div>
 
     <% if current_project_membership.allowed_update_record?(record) %>

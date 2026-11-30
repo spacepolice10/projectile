@@ -21,6 +21,7 @@ Rails.application.routes.draw do
       resources :people, only: :index
       resources :records, only: [] do
         resources :messages, only: %i[ index create edit update destroy ]
+        resource :favorite, only: %i[ create destroy ]
       end
       resources :memberships, only: %i[ update destroy ]
       resources :invitations, only: %i[ index new create destroy ]

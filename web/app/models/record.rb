@@ -1,5 +1,6 @@
 class Record < ApplicationRecord
   include Discussable
+  include Favoritable
 
   belongs_to :project
   belongs_to :user

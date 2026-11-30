@@ -58,9 +58,14 @@
     align-items: center;
     flex: none;
     gap: 0.125rem;
+
+    & > turbo-frame {
+      display: inline-flex;
+    }
   }
 
-  .task-checkbox-form {
+  .task-checkbox-form,
+  .task-favorite-form {
     display: contents;
   }
 
@@ -130,6 +135,10 @@
 
   .task-checkbox--completed {
     color: var(--color-accent-1);
+  }
+
+  .task-favorite--active {
+    color: var(--color-negative);
   }
 
   .task-row--completed .task-body {

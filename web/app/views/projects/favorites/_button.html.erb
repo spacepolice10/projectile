@@ -1,0 +1,10 @@
+<% favorited = record.favorited_by?(Current.user) %>
+<%= turbo_frame_tag dom_id(record, :favorite) do %>
+  <%= button_to project_record_favorite_path(project, record),
+        method: favorited ? :delete : :post,
+        form_class: "task-favorite-form",
+        class: class_names("task-action task-favorite", "task-favorite--active": favorited),
+        aria: { label: favorited ? "Remove from favorites" : "Add to favorites", pressed: favorited } do %>
+    <%= icon favorited ? "heart-filled" : "heart" %>
+  <% end %>
+<% end %>

@@ -36,7 +36,7 @@ class TasksTest < ActionDispatch::SystemTestCase
     editor.send_keys("Buy groceries", :enter)
     assert_selector "#tasks li[data-list-item] a.task-link", text: "Buy groceries"
     assert_selector "#tasks li[data-list-item] button.task-checkbox:not([disabled])"
-    assert_selector "#tasks li[data-list-item] button.task-favorite[disabled]"
+    assert_selector "#tasks li[data-list-item] button.task-favorite[aria-pressed='false']"
     assert_no_selector "#tasks-empty"
     assert_equal "same-document", page.evaluate_script("window.__tasksPageMarker")
 
@@ -53,6 +53,14 @@ class TasksTest < ActionDispatch::SystemTestCase
       assert_selector ".task-row--completed button.task-checkbox--completed"
       find("button.task-checkbox").click
       assert_no_selector ".task-row--completed"
+
+      page.execute_script("document.querySelector('#tasks li[data-list-item]:first-child .task-row').dataset.sameRow = 'yes'")
+      find("button.task-favorite").click
+      assert_selector "button.task-favorite--active[aria-pressed='true']"
+      assert_equal "yes", page.evaluate_script("document.querySelector('#tasks li[data-list-item]:first-child .task-row').dataset.sameRow")
+      find("button.task-favorite").click
+      assert_selector "button.task-favorite[aria-pressed='false']"
+      assert_equal "yes", page.evaluate_script("document.querySelector('#tasks li[data-list-item]:first-child .task-row').dataset.sameRow")
 
       height_before = page.evaluate_script("document.querySelector('#tasks li[data-list-item]:first-child').getBoundingClientRect().height")
       click_link "Call dentist"
@@ -75,7 +83,8 @@ class TasksTest < ActionDispatch::SystemTestCase
       assert_no_selector "a.task-more", visible: true
       find("button.task-checkbox").click
       assert_selector ".task-row--completed button.task-checkbox--completed"
-      assert_selector "button.task-favorite[disabled]"
+      find("button.task-favorite").click
+      assert_selector "button.task-favorite--active[aria-pressed='true']"
     end
   end
 end

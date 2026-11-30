@@ -9,7 +9,7 @@ class Projects::TasksController < ApplicationController
 
   def index
     @records = @project.records.tasks
-      .includes(user: :avatar_attachment, recordable: :rich_text_body)
+      .includes(:favorites, user: :avatar_attachment, recordable: :rich_text_body)
       .order(created_at: :desc)
   end
 
