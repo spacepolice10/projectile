@@ -35,7 +35,8 @@ class Projects::TasksControllerTest < ActionDispatch::IntegrationTest
 
     get project_tasks_path(@project)
     assert_response :success
-    assert_select "a[href=?]", project_task_path(@project, record), text: "First task"
+    assert_select "a.task-link[href=?]", edit_project_task_path(@project, record), text: "First task"
+    assert_select "a.task-more[href=?][data-turbo-frame='_top']", project_task_path(@project, record)
 
     get edit_project_task_path(@project, record)
     assert_response :success
@@ -183,12 +184,18 @@ class Projects::TasksControllerTest < ActionDispatch::IntegrationTest
       assert_select "li##{dom_id(record)}[data-list-item]" do
         assert_select "turbo-frame##{dom_id(record, :row)}" do
           assert_select "form.task-checkbox-form[action=?] button.task-checkbox:not([disabled])", project_task_path(@project, record)
-          assert_select "a.task-link[href=?][data-turbo-frame='_top']", project_task_path(@project, record), text: "Buy milk"
+          assert_select "a.task-link[href=?]", edit_project_task_path(@project, record), text: "Buy milk"
+          assert_select "a.task-more[href=?][data-turbo-frame='_top']", project_task_path(@project, record)
           assert_select "button.task-favorite[disabled]"
         end
       end
     end
     assert_select "turbo-stream[action='remove'][target='tasks-empty']"
+
+    get edit_project_task_path(@project, record),
+        headers: { "Turbo-Frame" => dom_id(record, :row) }
+    assert_response :success
+    assert_select "turbo-frame##{dom_id(record, :row)} form.task-inline-edit input[type='submit'][value='Save']"
 
     patch project_task_path(@project, record),
           params: { task: { completed: "1" } },

@@ -53,7 +53,20 @@ class TasksTest < ActionDispatch::SystemTestCase
       assert_selector ".task-row--completed button.task-checkbox--completed"
       find("button.task-checkbox").click
       assert_no_selector ".task-row--completed"
+
+      click_link "Call dentist"
+      inline_editor = find("form.task-inline-edit .lexxy-editor__content")
+      inline_editor.click
+      inline_editor.send_keys(" tomorrow")
+      click_button "Save"
+      assert_selector "a.task-link", text: "Call dentist tomorrow"
     end
     assert_equal "same-document", page.evaluate_script("window.__tasksPageMarker")
+
+    within "#tasks li[data-list-item]:first-child" do
+      find("a.task-more").click
+    end
+    assert_selector "article[data-form] h1", text: "Task"
+    assert_selector "article[data-form] .task-detail-body", text: "Call dentist tomorrow"
   end
 end

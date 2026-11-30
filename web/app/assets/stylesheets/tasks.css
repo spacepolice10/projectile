@@ -81,7 +81,7 @@
       outline-offset: -2px;
     }
 
-    &:active {
+    &:active:not(.task-link--readonly) {
       background-color: light-dark(oklch(0 0 none / 0.04), oklch(1 0 none / 0.06));
     }
   }
@@ -100,6 +100,7 @@
     background-image: none;
     box-shadow: none;
     color: var(--color-invert-3);
+    text-decoration: none;
 
     & .icon-wrap {
       inline-size: 1.15rem;
@@ -144,8 +145,56 @@
     overflow-wrap: anywhere;
   }
 
+  .task-inline-edit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-v-half) var(--space-h-half);
+    padding-block: var(--space-v-half);
+    padding-inline: var(--space-h-half);
+  }
+
+  .task-inline-edit-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-h-half);
+    margin-inline-start: auto;
+  }
+
+  .task-detail-meta {
+    justify-content: space-between;
+  }
+
+  .task-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4ch;
+    color: var(--color-invert-3);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .task-status--completed {
+    color: var(--color-accent-1);
+  }
+
+  .task-detail-body {
+    padding-block: var(--space-v);
+    padding-inline: var(--space-h);
+    border: var(--border-subtle);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-1);
+    color: var(--color-invert-1);
+    font-size: var(--font-size-base-reading);
+    line-height: var(--line-height-body);
+  }
+
+  .task-detail-actions {
+    justify-content: space-between;
+  }
+
   @media (hover: hover) and (pointer: fine) {
-    .task-link:hover {
+    a.task-link:hover {
       background-color: light-dark(oklch(1 0 none / 0.35), oklch(1 0 none / 0.04));
     }
 
@@ -190,7 +239,18 @@
   }
 }
 
-.task-composer lexxy-editor .lexxy-editor__content {
+.task-inline-edit lexxy-editor {
+  --lexxy-editor-rows: 1lh;
+  --lexxy-editor-padding: var(--space-v-half) var(--space-h-half);
+  --lexxy-content-margin: 0;
+
+  flex: 1 1 16rem;
+  min-inline-size: 0;
+  min-block-size: var(--control-height);
+}
+
+.task-composer lexxy-editor .lexxy-editor__content,
+.task-inline-edit lexxy-editor .lexxy-editor__content {
   font-size: var(--font-size-base-typing);
   line-height: var(--line-height-body);
 

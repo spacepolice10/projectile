@@ -1,15 +1,51 @@
-<main>
-  <%= link_to "All tasks", project_tasks_path(@project) %>
-  <h1>Task</h1>
-  <p>Status: <%= @task.completed? ? "Completed" : "Open" %></p>
-  <%= @task.body %>
+<% content_for(:title, "Task · #{@project.name} · Projectile") %>
 
-  <% if current_project_membership.allowed_update_record?(@record) %>
-    <%= button_to @task.completed? ? "Reopen" : "Complete", project_task_path(@project, @record), method: :patch, params: { task: { completed: !@task.completed? } } %>
-    <%= link_to "Edit task", edit_project_task_path(@project, @record) %>
-  <% end %>
+<main>
+  <article data-form data-layout="column" data-gapped="md">
+    <header>
+      <h1>Task</h1>
+      <%= link_to project_tasks_path(@project), data: { intent: "secondary", size: "sm" }, aria: { label: "Close" } do %>
+        <%= icon "x" %>
+      <% end %>
+    </header>
+
+    <div class="task-detail-meta" data-layout="flex" data-gapped="sm">
+      <span class="<%= class_names("task-status", "task-status--completed": @task.completed?) %>">
+        <%= icon @task.completed? ? "square-check" : "square" %>
+        <%= @task.completed? ? "Completed" : "Open" %>
+      </span>
+      <% if current_project_membership.allowed_update_record?(@record) %>
+        <%= button_to @task.completed? ? "Reopen" : "Complete",
+              project_task_path(@project, @record),
+              method: :patch,
+              params: { task: { completed: !@task.completed? } },
+              data: { intent: "default", size: "sm" } %>
+      <% end %>
+    </div>
+
+    <div class="task-detail-body">
+      <%= @task.body %>
+    </div>
+
+    <hr>
+
+    <div class="task-detail-actions" data-layout="flex" data-gapped="sm">
+      <%= link_to project_record_messages_path(@project, @record), data: { intent: "default", size: "sm" } do %>
+        <%= icon "message" %>Discussion
+      <% end %>
+      <% if current_project_membership.allowed_update_record?(@record) %>
+        <%= link_to edit_project_task_path(@project, @record), data: { intent: "secondary", size: "sm" } do %>
+          <%= icon "pencil" %>Edit task
+        <% end %>
+      <% end %>
+    </div>
+  </article>
+
   <% if current_project_membership.allowed_destroy_record?(@record) %>
-    <%= button_to "Delete task", project_task_path(@project, @record), method: :delete, form: { data: { turbo_confirm: "Delete this task?" } } %>
+    <%= button_to "Delete task",
+          project_task_path(@project, @record),
+          method: :delete,
+          form: { data: { layout: "column", horizontally_centered: true, turbo_confirm: "Delete this task?" } },
+          data: { intent: "danger" } %>
   <% end %>
-  <%= link_to "Discussion", project_record_messages_path(@project, @record) %>
 </main>

@@ -27,8 +27,21 @@
       </button>
     </div>
 
-    <%= link_to project_task_path(project, record), class: "task-link", data: { turbo_frame: "_top" } do %>
-      <span class="task-body"><%= record.task.body.to_plain_text.presence || "Untitled task" %></span>
+    <% if current_project_membership.allowed_update_record?(record) %>
+      <%= link_to edit_project_task_path(project, record), class: "task-link" do %>
+        <span class="task-body"><%= record.task.body.to_plain_text.presence || "Untitled task" %></span>
+      <% end %>
+    <% else %>
+      <span class="task-link task-link--readonly">
+        <span class="task-body"><%= record.task.body.to_plain_text.presence || "Untitled task" %></span>
+      </span>
+    <% end %>
+
+    <%= link_to project_task_path(project, record),
+          class: "task-action task-more",
+          data: { turbo_frame: "_top" },
+          aria: { label: "Open task" } do %>
+      <%= icon "dots" %>
     <% end %>
   </div>
 <% end %>
