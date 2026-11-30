@@ -1,0 +1,5 @@
+<li id="<%= dom_id(record) %>" data-list-item>
+  <%= link_to project_task_path(project, record), class: "task-row" do %>
+    <span class="task-body"><%= record.task.body.to_plain_text.presence || "Untitled task" %></span>
+  <% end %>
+</li>

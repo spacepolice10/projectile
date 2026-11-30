@@ -14,7 +14,8 @@ class Projects::TasksControllerTest < ActionDispatch::IntegrationTest
 
     get project_tasks_path(@project)
     assert_response :success
-    assert_select "a[href=?]", new_project_task_path(@project)
+    assert_select "form.task-composer[action=?]", project_tasks_path(@project)
+    assert_select "#tasks-empty", text: "No tasks yet."
 
     get new_project_task_path(@project)
     assert_response :success
@@ -78,7 +79,7 @@ class Projects::TasksControllerTest < ActionDispatch::IntegrationTest
 
     get project_tasks_path(@project)
     assert_response :success
-    assert_select "a[href=?]", new_project_task_path(@project), count: 0
+    assert_select "form.task-composer", count: 0
 
     get project_task_path(@project, record)
     assert_response :success
@@ -159,6 +160,29 @@ class Projects::TasksControllerTest < ActionDispatch::IntegrationTest
     patch project_task_path(other_project, record), params: { task: { completed: "1" } }
     assert_response :not_found
     assert_not record.task.reload.completed?
+  end
+
+  test "creates a task via turbo stream and ignores blank bodies" do
+    assert_no_difference [ "Record.count", "Task.count" ] do
+      post project_tasks_path(@project),
+           params: { task: { body: "<p>   </p>" } },
+           as: :turbo_stream
+      assert_response :unprocessable_entity
+    end
+
+    assert_difference [ "Record.count", "Task.count" ], 1 do
+      post project_tasks_path(@project),
+           params: { task: { body: "<p>Buy milk</p>" } },
+           as: :turbo_stream
+    end
+
+    record = @project.records.tasks.sole
+    assert_response :success
+    assert_equal Mime[:turbo_stream].to_s, response.media_type
+    assert_select "turbo-stream[action='prepend'][target='tasks']" do
+      assert_select "li##{dom_id(record)}[data-list-item] a.task-row[href=?]", project_task_path(@project, record), text: "Buy milk"
+    end
+    assert_select "turbo-stream[action='remove'][target='tasks-empty']"
   end
 
   private

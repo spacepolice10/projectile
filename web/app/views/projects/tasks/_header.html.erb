@@ -1,0 +1,6 @@
+<header data-page-header>
+  <%= link_to project_path(project), data: { intent: "secondary", size: "sm" }, aria: { label: "Back to #{project.name}" } do %>
+    <%= icon "arrow-left" %>
+  <% end %>
+  <h1>Tasks</h1>
+</header>

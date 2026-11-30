@@ -1,0 +1,2 @@
+<%= turbo_stream.prepend "tasks", partial: "projects/tasks/task", locals: { project: @project, record: @record } %>
+<%= turbo_stream.remove "tasks-empty" %>

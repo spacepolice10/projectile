@@ -1,0 +1,19 @@
+<%= form_with model: Task.new,
+              url: project_tasks_path(project),
+              class: "task-composer",
+              data: {
+                controller: "task-composer",
+                action: "turbo:submit-end->task-composer#reset"
+              } do |form| %>
+  <span class="task-composer-icon" aria-hidden="true"><%= icon "plus" %></span>
+  <%= form.rich_text_area :body,
+        toolbar: false,
+        attachments: false,
+        "single-line": true,
+        placeholder: "Add a task...",
+        aria: { label: "Add a task" },
+        data: {
+          task_composer_target: "editor",
+          action: "keydown->task-composer#submitOnEnter"
+        } %>
+<% end %>

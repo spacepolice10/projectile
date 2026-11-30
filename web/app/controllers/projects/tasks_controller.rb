@@ -25,8 +25,14 @@ class Projects::TasksController < ApplicationController
     @task = Task.new(task_params)
     @record = @project.records.new(user: Current.user, recordable: @task)
 
+    if request.format.turbo_stream? && @task.body.to_plain_text.blank?
+      head :unprocessable_entity
+      return
+    end
+
     if @record.save
       respond_to do |format|
+        format.turbo_stream
         format.html { redirect_to project_task_path(@project, @record), notice: "Task created.", status: :see_other }
         format.json do
           response.set_header("Location", project_task_url(@project, @record))
@@ -35,6 +41,7 @@ class Projects::TasksController < ApplicationController
       end
     else
       respond_to do |format|
+        format.turbo_stream { head :unprocessable_entity }
         format.html { render :new, status: :unprocessable_entity }
         format.json { render json: @record.errors, status: :unprocessable_entity }
       end

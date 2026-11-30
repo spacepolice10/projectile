@@ -1,19 +1,19 @@
+<% content_for(:title, "Tasks · #{@project.name} · Projectile") %>
+
 <main>
-  <%= link_to @project.name, project_path(@project) %>
-  <h1>Tasks</h1>
-  <% if current_project_membership.allowed_create_record? %>
-    <%= link_to "New task", new_project_task_path(@project) %>
-  <% end %>
-  <% if @records.any? %>
-    <ul>
-      <% @records.each do |record| %>
-        <li>
-          <%= record.task.completed? ? "Completed" : "Open" %>:
-          <%= link_to record.task.body.to_plain_text.truncate(80).presence || "Untitled task", project_task_path(@project, record) %>
-        </li>
-      <% end %>
+  <%= render "projects/tasks/header", project: @project %>
+
+  <div data-container-size="sm" data-layout="column" data-gapped="md">
+    <% if current_project_membership.allowed_create_record? %>
+      <%= render "projects/tasks/composer", project: @project %>
+    <% end %>
+
+    <ul id="tasks" data-list role="list">
+      <%= render partial: "projects/tasks/task", collection: @records, as: :record, locals: { project: @project } %>
     </ul>
-  <% else %>
-    <p>No tasks yet.</p>
-  <% end %>
+
+    <% if @records.empty? %>
+      <p id="tasks-empty" data-list-empty>No tasks yet.</p>
+    <% end %>
+  </div>
 </main>
