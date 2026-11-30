@@ -9,17 +9,26 @@ class InvitationAcceptancesController < ApplicationController
     if @invitation.accepted?
       raise ActiveRecord::RecordNotFound unless invited_member?
 
-      redirect_to @invitation.project, status: :see_other
+      respond_to do |format|
+        format.html { redirect_to @invitation.project, status: :see_other }
+        format.json { render_accepted_project }
+      end
       return
     end
 
     unless invited_email?
-      render :show, status: :unprocessable_entity
+      respond_to do |format|
+        format.html { render :show, status: :unprocessable_entity }
+        format.json { render json: { error: "This invitation is for a different email address" }, status: :unprocessable_entity }
+      end
       return
     end
 
     @invitation.accept!(Current.user)
-    redirect_to @invitation.project, notice: "You joined #{@invitation.project.name}.", status: :see_other
+    respond_to do |format|
+      format.html { redirect_to @invitation.project, notice: "You joined #{@invitation.project.name}.", status: :see_other }
+      format.json { render_accepted_project }
+    end
   end
 
   private
@@ -33,5 +42,11 @@ class InvitationAcceptancesController < ApplicationController
 
     def invited_member?
       invited_email? && @invitation.project.membership_of(Current.user).present?
+    end
+
+    def render_accepted_project
+      @project = @invitation.project
+      @membership = @project.membership_of(Current.user)
+      render partial: "projects/project", locals: { project: @project, role: @membership&.role }
     end
 end

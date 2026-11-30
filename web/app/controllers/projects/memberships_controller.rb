@@ -7,12 +7,18 @@ class Projects::MembershipsController < ApplicationController
 
   def update
     @membership.update!(role: membership_role)
-    redirect_to project_people_path(@project), notice: "Membership updated.", status: :see_other
+    respond_to do |format|
+      format.html { redirect_to project_people_path(@project), notice: "Membership updated.", status: :see_other }
+      format.json { render :show }
+    end
   end
 
   def destroy
     @membership.destroy!
-    redirect_to project_people_path(@project), notice: "Member removed.", status: :see_other
+    respond_to do |format|
+      format.html { redirect_to project_people_path(@project), notice: "Member removed.", status: :see_other }
+      format.json { head :no_content }
+    end
   end
 
   private

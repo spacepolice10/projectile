@@ -6,7 +6,9 @@ class Projects::InvitationsController < ApplicationController
   before_action :set_invitation, only: :destroy
 
   def index
-    @invitations = @project.project_invitations.pending.order(:created_at, :id)
+    @invitations = @project.project_invitations.pending
+      .includes(inviter: :avatar_attachment)
+      .order(:created_at, :id)
     @pending_invitations_number = @invitations.size
   end
 
@@ -20,15 +22,24 @@ class Projects::InvitationsController < ApplicationController
 
     if @invitation.save
       InvitationMailer.invite(@invitation).deliver_later
-      redirect_to project_invitations_path(@project), notice: "Invitation sent.", status: :see_other
+      respond_to do |format|
+        format.html { redirect_to project_invitations_path(@project), notice: "Invitation sent.", status: :see_other }
+        format.json { render :show, status: :created }
+      end
     else
-      render :new, status: :unprocessable_entity
+      respond_to do |format|
+        format.html { render :new, status: :unprocessable_entity }
+        format.json { render json: @invitation.errors, status: :unprocessable_entity }
+      end
     end
   end
 
   def destroy
     @invitation.destroy!
-    redirect_to project_invitations_path(@project), notice: "Invitation revoked.", status: :see_other
+    respond_to do |format|
+      format.html { redirect_to project_invitations_path(@project), notice: "Invitation revoked.", status: :see_other }
+      format.json { head :no_content }
+    end
   end
 
   private

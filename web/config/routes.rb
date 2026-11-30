@@ -8,7 +8,7 @@ Rails.application.routes.draw do
   end
 
   resource :onboarding, only: %i[ show update ]
-  resource :profile, only: %i[ edit update ]
+  resource :profile, only: %i[ show edit update ]
   resources :users, only: [] do
     resource :avatar, only: %i[ show destroy ], module: :users
   end
