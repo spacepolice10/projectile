@@ -69,25 +69,25 @@ class JsonApiProjectsAndRecordsTest < ActionDispatch::IntegrationTest
     assert_equal true, response.parsed_body["completed"]
 
     post project_notes_path(project["id"]),
-      params: { note: { name: "Spec", body: "<p>Details</p>" } },
+      params: { note: { body: "<p>Spec</p><p>Details</p>" } },
       headers: @creator_headers,
       as: :json
     assert_response :created
     note = response.parsed_body
     assert_equal project_note_url(project["id"], note["id"]), response.headers["Location"]
-    assert_equal "Spec", note["name"]
-    assert_equal "Details", note["body"]
+    assert_equal "Spec", note["title"]
+    assert_equal "Spec\n\nDetails", note["body"]
 
     get project_notes_path(project["id"]), headers: @creator_headers
     assert_response :ok
     assert_equal [ note["id"] ], response.parsed_body.map { |n| n["id"] }
 
     patch project_note_path(project["id"], note["id"]),
-      params: { note: { name: "Spec v2" } },
+      params: { note: { body: "<p>Spec v2</p>" } },
       headers: @creator_headers,
       as: :json
     assert_response :ok
-    assert_equal "Spec v2", response.parsed_body["name"]
+    assert_equal "Spec v2", response.parsed_body["title"]
 
     post project_record_messages_path(project["id"], task["id"]),
       params: { message: { body: "<p>Looks good</p>" } },

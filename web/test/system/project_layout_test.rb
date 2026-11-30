@@ -62,7 +62,7 @@ class ProjectLayoutTest < ActionDispatch::SystemTestCase
     assert_selector ".project-content h1", text: "Notes"
     assert_no_selector ".project-sidebar"
     assert_no_selector "nav.tabbar"
-    within(".project-content") { click_link project.name }
+    within(".project-content") { find("a[aria-label='Back to #{project.name}']").click }
     assert_selector ".project-sidebar > nav.tabbar"
   end
 

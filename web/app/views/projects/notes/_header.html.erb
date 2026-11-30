@@ -1,0 +1,9 @@
+<header data-page-header>
+  <%= link_to project_path(project), data: { intent: "secondary", size: "sm" }, aria: { label: "Back to #{project.name}" } do %>
+    <%= icon "arrow-left" %>
+  <% end %>
+  <h1>Notes</h1>
+  <% if current_project_membership.allowed_create_record? %>
+    <%= link_to "New", new_project_note_path(project), data: { intent: "secondary", size: "sm" } %>
+  <% end %>
+</header>

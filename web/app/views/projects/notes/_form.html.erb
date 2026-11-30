@@ -1,19 +1,34 @@
-<%= form_with model: note, url: record.persisted? ? project_note_path(project, record) : project_notes_path(project), method: record.persisted? ? :patch : :post do |form| %>
+<% heading = record.persisted? ? "Edit note" : "New note" %>
+<% close_path = record.persisted? ? project_note_path(project, record) : project_notes_path(project) %>
+<% submit_label = record.persisted? ? "Save note" : "Create note" %>
+
+<%= form_with model: note,
+      url: record.persisted? ? project_note_path(project, record) : project_notes_path(project),
+      method: record.persisted? ? :patch : :post,
+      data: { form: true, layout: "column", gapped: "md" } do |form| %>
+  <header>
+    <h1><%= heading %></h1>
+    <%= link_to close_path, data: { intent: "secondary", size: "sm" }, aria: { label: "Close" } do %>
+      <%= icon "x" %>
+    <% end %>
+  </header>
+
   <% errors = (record.errors.full_messages + note.errors.full_messages).uniq %>
   <% if errors.any? %>
-    <ul>
+    <ul role="alert">
       <% errors.each do |message| %>
         <li><%= message %></li>
       <% end %>
     </ul>
   <% end %>
-  <div>
-    <%= form.label :name %>
-    <%= form.text_field :name %>
+
+  <div data-layout="column" data-gapped="sm">
+    <%= form.rich_text_area :body,
+          toolbar: false,
+          autofocus: true,
+          placeholder: "Start writing… First line becomes the title.",
+          aria: { label: "Note body" } %>
   </div>
-  <div>
-    <%= form.label :body %>
-    <%= form.rich_text_area :body, toolbar: false %>
-  </div>
-  <%= form.submit %>
+
+  <%= form.submit submit_label, data: { intent: "accent", width: "full" } %>
 <% end %>

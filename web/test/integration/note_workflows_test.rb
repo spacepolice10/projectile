@@ -11,13 +11,13 @@ class NoteWorkflowsTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", project_notes_path(project), text: "Notes"
     get new_project_note_path(project)
     assert_response :success
-    post project_notes_path(project), params: { note: { name: "Plan", body: "<p>Initial plan</p>" } }
+    post project_notes_path(project), params: { note: { body: "<p>Plan</p><p>Initial plan details</p><p>Next steps</p>" } }
     record = project.records.notes.sole
     assert_equal owner, record.user
     assert_redirected_to project_note_path(project, record)
     follow_redirect!
-    assert_select "h1", text: "Plan"
-    assert_select "p", text: "Initial plan"
+    assert_select "article[data-form].note-detail h1", text: "Plan"
+    assert_select ".note-detail-body p", text: "Initial plan details"
 
     sign_in_as member
     get project_notes_path(project)
@@ -29,7 +29,10 @@ class NoteWorkflowsTest < ActionDispatch::IntegrationTest
     membership = project.project_memberships.find_by!(user: member)
 
     get project_notes_path(project)
-    assert_select "a[href=?]", project_note_path(project, record), text: "Plan"
+    assert_select "a.note-card[href=?]", project_note_path(project, record) do
+      assert_select ".note-card-title", text: "Plan"
+      assert_select ".note-card-excerpt", text: "Initial plan details Next steps"
+    end
     assert_select "a[href=?]", new_project_note_path(project), count: 0
     get project_note_path(project, record)
     assert_response :success
@@ -37,13 +40,13 @@ class NoteWorkflowsTest < ActionDispatch::IntegrationTest
     assert_response :forbidden
     get edit_project_note_path(project, record)
     assert_response :forbidden
-    post project_notes_path(project), params: { note: { name: "Forbidden" } }
+    post project_notes_path(project), params: { note: { body: "<p>Forbidden</p>" } }
     assert_response :forbidden
-    patch project_note_path(project, record), params: { note: { name: "Forbidden" } }
+    patch project_note_path(project, record), params: { note: { body: "<p>Forbidden</p>" } }
     assert_response :forbidden
     delete project_note_path(project, record)
     assert_response :forbidden
-    assert_equal "Plan", record.note.reload.name
+    assert_equal "Plan", record.note.reload.title
 
     sign_in_as owner
     patch project_membership_path(project, membership), params: { role: "contributor" }
@@ -52,14 +55,14 @@ class NoteWorkflowsTest < ActionDispatch::IntegrationTest
     sign_in_as member
     get edit_project_note_path(project, record)
     assert_response :success
-    patch project_note_path(project, record), params: { note: { name: "Shared plan", body: "Updated plan" } }
+    patch project_note_path(project, record), params: { note: { body: "<p>Shared plan</p><p>Updated plan</p>" } }
     assert_redirected_to project_note_path(project, record)
-    assert_equal "Shared plan", record.note.reload.name
-    assert_equal "Updated plan", record.note.body.to_plain_text
+    assert_equal "Shared plan", record.note.reload.title
+    assert_equal "Updated plan", record.note.excerpt
     delete project_note_path(project, record)
     assert_response :forbidden
 
-    post project_notes_path(project), params: { note: { name: "My note" } }
+    post project_notes_path(project), params: { note: { body: "<p>My note</p>" } }
     own_record = project.records.notes.find_by!(user: member)
     assert_redirected_to project_note_path(project, own_record)
     delete project_note_path(project, own_record)
@@ -69,7 +72,7 @@ class NoteWorkflowsTest < ActionDispatch::IntegrationTest
     sign_in_as owner
     patch project_membership_path(project, membership), params: { role: "viewer" }
     sign_in_as member
-    patch project_note_path(project, record), params: { note: { name: "Forbidden" } }
+    patch project_note_path(project, record), params: { note: { body: "<p>Forbidden</p>" } }
     assert_response :forbidden
     delete project_following_path(project)
     get project_note_path(project, record)
@@ -87,7 +90,7 @@ class NoteWorkflowsTest < ActionDispatch::IntegrationTest
     owner = users(:one)
     project = owner.projects.create!(name: "Workspace")
     other = owner.projects.create!(name: "Another workspace")
-    note = project.records.create!(user: owner, recordable: Note.new(name: "Private note"))
+    note = project.records.create!(user: owner, recordable: Note.new(body: "<p>Private note</p>"))
     task = project.records.create!(user: owner, recordable: Task.new(body: "Task"))
 
     sign_in_as owner
@@ -97,10 +100,10 @@ class NoteWorkflowsTest < ActionDispatch::IntegrationTest
     assert_response :not_found
     get project_note_path(other, note)
     assert_response :not_found
-    patch project_note_path(other, note), params: { note: { name: "Wrong project" } }
+    patch project_note_path(other, note), params: { note: { body: "<p>Wrong project</p>" } }
     assert_response :not_found
     delete project_note_path(other, note)
     assert_response :not_found
-    assert_equal "Private note", note.note.reload.name
+    assert_equal "Private note", note.note.reload.title
   end
 end

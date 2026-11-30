@@ -1,5 +1,5 @@
+<% content_for(:title, "Edit note · #{@project.name} · Projectile") %>
+
 <main>
-  <%= link_to "Back to note", project_note_path(@project, @record) %>
-  <h1>Edit note</h1>
   <%= render "form", project: @project, record: @record, note: @note %>
 </main>

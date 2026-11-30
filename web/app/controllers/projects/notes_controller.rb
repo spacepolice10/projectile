@@ -9,7 +9,7 @@ class Projects::NotesController < ApplicationController
 
   def index
     @records = @project.records.notes
-      .includes(user: :avatar_attachment, recordable: :rich_text_body)
+      .includes(:favorites, user: :avatar_attachment, recordable: :rich_text_body)
       .order(created_at: :desc)
   end
 
@@ -73,6 +73,6 @@ class Projects::NotesController < ApplicationController
     end
 
     def note_params
-      params.expect(note: %i[ name body ])
+      params.expect(note: [ :body ])
     end
 end

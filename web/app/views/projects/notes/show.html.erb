@@ -1,13 +1,50 @@
-<main>
-  <%= link_to "All notes", project_notes_path(@project) %>
-  <h1><%= @note.name.presence || "Untitled note" %></h1>
-  <%= @note.body %>
+<% content_for(:title, "#{@note.title} · #{@project.name} · Projectile") %>
 
-  <% if current_project_membership.allowed_update_record?(@record) %>
-    <%= link_to "Edit note", edit_project_note_path(@project, @record) %>
-  <% end %>
-  <% if current_project_membership.allowed_destroy_record?(@record) %>
-    <%= button_to "Delete note", project_note_path(@project, @record), method: :delete, form: { data: { turbo_confirm: "Delete this note?" } } %>
-  <% end %>
-  <%= link_to "Discussion", project_record_messages_path(@project, @record) %>
+<main>
+  <article data-form class="note-detail" data-layout="column" data-gapped="md">
+    <header>
+      <h1><%= @note.title %></h1>
+      <%= link_to project_notes_path(@project), data: { intent: "secondary", size: "sm" }, aria: { label: "Close" } do %>
+        <%= icon "x" %>
+      <% end %>
+    </header>
+
+    <div class="note-detail-body">
+      <%= @note.body %>
+    </div>
+
+    <div class="note-detail-rows">
+      <%= link_to project_record_messages_path(@project, @record), class: "note-detail-row" do %>
+        <%= icon "message" %>
+        <span>Discussion</span>
+        <span class="note-detail-chevron"><%= icon "chevron-right" %></span>
+      <% end %>
+      <% if current_project_membership.allowed_update_record?(@record) %>
+        <%= link_to edit_project_note_path(@project, @record), class: "note-detail-row" do %>
+          <%= icon "pencil" %>
+          <span>Edit note</span>
+          <span class="note-detail-chevron"><%= icon "chevron-right" %></span>
+        <% end %>
+      <% end %>
+    </div>
+
+    <hr>
+
+    <footer class="note-detail-footer">
+      <small>Created <%= l(@record.created_at, format: :short) %> by <%= @record.user.name.presence || @record.user.email_address %></small>
+      <div class="note-detail-footer-actions">
+        <%= render "projects/favorites/button", project: @project, record: @record %>
+        <% if current_project_membership.allowed_destroy_record?(@record) %>
+          <%= button_to project_note_path(@project, @record),
+                method: :delete,
+                form: { class: "note-delete-form", data: { turbo_confirm: "Delete this note?" } },
+                class: "note-delete",
+                data: { intent: "secondary", size: "sm" },
+                aria: { label: "Delete note" } do %>
+            <%= icon "trash" %>
+          <% end %>
+        <% end %>
+      </div>
+    </footer>
+  </article>
 </main>

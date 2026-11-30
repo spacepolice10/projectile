@@ -1,16 +1,28 @@
+<% content_for(:title, "Notes · #{@project.name} · Projectile") %>
+
 <main>
-  <%= link_to @project.name, project_path(@project) %>
-  <h1>Notes</h1>
-  <% if current_project_membership.allowed_create_record? %>
-    <%= link_to "New note", new_project_note_path(@project) %>
-  <% end %>
-  <% if @records.any? %>
-    <ul>
-      <% @records.each do |record| %>
-        <li><%= link_to record.note.name.presence || "Untitled note", project_note_path(@project, record) %></li>
-      <% end %>
-    </ul>
-  <% else %>
-    <p>No notes yet.</p>
-  <% end %>
+  <%= render "projects/notes/header", project: @project %>
+
+  <div data-container-size="sm" data-layout="column" data-gapped="md">
+    <% if @records.any? %>
+      <ul data-list role="list">
+        <% @records.each do |record| %>
+          <% note = record.note %>
+          <li id="<%= dom_id(record) %>" data-list-item class="note-item">
+            <%= link_to project_note_path(@project, record), class: "note-card" do %>
+              <strong class="note-card-title"><%= note.title %></strong>
+              <% if (excerpt = note.excerpt) %>
+                <p class="note-card-excerpt"><%= excerpt %></p>
+              <% end %>
+            <% end %>
+            <div class="note-card-favorite">
+              <%= render "projects/favorites/button", project: @project, record: record %>
+            </div>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p data-list-empty>No notes yet.</p>
+    <% end %>
+  </div>
 </main>

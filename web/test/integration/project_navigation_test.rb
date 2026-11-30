@@ -7,7 +7,7 @@ class ProjectNavigationTest < ActionDispatch::IntegrationTest
     project = owner.projects.create!(name: "Shared workspace", visibility: :public)
     private_project = owner.projects.create!(name: "Private workspace")
     task = project.records.create!(user: owner, recordable: Task.new(body: "Plan launch"))
-    note = project.records.create!(user: owner, recordable: Note.new(name: "Launch notes"))
+    note = project.records.create!(user: owner, recordable: Note.new(body: "<p>Launch notes</p>"))
 
     sign_in_as owner
     get root_path
