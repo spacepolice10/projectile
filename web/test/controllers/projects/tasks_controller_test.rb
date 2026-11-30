@@ -192,10 +192,14 @@ class Projects::TasksControllerTest < ActionDispatch::IntegrationTest
 
     patch project_task_path(@project, record),
           params: { task: { completed: "1" } },
-          headers: { "Turbo-Frame" => dom_id(record, :row) }
+          headers: { "Turbo-Frame" => dom_id(record, :row) },
+          as: :turbo_stream
     assert_response :success
+    assert_equal Mime[:turbo_stream].to_s, response.media_type
     assert record.task.reload.completed?
-    assert_select "turbo-frame##{dom_id(record, :row)} .task-row--completed button.task-checkbox--completed"
+    assert_select "turbo-stream[action='replace'][target=?]", dom_id(record, :row) do
+      assert_select "turbo-frame##{dom_id(record, :row)} .task-row--completed button.task-checkbox--completed"
+    end
   end
 
   private
