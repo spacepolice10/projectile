@@ -44,6 +44,8 @@
     --background-linen-cloth:
       url("linen-cloth.webp") 0 0 / 128px 128px repeat,
       light-dark(oklch(0.965 0.005 80), oklch(0.24 0.007 82));
+    /* Project shell only. Keep the theme-color meta in the layout in step with this. */
+    --color-canvas: oklch(0.145 0.004 82);
     --background-surface-gradient: linear-gradient(180deg, oklch(1 0 none / 0.12), transparent);
 
     /* Spacing — derived from vertical (block) and horizontal (inline) base units */
@@ -124,5 +126,6 @@
     /* Motion */
     --duration-fast: 120ms;
     --duration-slow: 200ms;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   }
 }

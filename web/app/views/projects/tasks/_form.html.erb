@@ -1,18 +1,9 @@
-<% heading = record.persisted? ? "Edit task" : "New task" %>
-<% close_path = record.persisted? ? project_task_path(project, record) : project_tasks_path(project) %>
 <% submit_label = record.persisted? ? "Save task" : "Create task" %>
 
 <%= form_with model: task,
       url: record.persisted? ? project_task_path(project, record) : project_tasks_path(project),
       method: record.persisted? ? :patch : :post,
-      data: { form: true, layout: "column", gapped: "md" } do |form| %>
-  <header>
-    <h1><%= heading %></h1>
-    <%= link_to close_path, data: { intent: "secondary", size: "sm" }, aria: { label: "Close" } do %>
-      <%= icon "x" %>
-    <% end %>
-  </header>
-
+      data: { layout: "column", gapped: "md" } do |form| %>
   <% errors = (record.errors.full_messages + task.errors.full_messages).uniq %>
   <% if errors.any? %>
     <ul role="alert">

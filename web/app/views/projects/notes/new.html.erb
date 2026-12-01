@@ -1,5 +1,14 @@
 <% content_for(:title, "New note · #{@project.name} · Projectile") %>
 
 <main>
-  <%= render "form", project: @project, record: @record, note: @note %>
+  <header data-page-header>
+    <%= link_to project_notes_path(@project), data: { intent: "secondary", size: "sm" }, aria: { label: "Back to notes" } do %>
+      <%= icon "arrow-left" %>
+    <% end %>
+    <h1>New note</h1>
+  </header>
+
+  <div data-container-size="sm" data-layout="column" data-gapped="md">
+    <%= render "form", project: @project, record: @record, note: @note %>
+  </div>
 </main>

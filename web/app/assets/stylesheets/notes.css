@@ -6,23 +6,17 @@
     display: flex;
     align-items: flex-start;
     border-color: light-dark(
-      oklch(0.50 0.06 82 / 0.26),
-      oklch(0 0 none / 0.55)
+      oklch(0.50 0.06 82 / 0.22),
+      oklch(1 0 none / 0.08)
     );
     background-color: var(--_item-surface);
-    background-image:
-      repeating-linear-gradient(
-        180deg,
-        transparent 0,
-        transparent calc(1.5rem - 1px),
-        var(--_note-rule) calc(1.5rem - 1px),
-        var(--_note-rule) 1.5rem
-      ),
-      linear-gradient(
-        180deg,
-        color-mix(in oklch, var(--_item-surface), oklch(1 0 none) 10%) 0%,
-        color-mix(in oklch, var(--_item-surface), oklch(0.85 0.05 90) 8%) 100%
-      );
+    background-image: repeating-linear-gradient(
+      180deg,
+      transparent 0,
+      transparent calc(1.5rem - 1px),
+      var(--_note-rule) calc(1.5rem - 1px),
+      var(--_note-rule) 1.5rem
+    );
   }
 
   .note-card {
@@ -31,8 +25,8 @@
     gap: var(--space-v-half);
     flex: 1;
     min-inline-size: 0;
-    padding-block: var(--space-v-2);
-    padding-inline: var(--space-h);
+    padding-block: var(--space-v);
+    padding-inline: var(--space-h-half);
     color: var(--color-invert-1);
     text-decoration: none;
 
@@ -70,7 +64,7 @@
   .note-card-favorite {
     display: inline-flex;
     flex: none;
-    padding-block-start: calc(var(--space-v-2) - 0.25rem);
+    padding-block-start: var(--space-v);
     padding-inline-end: var(--space-h-half);
 
     & > turbo-frame {

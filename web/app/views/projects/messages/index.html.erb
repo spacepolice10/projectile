@@ -11,7 +11,7 @@
 
   <%= turbo_stream_from @record %>
 
-  <div data-container-size="sm" data-layout="column" data-gapped="md">
+  <div data-container-size="full" data-layout="column" data-gapped="sm">
     <ul data-list role="list">
       <%= render "projects/tasks/task", project: @project, record: @record if @record.task? %>
       <%= render "projects/notes/note", project: @project, record: @record if @record.note? %>

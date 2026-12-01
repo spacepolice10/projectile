@@ -1,33 +1,22 @@
 @layer components {
   :where([data-page-header]) {
-    --_page-header-surface: light-dark(oklch(0.945 0.005 80), oklch(0.28 0.008 82));
-    --_page-header-seam: light-dark(oklch(0.18 0.012 80 / 0.22), oklch(0 0 none / 0.6));
+    --_header-inset: 0.5rem;
 
     position: sticky;
-    inset-block-start: calc(var(--_content-padding-block, 0px) * -1);
+    inset-block-start: calc(var(--_content-padding-block, 0px) * -1 + var(--_header-inset));
     z-index: 2;
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
     gap: var(--space-h-half);
-    min-block-size: calc(var(--control-height) + var(--space-v));
-    margin-block-start: calc(var(--_content-padding-block, 0px) * -1);
-    margin-inline: calc(var(--_content-padding-inline, 0px) * -1);
-    padding-block: var(--space-v-half);
-    padding-inline: var(--space-h);
-    background-color: var(--_page-header-surface);
-    background-image: linear-gradient(
-      180deg,
-      color-mix(in oklch, var(--_page-header-surface), oklch(1 0 none) 12%) 0%,
-      var(--_page-header-surface) 52%,
-      color-mix(in oklch, var(--_page-header-surface), oklch(0 0 none) 8%) 100%
-    );
-    border-block-end: 1px solid var(--_page-header-seam);
-    box-shadow:
-      inset 0 1px 0 0 light-dark(oklch(1 0 none / 0.9), oklch(1 0 none / 0.16)),
-      inset 0 -1px 0 0 light-dark(oklch(0 0 none / 0.05), oklch(0 0 none / 0.3)),
-      0 1px 0 0 light-dark(oklch(1 0 none / 0.6), oklch(1 0 none / 0.05)),
-      0 3px 6px -2px light-dark(oklch(0.18 0.012 80 / 0.16), oklch(0 0 none / 0.45));
+    min-block-size: 0;
+    margin-block-start: calc(var(--_content-padding-block, 0px) * -1 + var(--_header-inset));
+    margin-inline: calc(var(--_content-padding-inline, 0px) * -1 + var(--_header-inset));
+    padding-block: 0.125rem;
+    padding-inline: 0.25rem;
+    background-color: transparent;
+    border: 0;
+    box-shadow: none;
 
     & > :first-child {
       justify-self: start;
@@ -37,19 +26,55 @@
       grid-column: 2;
       font-size: var(--font-size-lg);
       text-align: center;
-      text-shadow: light-dark(
-        0 1px 0 oklch(1 0 none / 0.85),
-        0 -1px 0 oklch(0 0 none / 0.65)
-      );
     }
 
-    & > :last-child:not(h1) {
+    & > :last-child:not(h1),
+    & > :last-child:not(h1) :is(a, button) {
       justify-self: end;
+      min-block-size: 0;
+      padding-block: 0.125rem;
+      padding-inline: 0.5rem;
     }
 
     & > a[aria-label] {
       position: relative;
-      padding-inline: var(--space-v-half);
+      inline-size: 1.75rem;
+      block-size: 1.75rem;
+      min-block-size: 0;
+      padding: 0;
+      border: 0;
+      border-radius: var(--radius-sm);
+      background-color: transparent;
+      background-image: none;
+      box-shadow: none;
+      color: var(--color-invert-3);
+
+      & .icon-wrap {
+        inline-size: 1.15rem;
+        block-size: 1.15rem;
+        filter:
+          drop-shadow(0 1px 0 light-dark(oklch(1 0 none / 0.9), oklch(1 0 none / 0.1)))
+          drop-shadow(0 -1px 1px light-dark(oklch(0.18 0.012 80 / 0.16), oklch(0 0 none / 0.55)));
+      }
+
+      &:focus-visible {
+        outline: var(--ring);
+        outline-offset: -2px;
+        background-color: transparent;
+        background-image: none;
+        border: 0;
+        box-shadow: none;
+        color: var(--color-invert-3);
+      }
+
+      &:active {
+        background-color: light-dark(oklch(0 0 none / 0.05), oklch(1 0 none / 0.08));
+        background-image: none;
+        border: 0;
+        box-shadow: none;
+        color: var(--color-invert-3);
+        transform: scale(0.95);
+      }
 
       &::after {
         content: "";
@@ -59,9 +84,24 @@
     }
   }
 
+  @media (hover: hover) and (pointer: fine) {
+    :where([data-page-header]) > a[aria-label]:hover {
+      background-color: light-dark(oklch(1 0 none / 0.45), oklch(1 0 none / 0.06));
+      background-image: none;
+      border: 0;
+      box-shadow: none;
+      color: var(--color-invert-1);
+    }
+  }
+
   @media (pointer: coarse) {
     :where([data-page-header]) {
-      min-block-size: calc(var(--coarse-target) + var(--space-v));
+      min-block-size: var(--coarse-target);
+    }
+
+    :where([data-page-header]) > a[aria-label] {
+      inline-size: 2.25rem;
+      block-size: 2.25rem;
     }
   }
 }

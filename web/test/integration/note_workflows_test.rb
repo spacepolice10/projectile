@@ -16,7 +16,8 @@ class NoteWorkflowsTest < ActionDispatch::IntegrationTest
     assert_equal owner, record.user
     assert_redirected_to project_note_path(project, record)
     follow_redirect!
-    assert_select "article[data-form].note-detail h1", text: "Plan"
+    assert_select "header[data-page-header] h1", text: "Plan"
+    assert_select "header[data-page-header] a[aria-label=?]", "Back to notes"
     assert_select ".note-detail-body p", text: "Initial plan details"
 
     sign_in_as member

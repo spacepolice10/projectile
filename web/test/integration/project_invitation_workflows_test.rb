@@ -26,7 +26,7 @@ class ProjectInvitationWorkflowsTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select ".project-navigation-actions a[href=?][aria-current='page']", project_people_path(project), text: "People"
     assert_select "h1", "Invite someone"
-    assert_select "a[href=?][aria-label=?]", project_people_path(project), "Close"
+    assert_select "header[data-page-header] a[href=?][aria-label=?]", project_people_path(project), "Back to people"
     assert_select "input[type=email][name=?]", "project_invitation[email_address]"
     assert_select "select[name=?]", "project_invitation[role]" do
       assert_select "option", "Viewer"
