@@ -212,6 +212,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_094843) do
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 
+  create_table "webhooks", force: :cascade do |t|
+    t.boolean "active", default: true, null: false
+    t.string "code_digest", null: false
+    t.string "code_prefix", null: false
+    t.datetime "created_at", null: false
+    t.string "name", null: false
+    t.integer "project_id", null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.index ["code_digest"], name: "index_webhooks_on_code_digest", unique: true
+    t.index ["project_id"], name: "index_webhooks_on_project_id"
+    t.index ["user_id"], name: "index_webhooks_on_user_id"
+  end
+
   add_foreign_key "access_codes", "users"
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
@@ -230,4 +244,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_094843) do
   add_foreign_key "subtasks", "tasklists"
   add_foreign_key "tasklists", "tasks"
   add_foreign_key "tasks", "lists"
+  add_foreign_key "webhooks", "projects"
+  add_foreign_key "webhooks", "users"
 end
