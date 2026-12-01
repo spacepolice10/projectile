@@ -1,0 +1,14 @@
+<main>
+  <h1>Create webhook</h1>
+  <% @webhook.errors.full_messages.each do |message| %>
+    <p role="alert"><%= message %></p>
+  <% end %>
+  <%= form_with model: @webhook do |form| %>
+    <%= form.label :name %>
+    <%= form.text_field :name, required: true, maxlength: 255 %>
+    <%= form.label :project_id, "Project" %>
+    <%= form.collection_select :project_id, @projects, :id, :name, { prompt: true }, required: true %>
+    <%= form.submit "Create webhook" %>
+  <% end %>
+  <%= link_to "Back to webhooks", webhooks_path %>
+</main>

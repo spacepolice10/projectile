@@ -1,0 +1,17 @@
+<main>
+  <h1>Webhooks</h1>
+  <%= link_to "Create webhook", new_webhook_path %>
+  <ul>
+    <% @webhooks.each do |webhook| %>
+      <li>
+        <strong><%= webhook.name %></strong>
+        <% if webhook.allowed_create_record? %>
+          <%= webhook.project.name %>
+        <% end %>
+        <code><%= webhook.code_prefix %>…</code>
+        <%= button_to "Revoke", webhook_path(webhook), method: :delete %>
+      </li>
+    <% end %>
+  </ul>
+  <%= link_to "Back to Projectile", root_path %>
+</main>

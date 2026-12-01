@@ -1,0 +1,8 @@
+<% content_for(:head) { tag.meta(name: "turbo-cache-control", content: "no-cache") } %>
+<main>
+  <h1>Your new webhook</h1>
+  <p>Copy this URL now. It is only shown once.</p>
+  <p><code><%= webhook_intake_url(@webhook.code) %></code></p>
+  <p>POST JSON with a type (task or note) and body.</p>
+  <%= link_to "Back to webhooks", webhooks_path %>
+</main>

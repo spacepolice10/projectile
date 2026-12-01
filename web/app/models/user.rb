@@ -3,6 +3,7 @@ class User < ApplicationRecord
 
   has_many :sessions, dependent: :destroy
   has_many :access_codes, dependent: :destroy
+  has_many :webhooks, dependent: :destroy
 
   has_many :projects, dependent: :restrict_with_error
   has_one :personal_project, -> { personal }, class_name: "Project", dependent: :destroy
