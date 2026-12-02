@@ -4,7 +4,7 @@
   <article data-form class="note-detail" data-layout="column" data-gapped="md">
     <header>
       <h1 class="utility-line-clamped"><%= @note.name %></h1>
-      <%= link_to project_notes_path(@project), data: { intent: "secondary", size: "sm" }, aria: { label: "Close" } do %>
+      <%= link_to project_notes_path(@project), class: "task-action", aria: { label: "Close" } do %>
         <%= icon "x" %>
       <% end %>
     </header>
@@ -38,8 +38,7 @@
           <%= button_to project_note_path(@project, @record),
                 method: :delete,
                 form: { class: "note-delete-form", data: { turbo_confirm: "Delete this note?" } },
-                class: "note-delete",
-                data: { intent: "secondary", size: "sm" },
+                class: "task-action",
                 aria: { label: "Delete note" } do %>
             <%= icon "trash" %>
           <% end %>

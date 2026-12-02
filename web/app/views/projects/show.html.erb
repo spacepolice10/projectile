@@ -3,7 +3,7 @@
 
 <main>
   <header data-page-header>
-    <%= link_to projects_path, data: { intent: "secondary", size: "sm" }, aria: { label: "All projects" } do %>
+    <%= link_to projects_path, class: "task-action", aria: { label: "All projects" } do %>
       <%= icon "arrow-left" %>
     <% end %>
     <h1><%= @project.name %></h1>

@@ -36,7 +36,7 @@
     overflow: auto;
     overscroll-behavior: contain;
 
-    & > a {
+    & > a:not(.task-action) {
       --_rail-item: calc(48px + var(--space-v-half) * 2);
 
       align-self: center;
@@ -46,6 +46,10 @@
       min-inline-size: var(--_rail-item);
       min-block-size: var(--_rail-item);
       padding: var(--space-v-half);
+    }
+
+    & > a.task-action {
+      align-self: center;
     }
   }
 

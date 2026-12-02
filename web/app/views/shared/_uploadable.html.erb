@@ -28,7 +28,8 @@
 
   <% if remove_path.present? %>
     <%= link_to remove_path,
-          data: { turbo_method: :delete, intent: "secondary", size: "sm" },
+          class: "task-action",
+          data: { turbo_method: :delete },
           aria: { label: remove_label } do %>
       <%= icon "trash" %>
     <% end %>

@@ -4,7 +4,7 @@
   <article data-form class="task-detail" data-layout="column" data-gapped="md">
     <header>
       <h1>Task</h1>
-      <%= link_to project_tasks_path(@project), data: { intent: "secondary", size: "sm" }, aria: { label: "Close" } do %>
+      <%= link_to project_tasks_path(@project), class: "task-action", aria: { label: "Close" } do %>
         <%= icon "x" %>
       <% end %>
     </header>
@@ -29,8 +29,7 @@
         <%= button_to project_task_path(@project, @record),
               method: :delete,
               form: { class: "task-delete-form", data: { turbo_confirm: "Delete this task?" } },
-              class: "task-delete",
-              data: { intent: "secondary", size: "sm" },
+              class: "task-action",
               aria: { label: "Delete task" } do %>
           <%= icon "trash" %>
         <% end %>

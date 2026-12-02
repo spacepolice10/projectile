@@ -1,7 +1,7 @@
 <% allowed_manage_members = current_project_membership.allowed_manage_members? %>
 
 <header data-page-header>
-  <%= link_to project_path(project), data: { intent: "secondary", size: "sm" }, aria: { label: "Back to #{project.name}" } do %>
+  <%= link_to project_path(project), class: "task-action", aria: { label: "Back to #{project.name}" } do %>
     <%= icon "arrow-left" %>
   <% end %>
   <h1>People</h1>

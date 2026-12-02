@@ -49,7 +49,6 @@
 
     & > a[aria-label] {
       position: relative;
-      padding-inline: var(--space-v-half);
 
       &::after {
         content: "";

@@ -2,11 +2,11 @@
 <aside class="project-sidebar" aria-label="Project sidebar" data-controller="contained-dialog"
        data-action="keydown.esc@window->contained-dialog#close turbo:before-cache@document->contained-dialog#close">
   <header class="project-sidebar-heading" data-layout="flex" data-gapped="sm">
-    <%= link_to edit_profile_path, data: { intent: "secondary", size: "sm" }, aria: { label: "Profile settings" } do %>
+    <%= link_to edit_profile_path, class: "task-action", aria: { label: "Profile settings" } do %>
       <%= icon "settings" %>
     <% end %>
     <strong>Projectile</strong>
-    <%= link_to projects_path, data: { intent: "secondary", size: "sm" }, aria: { label: "All projects" } do %>
+    <%= link_to projects_path, class: "task-action", aria: { label: "All projects" } do %>
       <%= icon "folder" %>
     <% end %>
   </header>
@@ -20,7 +20,7 @@
         <%= avatar joined_project, size: 48 %>
       <% end %>
     <% end %>
-    <%= link_to new_project_path, data: { intent: "secondary", size: "sm" }, aria: { label: "New project" } do %>
+    <%= link_to new_project_path, class: "task-action", aria: { label: "New project" } do %>
       <%= icon "plus" %>
     <% end %>
   </nav>

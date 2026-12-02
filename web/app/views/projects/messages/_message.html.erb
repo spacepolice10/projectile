@@ -26,8 +26,7 @@
           <%= button_to project_record_message_path(project, record, message),
                 method: :delete,
                 form: { class: "message-delete-form", data: { turbo_confirm: "Delete this message?" } },
-                class: "message-delete",
-                data: { intent: "secondary", size: "sm" },
+                class: "task-action",
                 aria: { label: "Delete message" } do %>
             <%= icon "trash" %>
           <% end %>

@@ -6,7 +6,7 @@
         data: { form: true, layout: "column", gapped: "md" } do |form| %>
     <header>
       <h1>Edit message</h1>
-      <%= link_to project_record_messages_path(@project, @record), data: { intent: "secondary", size: "sm" }, aria: { label: "Close" } do %>
+      <%= link_to project_record_messages_path(@project, @record), class: "task-action", aria: { label: "Close" } do %>
         <%= icon "x" %>
       <% end %>
     </header>

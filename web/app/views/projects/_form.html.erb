@@ -5,7 +5,7 @@
 <%= form_with model: project, data: { form: true, layout: "column", gapped: "md" } do |form| %>
   <header>
     <h1><%= heading %></h1>
-    <%= link_to close_path, data: { intent: "secondary", size: "sm" }, aria: { label: "Close" } do %>
+    <%= link_to close_path, class: "task-action", aria: { label: "Close" } do %>
       <%= icon "x" %>
     <% end %>
   </header>

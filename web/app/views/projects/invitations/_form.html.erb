@@ -1,7 +1,7 @@
 <%= form_with model: invitation, url: project_invitations_path(project), data: { form: true, layout: "column", gapped: "md" } do |form| %>
   <header>
     <h1>Invite someone</h1>
-    <%= link_to project_people_path(project), data: { intent: "secondary", size: "sm" }, aria: { label: "Close" } do %>
+    <%= link_to project_people_path(project), class: "task-action", aria: { label: "Close" } do %>
       <%= icon "x" %>
     <% end %>
   </header>

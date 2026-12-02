@@ -62,20 +62,6 @@
     display: contents;
   }
 
-  .message-delete {
-    --pressable-hovered-bg: var(--color-negative-subtle);
-    --pressable-hovered-fg: var(--color-invert-negative);
-
-    position: relative;
-    padding-inline: var(--space-v-half);
-
-    &::after {
-      content: "";
-      position: absolute;
-      inset: min(0px, calc((100% - var(--coarse-target)) / 2));
-    }
-  }
-
   .message-composer {
     --_composer-padding: var(--space-v-half);
     --_composer-radius: calc(var(--radius-sm) + var(--_composer-padding));
