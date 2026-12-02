@@ -35,8 +35,9 @@ class Projects::TasksControllerTest < ActionDispatch::IntegrationTest
 
     get project_tasks_path(@project)
     assert_response :success
-    assert_select "a.task-link[href=?]", edit_project_task_path(@project, record), text: "First task"
-    assert_select "a.task-more[href=?][data-turbo-frame='_top']", project_task_path(@project, record)
+    assert_select "a.task-link[href=?][data-turbo-frame='_top']", project_task_path(@project, record), text: "First task"
+    assert_select "a.task-edit[href=?]", edit_project_task_path(@project, record)
+    assert_select "a.task-edit[data-turbo-frame='_top']", count: 0
 
     get edit_project_task_path(@project, record)
     assert_response :success
@@ -81,6 +82,8 @@ class Projects::TasksControllerTest < ActionDispatch::IntegrationTest
     get project_tasks_path(@project)
     assert_response :success
     assert_select "form.task-composer", count: 0
+    assert_select "a.task-link[href=?][data-turbo-frame='_top']", project_task_path(@project, record), text: "First task"
+    assert_select "a.task-edit", count: 0
 
     get project_task_path(@project, record)
     assert_response :success
@@ -185,8 +188,9 @@ class Projects::TasksControllerTest < ActionDispatch::IntegrationTest
         assert_select "turbo-frame##{dom_id(record, :rail)}" do
           assert_select "form.task-checkbox-form[action=?] button.task-checkbox:not([disabled])", project_task_path(@project, record)
           assert_select "turbo-frame##{dom_id(record, :favorite)} button.task-favorite[aria-pressed='false']"
-          assert_select "a.task-link[href=?]", edit_project_task_path(@project, record), text: "Buy milk"
-          assert_select "a.task-more[href=?][data-turbo-frame='_top']", project_task_path(@project, record)
+          assert_select "a.task-link[href=?][data-turbo-frame='_top']", project_task_path(@project, record), text: "Buy milk"
+          assert_select "a.task-edit[href=?]", edit_project_task_path(@project, record)
+          assert_select "a.task-edit[data-turbo-frame='_top']", count: 0
         end
       end
     end

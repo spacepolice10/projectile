@@ -63,7 +63,7 @@ class TasksTest < ActionDispatch::SystemTestCase
       assert_equal "yes", page.evaluate_script("document.querySelector('#tasks li[data-list-item]:first-child .task-rail').dataset.sameRail")
 
       height_before = page.evaluate_script("document.querySelector('#tasks li[data-list-item]:first-child').getBoundingClientRect().height")
-      click_link "Call dentist"
+      find("a.task-edit").click
       inline_editor = find("form.task-inline-edit .lexxy-editor__content")
       height_editing = page.evaluate_script("document.querySelector('#tasks li[data-list-item]:first-child').getBoundingClientRect().height")
       assert_in_delta height_before, height_editing, 1
@@ -75,12 +75,12 @@ class TasksTest < ActionDispatch::SystemTestCase
     assert_equal "same-document", page.evaluate_script("window.__tasksPageMarker")
 
     within "#tasks li[data-list-item]:first-child" do
-      find("a.task-more").click
+      find("a.task-link", text: "Call dentist tomorrow").click
     end
     assert_selector "article[data-form].task-detail h1", text: "Task"
     within "article.task-detail" do
       assert_selector "a.task-link", text: "Call dentist tomorrow"
-      assert_no_selector "a.task-more", visible: true
+      assert_selector "a.task-edit", visible: true
       find("button.task-checkbox").click
       assert_selector ".task-rail--completed button.task-checkbox--completed"
       find("button.task-favorite").click

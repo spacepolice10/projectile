@@ -86,7 +86,7 @@
       outline-offset: -2px;
     }
 
-    &:active:not(.task-link--readonly) {
+    &:active {
       background-color: light-dark(oklch(0 0 none / 0.04), oklch(1 0 none / 0.06));
     }
   }
@@ -178,10 +178,6 @@
     }
   }
 
-  .task-detail .task-more {
-    display: none;
-  }
-
   .task-detail-links {
     display: flex;
     flex-direction: column;
@@ -257,10 +253,6 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
-    a.task-link:hover {
-      background-color: light-dark(oklch(1 0 none / 0.35), oklch(1 0 none / 0.04));
-    }
-
     .task-detail-link:hover {
       background-color: var(--color-2);
     }

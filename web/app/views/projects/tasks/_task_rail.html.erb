@@ -22,21 +22,18 @@
       <%= render "projects/favorites/button", project: project, record: record %>
     </div>
 
-    <% if current_project_membership.allowed_update_record?(record) %>
-      <%= link_to edit_project_task_path(project, record), class: "task-link" do %>
-        <p class="task-body"><%= record.task.body.to_plain_text.presence || "Untitled task" %></p>
-      <% end %>
-    <% else %>
-      <span class="task-link task-link--readonly">
-        <p class="task-body"><%= record.task.body.to_plain_text.presence || "Untitled task" %></p>
-      </span>
+    <%= link_to project_task_path(project, record),
+          class: "task-link",
+          data: { turbo_frame: "_top" } do %>
+      <p class="task-body"><%= record.task.body.to_plain_text.presence || "Untitled task" %></p>
     <% end %>
 
-    <%= link_to project_task_path(project, record),
-          class: "task-action task-more",
-          data: { turbo_frame: "_top" },
-          aria: { label: "Open task" } do %>
-      <%= icon "dots" %>
+    <% if current_project_membership.allowed_update_record?(record) %>
+      <%= link_to edit_project_task_path(project, record),
+            class: "task-action task-edit",
+            aria: { label: "Edit task" } do %>
+        <%= icon "pencil" %>
+      <% end %>
     <% end %>
   </div>
 <% end %>
