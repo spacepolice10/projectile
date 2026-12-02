@@ -6,6 +6,7 @@
       <%= icon "settings" %>
     <% end %>
     <strong>Projectile</strong>
+    <%= link_to "Activity", activities_path, class: "task-action", aria: { current: ("page" if current_page?(activities_path)) } %>
     <%= link_to projects_path, class: "task-action", aria: { label: "All projects" } do %>
       <%= icon "folder" %>
     <% end %>
@@ -58,7 +59,8 @@
       <% note_section = controller_path == "projects/notes" || (controller_path == "projects/messages" && @record&.recordable_name == "note") %>
       <% [["Dashboard", "home", project_dashboard_path(project), dashboard_section],
           ["Tasks", "circle-check", project_tasks_path(project), task_section],
-          ["Notes", "note", project_notes_path(project), note_section]].each do |label, symbol, path, selected| %>
+          ["Notes", "note", project_notes_path(project), note_section],
+          ["Activity", "circle-check", project_activities_path(project), controller_path == "projects/activities"]].each do |label, symbol, path, selected| %>
         <% next if label != "Dashboard" && !membership %>
         <%= link_to path, data: { intent: selected ? "default" : "secondary", width: "full", radius: "sm" }, aria: { current: ("page" if selected) } do %>
           <%= icon symbol %><%= label %>

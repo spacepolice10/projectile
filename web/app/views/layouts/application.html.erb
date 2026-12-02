@@ -27,7 +27,7 @@
 
   <body data-controller="timezone-cookie">
     <%= render "shared/toasts_host" %>
-    <% if authenticated? && (controller_path == "projects" || controller_path.start_with?("projects/")) %>
+    <% if authenticated? && (controller_path.in?(%w[ projects activities ]) || controller_path.start_with?("projects/")) %>
       <% navigation_page = controller_path == "projects" && action_name.in?(%w[ index show ]) %>
       <div class="project-layout" data-mobile-view="<%= navigation_page ? "navigation" : "content" %>">
         <%= render "shared/project_sidebar", project: (@project if @project&.persisted?) %>

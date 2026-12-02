@@ -1,5 +1,6 @@
 Rails.application.routes.draw do
   root "projects#index"
+  resources :activities, only: :index
   resource :authentication, only: %i[ new create destroy ], controller: "authentication" do
     resource :confirmation, only: %i[ new create ], module: :authentications
   end
@@ -19,6 +20,7 @@ Rails.application.routes.draw do
       resource :avatar, only: %i[ show destroy ]
       resources :tasks
       resources :notes
+      resources :activities, only: :index
       resources :posts, only: %i[ show create edit update destroy ]
       resources :people, only: :index
       resources :records, only: [] do

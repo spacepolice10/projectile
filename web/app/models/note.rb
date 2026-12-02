@@ -3,6 +3,8 @@ class Note < ApplicationRecord
 
   has_rich_text :body
 
+  include Recordable::ActivityCapture
+
   def name
     body_lines.first.presence || "Untitled note"
   end
