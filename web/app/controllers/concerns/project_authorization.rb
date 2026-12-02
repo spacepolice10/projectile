@@ -29,6 +29,7 @@ module ProjectAuthorization
     def render_forbidden
       respond_to do |format|
         format.html { head :forbidden }
+        format.turbo_stream { head :forbidden }
         format.json { render json: { error: "Forbidden" }, status: :forbidden }
       end
     end

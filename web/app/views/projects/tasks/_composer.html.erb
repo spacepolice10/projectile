@@ -1,10 +1,11 @@
 <%= form_with model: Task.new(list: list),
-              url: project_tasks_path(project),
+              url: tasks_path,
               class: "task-composer",
               data: {
                 controller: "task-composer",
                 action: "turbo:submit-end->task-composer#reset"
               } do |form| %>
+  <%= hidden_field_tag :project_id, project.id %>
   <%= form.hidden_field :list_id if list %>
   <span class="task-composer-icon" aria-hidden="true"><%= icon "plus" %></span>
   <%= form.rich_text_area :body,

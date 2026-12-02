@@ -19,6 +19,8 @@
   <section data-layout="column" data-gapped="md">
     <header data-layout="flex" data-gapped="sm" data-vertically-centered="true">
       <h1>Projects</h1>
+      <%= link_to "New task", composer_task_path, data: { intent: "secondary", size: "sm" } %>
+      <%= link_to "New note", composer_note_path, data: { intent: "secondary", size: "sm" } %>
       <%= link_to "New project", new_project_path, data: { intent: "primary", size: "sm" } %>
     </header>
 

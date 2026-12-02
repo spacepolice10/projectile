@@ -14,8 +14,8 @@ class Projects::TasksControllerTest < ActionDispatch::IntegrationTest
 
     get project_tasks_path(@project)
     assert_response :success
-    assert_select "form.task-composer[action=?]", project_tasks_path(@project)
-    assert_select "#tasks-empty", text: "No tasks yet."
+    assert_select "form.task-composer[action=?]", tasks_path
+    assert_select "##{dom_id(@project, :tasks_empty)}", text: "No tasks yet."
 
     get new_project_task_path(@project)
     assert_response :success
@@ -175,15 +175,15 @@ class Projects::TasksControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_difference [ "Record.count", "Task.count" ], 1 do
-      post project_tasks_path(@project),
-           params: { task: { body: "<p>Buy milk</p>" } },
+      post tasks_path,
+           params: { project_id: @project.id, task: { body: "<p>Buy milk</p>" } },
            as: :turbo_stream
     end
 
     record = @project.records.tasks.sole
     assert_response :success
     assert_equal Mime[:turbo_stream].to_s, response.media_type
-    assert_select "turbo-stream[action='prepend'][target='tasks']" do
+    assert_select "turbo-stream[action='prepend'][target='#{dom_id(@project, :tasks)}']" do
       assert_select "li##{dom_id(record)}[data-list-item]" do
         assert_select "turbo-frame##{dom_id(record, :rail)}" do
           assert_select "form.task-checkbox-form[action=?] button.task-checkbox:not([disabled])", project_task_path(@project, record)
@@ -194,7 +194,7 @@ class Projects::TasksControllerTest < ActionDispatch::IntegrationTest
         end
       end
     end
-    assert_select "turbo-stream[action='remove'][target='tasks-empty']"
+    assert_select "turbo-stream[action='remove'][target='#{dom_id(@project, :tasks_empty)}']"
 
     get edit_project_task_path(@project, record),
         headers: { "Turbo-Frame" => dom_id(record, :rail) }

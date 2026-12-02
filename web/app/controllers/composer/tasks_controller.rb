@@ -1,0 +1,9 @@
+class Composer::TasksController < ApplicationController
+  def show
+    @projects = Project.creatable_records_by(Current.user).order(:name)
+    @project = @projects.find_by(id: params[:project_id]) ||
+      @projects.find_by(personal: true) || @projects.first
+    @task = Task.new
+    @record = Record.new(project: @project, user: Current.user, recordable: @task)
+  end
+end

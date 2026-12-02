@@ -12,7 +12,7 @@ class TaskListWorkflowsTest < ActionDispatch::IntegrationTest
     assert_nil plan.task.list_id
 
     get project_tasks_path(project)
-    assert_select "#tasks li", text: /Plan release/
+    assert_select "##{dom_id(project, :tasks)} li", text: /Plan release/
     assert_select "h2", text: "Unlisted tasks", count: 0
 
     post project_task_lists_path(project), params: { list: { name: "Launch" } }
@@ -30,7 +30,7 @@ class TaskListWorkflowsTest < ActionDispatch::IntegrationTest
 
     get project_tasks_path(project)
     assert_select "h2 a[href=?]", project_task_list_path(project, launch), text: "Launch"
-    assert_select "#tasks li", text: /Plan release/, count: 1
+    assert_select "##{dom_id(project, :tasks)} li", text: /Plan release/, count: 1
     assert_select "#tasks_list_#{launch.id} li", text: /Publish release/, count: 1
 
     get edit_project_task_path(project, plan)
@@ -44,7 +44,7 @@ class TaskListWorkflowsTest < ActionDispatch::IntegrationTest
     delete project_task_list_path(project, launch)
     assert_redirected_to project_tasks_path(project)
     follow_redirect!
-    assert_select "#tasks li", text: /Plan release/, count: 1
+    assert_select "##{dom_id(project, :tasks)} li", text: /Plan release/, count: 1
     refute Record.exists?(publish.id)
     assert_nil plan.task.reload.list_id
   end

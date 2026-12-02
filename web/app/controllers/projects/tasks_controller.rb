@@ -52,7 +52,10 @@ class Projects::TasksController < ApplicationController
     if @record.save
       respond_to do |format|
         format.turbo_stream
-        format.html { redirect_to project_task_path(@project, @record), notice: "Task created.", status: :see_other }
+        format.html do
+          destination = params[:composer] == "1" ? project_tasks_path(@project) : project_task_path(@project, @record)
+          redirect_to destination, notice: "Task created.", status: :see_other
+        end
         format.json do
           response.set_header("Location", project_task_url(@project, @record))
           render :show, status: :created
@@ -62,8 +65,13 @@ class Projects::TasksController < ApplicationController
       respond_to do |format|
         format.turbo_stream { head :unprocessable_entity }
         format.html do
-          set_lists
-          render :new, status: :unprocessable_entity
+          if params[:composer] == "1"
+            @projects = Project.creatable_records_by(Current.user).order(:name)
+            render "composer/tasks/show", status: :unprocessable_entity
+          else
+            set_lists
+            render :new, status: :unprocessable_entity
+          end
         end
         format.json { render json: { errors: @task.errors.to_hash.presence || @record.errors.to_hash }, status: :unprocessable_entity }
       end

@@ -46,7 +46,10 @@ class Projects::NotesController < ApplicationController
 
     if @record.save
       respond_to do |format|
-        format.html { redirect_to project_note_path(@project, @record), notice: "Note created.", status: :see_other }
+        format.html do
+          destination = params[:composer] == "1" ? project_notes_path(@project) : project_note_path(@project, @record)
+          redirect_to destination, notice: "Note created.", status: :see_other
+        end
         format.json do
           response.set_header("Location", project_note_url(@project, @record))
           render :show, status: :created
@@ -54,7 +57,14 @@ class Projects::NotesController < ApplicationController
       end
     else
       respond_to do |format|
-        format.html { render :new, status: :unprocessable_entity }
+        format.html do
+          if params[:composer] == "1"
+            @projects = Project.creatable_records_by(Current.user).order(:name)
+            render "composer/notes/show", status: :unprocessable_entity
+          else
+            render :new, status: :unprocessable_entity
+          end
+        end
         format.json { render json: { errors: @note.errors.to_hash.presence || @record.errors.to_hash }, status: :unprocessable_entity }
       end
     end

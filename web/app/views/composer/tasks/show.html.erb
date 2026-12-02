@@ -1,0 +1,10 @@
+<% content_for(:title, "New task · Projectile") %>
+
+<main>
+  <% if @projects.any? %>
+    <%= render "projects/tasks/form", project: @project, record: @record, task: @task, composer: true, projects: @projects %>
+  <% else %>
+    <p>No projects available.</p>
+    <%= link_to "Back to projects", root_path %>
+  <% end %>
+</main>

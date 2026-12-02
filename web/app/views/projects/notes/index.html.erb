@@ -1,5 +1,7 @@
 <% content_for(:title, "Notes · #{@project.name} · Projectile") %>
 
+<%= turbo_stream_from @project, "notes" %>
+
 <main>
   <%= render "projects/notes/header", project: @project %>
 

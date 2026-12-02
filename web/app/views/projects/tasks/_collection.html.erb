@@ -2,7 +2,8 @@
   <%= render "projects/tasks/composer", project: project, list: list %>
 <% end %>
 
-<% collection_id = list ? dom_id(list, :tasks) : "tasks" %>
+<% collection_id = list ? dom_id(list, :tasks) : dom_id(project, :tasks) %>
+<% empty_id = list ? "#{dom_id(list, :tasks)}-empty" : dom_id(project, :tasks_empty) %>
 <ul id="<%= collection_id %>" data-list role="list">
   <%= render partial: "projects/tasks/task", collection: records, as: :record, locals: { project: project } %>
 </ul>
@@ -13,5 +14,5 @@
 <% end %>
 
 <% if records.empty? %>
-  <p id="<%= collection_id %>-empty" data-list-empty><%= local_assigns.fetch(:empty_message, "No tasks yet.") %></p>
+  <p id="<%= empty_id %>" data-list-empty><%= local_assigns.fetch(:empty_message, "No tasks yet.") %></p>
 <% end %>
