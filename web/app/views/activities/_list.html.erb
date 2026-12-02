@@ -1,0 +1,12 @@
+<div data-container-size="sm" data-layout="column" data-gapped="md">
+  <% if activities.empty? %>
+    <p data-list-empty>No activity yet.</p>
+  <% else %>
+    <ul data-list role="list">
+      <%= render partial: "activities/activity", collection: activities, locals: { project: project } %>
+    </ul>
+    <% if next_path %>
+      <%= link_to "Older activity", next_path, data: { intent: "secondary" } %>
+    <% end %>
+  <% end %>
+</div>

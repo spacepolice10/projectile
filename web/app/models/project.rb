@@ -7,6 +7,7 @@ class Project < ApplicationRecord
   has_rich_text :description
 
   has_many :records, dependent: :destroy
+  has_many :activities, dependent: :delete_all
   has_many :project_memberships, dependent: :destroy
   has_many :project_invitations, dependent: :destroy
   has_many :members, through: :project_memberships, source: :user
