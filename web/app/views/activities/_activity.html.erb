@@ -1,15 +1,6 @@
 <li id="<%= dom_id(activity) %>" data-list-item>
   <div data-layout="column" data-gapped="xs">
-    <div>
-      <strong><%= activity.creator_name %></strong>
-      <%= activity.verb %> a <%= activity.record_type %>:
-      <% if activity.record_id %>
-        <% path = activity.record_type == "task" ? project_task_path(activity.project_id, activity.record_id) : project_note_path(activity.project_id, activity.record_id) %>
-        <%= link_to activity.record_name, path %>
-      <% else %>
-        <%= activity.record_name %>
-      <% end %>
-    </div>
+    <div><%= activity.description.to_html(self) %></div>
     <% if activity.particulars["fields"].present? %>
       <small>Changed: <%= activity.particulars["fields"].map(&:humanize).to_sentence %></small>
     <% end %>

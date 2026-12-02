@@ -24,6 +24,16 @@ class ActivitiesControllerTest < ActionDispatch::IntegrationTest
     assert_response :forbidden
   end
 
+  test "shows distinct completion and reopening descriptions" do
+    patch project_task_path(@project, @record), params: { task: { completed: "1" } }
+    patch project_task_path(@project, @record), params: { task: { completed: "0" } }
+
+    get project_activities_path(@project)
+    assert_response :success
+    assert_select "li", text: /completed a task/
+    assert_select "li", text: /reopened a task/
+  end
+
   test "deleted records remain in the feed without links" do
     delete project_task_path(@project, @record)
     assert_redirected_to project_tasks_path(@project)

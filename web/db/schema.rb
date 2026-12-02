@@ -62,17 +62,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_003900) do
 
   create_table "activities", force: :cascade do |t|
     t.integer "project_id", null: false
-    t.integer "record_id"
+    t.string "activityable_type"
+    t.integer "activityable_id"
     t.integer "creator_id"
     t.string "action", null: false
-    t.string "record_name", null: false
+    t.string "activityable_name", null: false
     t.string "creator_name", null: false
     t.json "particulars", default: {}, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["activityable_type", "activityable_id"], name: "index_activities_on_activityable"
     t.index ["creator_id"], name: "index_activities_on_creator_id"
     t.index ["project_id", "id"], name: "index_activities_on_project_id_and_id"
-    t.index ["record_id"], name: "index_activities_on_record_id"
   end
 
   create_table "auth_codes", force: :cascade do |t|
@@ -197,7 +198,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_003900) do
 
   add_foreign_key "access_codes", "users"
   add_foreign_key "activities", "projects"
-  add_foreign_key "activities", "records", on_delete: :nullify
   add_foreign_key "activities", "users", column: "creator_id", on_delete: :nullify
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
