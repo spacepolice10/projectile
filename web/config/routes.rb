@@ -13,6 +13,14 @@ Rails.application.routes.draw do
     resource :avatar, only: %i[ show destroy ], module: :users
   end
 
+  resources :tasks, only: :create, controller: "projects/tasks"
+  resources :notes, only: :create, controller: "projects/notes"
+
+  namespace :composer do
+    resource :task, only: :show
+    resource :note, only: :show
+  end
+
   resources :projects do
     scope module: :projects do
       resource :dashboard, only: :show

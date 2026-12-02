@@ -8,7 +8,7 @@ module ProjectScoped
 
   private
     def set_project
-      @project = Project.visible_to(Current.user).find(params[:project_id])
+      @project = Project.visible_to(Current.user).find(request.path_parameters[:project_id] || params[:project_id])
     end
 
     def require_shareable_project

@@ -15,7 +15,7 @@ class ProjectRecordPaginationTest < ActionDispatch::SystemTestCase
 
     {
       "posts" => [ Post, project_dashboard_path(project) ],
-      "tasks" => [ Task, project_tasks_path(project) ],
+      dom_id(project, :tasks) => [ Task, project_tasks_path(project) ],
       "notes" => [ Note, project_notes_path(project) ]
     }.each do |list_id, (type, path)|
       records = Array.new(type == Post ? 46 : 16) do |index|

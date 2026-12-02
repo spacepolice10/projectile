@@ -23,6 +23,10 @@ class Project < ApplicationRecord
     user&.id ? where(id: ProjectMembership.where(user: user).select(:project_id)) : none
   end
 
+  scope :creatable_records_by, ->(user) do
+    where(id: ProjectMembership.where(user: user, role: %i[ creator contributor ]).select(:project_id))
+  end
+
   scope :visible_to, ->(user) { where(visibility: :public).or(joined_by(user)) }
 
   scope :created_by, ->(user) do

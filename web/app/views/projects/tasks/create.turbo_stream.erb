@@ -1,3 +1,4 @@
-<% collection_id = @task.list ? dom_id(@task.list, :tasks) : "tasks" %>
+<% collection_id = @task.list ? dom_id(@task.list, :tasks) : dom_id(@project, :tasks) %>
+<% empty_id = @task.list ? "#{dom_id(@task.list, :tasks)}-empty" : dom_id(@project, :tasks_empty) %>
 <%= turbo_stream.prepend collection_id, partial: "projects/tasks/task", locals: { project: @project, record: @record } %>
-<%= turbo_stream.remove "#{collection_id}-empty" %>
+<%= turbo_stream.remove empty_id %>

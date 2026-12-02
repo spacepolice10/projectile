@@ -1,9 +1,9 @@
 <% heading = record.persisted? ? "Edit note" : "New note" %>
-<% close_path = record.persisted? ? project_note_path(project, record) : project_notes_path(project) %>
+<% close_path = record.persisted? ? project_note_path(project, record) : (local_assigns[:composer] ? root_path : project_notes_path(project)) %>
 <% submit_label = record.persisted? ? "Save note" : "Create note" %>
 
 <header data-page-header>
-  <%= link_to close_path, class: "task-action", aria: { label: record.persisted? ? "Back to note" : "Back to notes" } do %>
+  <%= link_to close_path, class: "task-action", aria: { label: record.persisted? ? "Back to note" : (local_assigns[:composer] ? "Back to projects" : "Back to notes") } do %>
     <%= icon "arrow-left" %>
   <% end %>
   <h1><%= heading %></h1>
@@ -11,9 +11,9 @@
 </header>
 
 <%= form_with model: note, id: "note-form",
-      url: close_path,
+      url: record.persisted? ? project_note_path(project, record) : notes_path,
       method: record.persisted? ? :patch : :post,
-      data: { layout: "column", gapped: "none" } do |form| %>
+      data: { layout: "column", gapped: "none", turbo: (false unless record.persisted?) } do |form| %>
   <% errors = (record.errors.full_messages + note.errors.full_messages).uniq %>
   <% if errors.any? %>
     <ul role="alert">
@@ -23,7 +23,19 @@
     </ul>
   <% end %>
 
-  <% if @lists.any? %>
+  <% unless record.persisted? %>
+    <% if local_assigns[:composer] %>
+      <div data-container-size="sm" data-layout="column" data-gapped="sm">
+        <%= hidden_field_tag :composer, "1" %>
+        <%= label_tag :project_id, "Project" %>
+        <%= select_tag :project_id, options_from_collection_for_select(projects, :id, :name, project&.id), required: true %>
+      </div>
+    <% else %>
+      <%= hidden_field_tag :project_id, project.id %>
+    <% end %>
+  <% end %>
+
+  <% if @lists&.any? %>
     <div data-container-size="sm" data-layout="column" data-gapped="sm">
       <%= form.label :list_id, "List" %>
       <%= form.collection_select :list_id, @lists, :id, :name, include_blank: "No list" %>
