@@ -1,0 +1,67 @@
+require "test_helper"
+
+class FavoritesControllerTest < ActionDispatch::IntegrationTest
+  setup do
+    @user = users(:one)
+    @other = users(:two)
+    @project = @user.projects.create!(name: "My project")
+    @task = @project.records.create!(user: @user, recordable: Task.new(body: "Favorite task"))
+  end
+
+  test "requires authentication" do
+    get favorites_path
+    assert_redirected_to new_authentication_path
+  end
+
+  test "lists only current user's favorites across joined projects in reverse favorite order" do
+    shared = @other.projects.create!(name: "Shared project", visibility: :public)
+    shared.project_memberships.create!(user: @user, role: :follower)
+    note = shared.records.create!(user: @other, recordable: Note.new(body: "Favorite note"))
+    post = shared.records.create!(user: @other, recordable: Post.new(body: "Favorite post"))
+    other_task = shared.records.create!(user: @other, recordable: Task.new(body: "Other favorite"))
+    plain_task = @project.records.create!(user: @user, recordable: Task.new(body: "Not a favorite"))
+
+    @task.favorites.create!(user: @user, created_at: 3.days.ago)
+    note.favorites.create!(user: @user, created_at: 2.days.ago)
+    post.favorites.create!(user: @user, created_at: 1.day.ago)
+    other_task.favorites.create!(user: @other)
+
+    sign_in_as @user
+    get favorites_path
+    assert_response :success
+    assert_select ".project-layout[data-mobile-view='content']"
+    assert_select ".project-sidebar > nav.tabbar a[href=?][aria-current='page']", favorites_path
+    assert_select "#favorites > li", count: 3
+    assert_select "#favorites > li:nth-child(1) a[href=?]", project_dashboard_path(shared, anchor: dom_id(post))
+    assert_select "#favorites > li:nth-child(2) a[href=?]", project_note_path(shared, note)
+    assert_select "#favorites > li:nth-child(3) a[href=?]", project_task_path(@project, @task)
+    assert_select "#favorites > li[id=?]", dom_id(other_task, :favorites_item), count: 0
+    assert_select "#favorites > li[id=?]", dom_id(plain_task, :favorites_item), count: 0
+
+    shared.project_memberships.find_by!(user: @user).destroy!
+    get favorites_path
+    assert_response :success
+    assert_select "#favorites > li", count: 1
+    assert_select "#favorites", text: /Favorite task/
+    assert_select "#favorites", text: /Favorite note/, count: 0
+  end
+
+  test "shows an empty list and removes unfavorited records through turbo stream" do
+    sign_in_as @user
+    get favorites_path
+    assert_response :success
+    assert_select "#favorites > li", count: 0
+    assert_select "#favorites-empty", text: "No favorites yet."
+
+    @task.favorites.create!(user: @user)
+    get favorites_path
+    assert_select "#favorites > li button[aria-label='Remove from favorites']", count: 1
+
+    delete project_record_favorite_path(@project, @task), as: :turbo_stream
+    assert_response :success
+    assert_select "turbo-stream[action='remove'][target=?]", dom_id(@task, :favorites_item)
+
+    get favorites_path
+    assert_select "#favorites > li", count: 0
+  end
+end
