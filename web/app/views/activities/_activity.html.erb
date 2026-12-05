@@ -1,14 +1,17 @@
-<li id="<%= dom_id(activity) %>" data-list-item>
-  <div data-layout="column" data-gapped="xs">
-    <div><%= activity.description.to_html(self) %></div>
-    <% if activity.particulars["fields"].present? %>
-      <small>Changed: <%= activity.particulars["fields"].map(&:humanize).to_sentence %></small>
-    <% end %>
-    <small>
-      <% unless project %>
-        <%= link_to activity.project.name, project_activities_path(activity.project) %> ·
+<li id="<%= dom_id(activity) %>" data-list-item class="activity-card">
+  <div class="post-rail">
+    <span class="post-avatar" aria-hidden="true"><%= icon "list" %></span>
+    <div class="post-main">
+      <div class="post-body"><%= activity.description.to_html(self) %></div>
+      <% if activity.particulars["fields"].present? %>
+        <small>Changed: <%= activity.particulars["fields"].map(&:humanize).to_sentence %></small>
       <% end %>
-      <%= time_tag activity.created_at, format: :short %>
-    </small>
+      <small class="dashboard-meta">
+        <% unless project %>
+          <%= link_to activity.project.name, project_activities_path(activity.project) %> ·
+        <% end %>
+        <%= time_tag activity.created_at, format: :short %>
+      </small>
+    </div>
   </div>
 </li>

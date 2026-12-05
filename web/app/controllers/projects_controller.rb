@@ -1,5 +1,6 @@
 class ProjectsController < ApplicationController
   include ProjectAuthorization
+  include ProjectDashboard
 
   before_action :set_project, only: %i[ show edit update destroy ]
   require_project_permission :allowed_update_project?, only: %i[ edit update ]
@@ -16,13 +17,7 @@ class ProjectsController < ApplicationController
   end
 
   def show
-    if current_project_membership
-      @members_number = @project.project_memberships.count
-      @posts = @project.records.posts
-        .includes(:favorites, user: :avatar_attachment, recordable: :rich_text_body)
-        .order(created_at: :desc)
-      @post_message_counts = Message.where(discussable: @posts).group(:discussable_id).count
-    end
+    set_dashboard
   end
 
   def new

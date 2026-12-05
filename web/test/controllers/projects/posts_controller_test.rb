@@ -12,7 +12,7 @@ class Projects::PostsControllerTest < ActionDispatch::IntegrationTest
     get project_path(@project)
     assert_response :success
     assert_select "form.post-composer[action=?]", project_posts_path(@project)
-    assert_select "#posts-empty", text: "No posts yet."
+    assert_select "#posts-empty", text: "No updates yet."
 
     assert_no_difference [ "Record.count", "Post.count" ] do
       post project_posts_path(@project), params: { post: { body: "<p>   </p>" } }, as: :turbo_stream

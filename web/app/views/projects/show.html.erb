@@ -38,21 +38,32 @@
     <% end %>
 
     <% if membership %>
-      <% if membership.allowed_create_record? %>
+      <% if membership.allowed_create_record? && !@timeline.older_page? %>
         <%= render "projects/posts/composer", project: @project %>
       <% end %>
 
+      <% if @timeline.older_page? %>
+        <%= link_to "Latest updates", project_dashboard_path(@project), data: { intent: "secondary" } %>
+      <% end %>
+
       <ul id="posts" data-list role="list">
-        <% @posts.each do |record| %>
-          <%= render "projects/posts/post",
-                project: @project,
-                record: record,
-                messages_count: @post_message_counts.fetch(record.id, 0) %>
+        <% @timeline.entries.each do |entry| %>
+          <% if entry.is_a?(Activity) %>
+            <%= render "activities/activity", activity: entry, project: @project %>
+          <% else %>
+            <%= render "projects/posts/post", project: @project, record: entry,
+                  messages_count: @timeline.message_counts.fetch(entry.id, 0) %>
+          <% end %>
         <% end %>
       </ul>
 
-      <% if @posts.empty? %>
-        <p id="posts-empty" data-list-empty>No posts yet.</p>
+      <% if @timeline.entries.empty? %>
+        <p id="posts-empty" data-list-empty>No updates yet.</p>
+      <% end %>
+
+      <% if @timeline.next_cursor %>
+        <%= link_to "Older updates", project_dashboard_path(@project, before: @timeline.next_cursor),
+              data: { intent: "secondary" } %>
       <% end %>
     <% end %>
   </div>

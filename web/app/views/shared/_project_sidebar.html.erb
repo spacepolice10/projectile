@@ -6,7 +6,6 @@
       <%= icon "settings" %>
     <% end %>
     <strong>Projectile</strong>
-    <%= link_to "Activity", activities_path, class: "task-action", aria: { current: ("page" if current_page?(activities_path)) } %>
     <%= link_to projects_path, class: "task-action", aria: { label: "All projects" } do %>
       <%= icon "folder" %>
     <% end %>
