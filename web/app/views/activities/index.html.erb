@@ -8,6 +8,8 @@
     <h1>Activity</h1>
   </header>
 
+  <p data-container-size="sm" class="dashboard-meta">Activity across all your joined projects.</p>
+
   <%= render "activities/list", activities: @activities, project: nil,
         next_path: (@has_more_activities ? activities_path(before: @activities.last.id) : nil) %>
 </main>

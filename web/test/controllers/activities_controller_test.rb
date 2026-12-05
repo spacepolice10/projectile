@@ -24,6 +24,29 @@ class ActivitiesControllerTest < ActionDispatch::IntegrationTest
     assert_response :forbidden
   end
 
+  test "aggregates activities across joined projects including personal projects" do
+    personal = @user.ensure_personal_project!
+    personal.records.create!(user: @user, recordable: Task.new(body: "Personal task"))
+    shared = Project.create!(name: "Shared", user: users(:two))
+    shared.project_memberships.create!(user: @user, role: :follower)
+    shared.records.create!(user: users(:two), recordable: Note.new(body: "Shared note"))
+    private_project = Project.create!(name: "Private project", user: users(:two))
+    private_project.records.create!(user: users(:two), recordable: Task.new(body: "Private task"))
+
+    get projects_path
+    assert_select "nav.tabbar a[href=?]", activities_path
+
+    get activities_path
+    assert_response :success
+    assert_select "nav.tabbar a[href=?][aria-current='page']", activities_path
+    assert_select "li.activity-card", text: /Visible task/
+    assert_select "li.activity-card", text: /Personal task/
+    assert_select "li.activity-card", text: /Shared note/
+    assert_select "li.activity-card", text: /Private task/, count: 0
+    assert_select "li.activity-card", text: /Hidden note/, count: 0
+    assert_select "li.activity-card a[href=?]", project_activities_path(shared), text: "Shared"
+  end
+
   test "shows distinct completion and reopening descriptions" do
     patch project_task_path(@project, @record), params: { task: { completed: "1" } }
     patch project_task_path(@project, @record), params: { task: { completed: "0" } }
