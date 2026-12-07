@@ -17,7 +17,7 @@ class AvatarDeliveryTest < ActionDispatch::IntegrationTest
     get project_path(@project)
     assert_response :success
     assert_select "h1", "Hidden project"
-    assert_select "img[src=?]", project_avatar_path(@project)
+    assert_select ".project-sidebar img[src=?]", project_avatar_path(@project), count: 2
 
     get project_avatar_path(@project)
     assert_response :success
@@ -35,6 +35,10 @@ class AvatarDeliveryTest < ActionDispatch::IntegrationTest
     assert_redirected_to project_path(@project)
 
     sign_in_as @other
+    get project_path(@project)
+    assert_select ".project-sidebar .project-sidebar-initials", text: "HI", count: 2
+    assert_select ".project-sidebar img[src=?]", project_avatar_path(@project), count: 0
+
     get project_avatar_path(@project), headers: { "If-None-Match" => etag }
     assert_response :success
     assert_equal "image/svg+xml", response.media_type

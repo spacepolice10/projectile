@@ -17,10 +17,10 @@ class ProjectNavigationTest < ActionDispatch::IntegrationTest
     assert_select "body > nav.tabbar", count: 0
     assert_select "nav[aria-label='Your projects'] a[href=?]", edit_profile_path, count: 0
     assert_select "nav[aria-label='Your projects'] a[href=?][aria-label=?]", project_path(project), project.name do
-      assert_select "img"
-      assert_select "span", count: 0
+      assert_select ".project-sidebar-initials[aria-hidden='true']", text: "SH"
+      assert_select "img", count: 0
     end
-    assert_select "nav[aria-label='Your projects'] a[href=?] img", project_path(private_project)
+    assert_select "nav[aria-label='Your projects'] a[href=?] .project-sidebar-initials", project_path(private_project), text: "PR"
     get new_project_path
     assert_response :success
     assert_select ".project-layout[data-mobile-view='content']"
@@ -75,10 +75,11 @@ class ProjectNavigationTest < ActionDispatch::IntegrationTest
 
     get project_path(private_project)
     assert_select "nav[aria-label='Your projects'] a[aria-current='true'][href=?]", project_path(private_project)
+    assert_select ".project-navigation > header .project-sidebar-initials", text: "PR"
 
     sign_in_as visitor
     get root_path
-    assert_select "nav[aria-label='Your projects'] a[href=?] img", project_path(project)
+    assert_select "nav[aria-label='Your projects'] a[href=?] .project-sidebar-initials", project_path(project), text: "SH"
     assert_select "nav[aria-label='Your projects'] a[href=?]", project_path(private_project), count: 0
     get project_path(project)
     assert_select "nav[aria-label='Your projects'] a[href=?]", project_path(private_project), count: 0
@@ -94,7 +95,7 @@ class ProjectNavigationTest < ActionDispatch::IntegrationTest
 
     delete project_following_path(project)
     follow_redirect!
-    assert_select "nav[aria-label='Your projects'] a[href=?] img", project_path(project)
+    assert_select "nav[aria-label='Your projects'] a[href=?] .project-sidebar-initials", project_path(project), text: "SH"
     assert_select "nav[aria-label='Project'] a[href=?]", project_tasks_path(project), count: 0
     get project_tasks_path(project)
     assert_response :forbidden

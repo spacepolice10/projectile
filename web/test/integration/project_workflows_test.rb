@@ -294,7 +294,7 @@ class ProjectWorkflowsTest < ActionDispatch::IntegrationTest
     get root_path
     assert_response :success
     assert_select "h1", "Projects"
-    assert_select "nav[aria-label='Your projects'] a[href=?] img", project_path(mine)
+    assert_select "nav[aria-label='Your projects'] a[href=?] .project-sidebar-initials", project_path(mine), text: "MI"
     assert_select "nav[aria-label='Your projects'] a[href=?]", new_project_path
     assert_select "a", text: "Profile"
     assert_select "button", text: "Sign out"

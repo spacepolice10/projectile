@@ -12,12 +12,12 @@
   </header>
 
   <nav class="project-rail" aria-label="Your projects" data-layout="column" data-gapped="sm">
-    <% Project.visible_to(Current.user).includes(user: :avatar_attachment).order(:created_at, :id).each do |joined_project| %>
+    <% Project.visible_to(Current.user).includes(:avatar_attachment, user: :avatar_attachment).order(:created_at, :id).each do |joined_project| %>
       <%= link_to project_path(joined_project),
             title: joined_project.name,
             aria: { label: joined_project.name, current: ("true" if joined_project == project) },
             data: { intent: joined_project == project ? "default" : "secondary", size: "sm" } do %>
-        <%= avatar joined_project, size: 48 %>
+        <%= project_sidebar_avatar joined_project %>
       <% end %>
     <% end %>
     <%= link_to new_project_path, class: "task-action", aria: { label: "New project" } do %>
@@ -29,7 +29,7 @@
   <div class="project-navigation" data-layout="column" data-gapped="none">
     <header data-layout="column" data-gapped="sm">
       <div data-layout="flex" data-gapped="sm">
-        <%= avatar project, size: 48, fresh: !!membership&.creator? %>
+        <%= project_sidebar_avatar project, fresh: !!membership&.creator? %>
         <div data-layout="column" data-gapped="none">
           <strong class="utility-line-clamped" title="<%= project.name %>"><%= project.name %></strong>
           <small class="utility-line-clamped"><%= project.personal? ? "Personal project" : "#{project.visibility.humanize} project" %></small>

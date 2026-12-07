@@ -26,6 +26,7 @@ class ProjectLayoutTest < ActionDispatch::SystemTestCase
     visit project_path(project)
 
     within ".project-sidebar" do
+      assert_selector ".project-rail .project-sidebar-initials", text: "WO", style: { "width" => "48px", "height" => "48px" }
       find("button[aria-label='Open']").click
       assert_selector "dialog[open]"
     end
@@ -53,6 +54,7 @@ class ProjectLayoutTest < ActionDispatch::SystemTestCase
     visit project_path(project)
     assert_selector ".project-sidebar"
     assert_no_selector ".project-content"
+    assert_selector ".project-navigation .project-sidebar-initials", text: "WO"
     within(".project-sidebar") { find("button[aria-label='Open']").click }
     assert_selector "dialog[open]"
     assert_contained_dialog

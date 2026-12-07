@@ -53,9 +53,21 @@
     }
   }
 
-  .project-sidebar img {
+  .project-sidebar img,
+  .project-sidebar-initials {
     flex: none;
     border-radius: var(--radius-sm);
+  }
+
+  .project-sidebar-initials {
+    display: grid;
+    place-items: center;
+    inline-size: 48px;
+    block-size: 48px;
+    background-color: var(--color-3);
+    color: var(--color-invert-1);
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-strong);
   }
 
   .project-navigation {
