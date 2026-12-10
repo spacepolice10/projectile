@@ -3,26 +3,30 @@ import AutoSave from "auto_save"
 
 export default class extends Controller {
   static targets = [ "saving", "failure", "submit" ]
-  static values = { delay: { type: Number, default: 500 } }
+  static values = { delay: Number }
 
   connect() {
     this.queue = new AutoSave({
-      initialValue: this.snapshot(),
-      delay: this.delayValue,
+      snapshot: () => this.snapshot(),
+      delay: this.hasDelayValue ? this.delayValue : undefined,
       save: (body) => this.save(body),
       onSave: (response) => this.dispatch("saved", { detail: { response } }),
       onStateChange: (state) => this.showState(state)
     })
+    this.showState("idle")
     this.submitTargets.forEach((button) => button.hidden = true)
   }
 
-  queueSave() {
-    this.queue.change(this.snapshot())
+  disconnect() {
+    this.flush()
   }
 
-  submit(event) {
-    event.preventDefault()
-    this.queueSave()
+  queueSave() {
+    this.queue.change()
+  }
+
+  saveNow() {
+    this.queue.change()
     this.flush()
   }
 

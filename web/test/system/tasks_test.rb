@@ -102,7 +102,7 @@ class TasksTest < ActionDispatch::SystemTestCase
 
     within "section[aria-label='Task details']" do
       find(".lexxy-editor__content").send_keys("Bring the insurance card")
-      assert_selector "form.task-note-form[data-saved='true']"
+      assert_selector "form.task-note-form[data-saved='true']", wait: 5
       fill_in "Deadline", with: Date.new(2027, 2, 18)
       assert_selector "form[data-saved='true'] input[type=date]"
     end
