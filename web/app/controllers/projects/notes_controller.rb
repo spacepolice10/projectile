@@ -1,5 +1,5 @@
 class Projects::NotesController < ApplicationController
-  include ProjectScoped
+  include ProjectScoped, ProjectRecordPagination
 
   before_action :require_project_member
   require_project_permission :allowed_create_record?, only: %i[ new create ]
@@ -8,9 +8,7 @@ class Projects::NotesController < ApplicationController
   before_action -> { require_permission(:allowed_destroy_record?, @record) }, only: :destroy
 
   def index
-    @records = @project.records.notes
-      .includes(:favorites, user: :avatar_attachment, recordable: :rich_text_body)
-      .order(created_at: :desc)
+    set_record_page @project.records.notes
   end
 
   def show

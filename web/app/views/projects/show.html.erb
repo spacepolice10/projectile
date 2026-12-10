@@ -43,15 +43,12 @@
       <% end %>
 
       <ul id="posts" data-list role="list">
-        <% @posts.each do |record| %>
-          <%= render "projects/posts/post",
-                project: @project,
-                record: record,
-                messages_count: @post_message_counts.fetch(record.id, 0) %>
-        <% end %>
+        <%= render "projects/posts/page", project: @project, page: @page, message_counts: @post_message_counts %>
       </ul>
+      <%= render "shared/next_page", list_id: "posts", page: @page,
+            next_path: ->(page) { project_posts_path(@project, page: page) } %>
 
-      <% if @posts.empty? %>
+      <% if @page.empty? %>
         <p id="posts-empty" data-list-empty>No posts yet.</p>
       <% end %>
     <% end %>

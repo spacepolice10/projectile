@@ -1,0 +1,4 @@
+<% page.records.each do |record| %>
+  <%= render "projects/posts/post", project: project, record: record,
+        messages_count: message_counts.fetch(record.id, 0) %>
+<% end %>

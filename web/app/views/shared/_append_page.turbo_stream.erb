@@ -1,0 +1,5 @@
+<%= turbo_stream.append list_id do %>
+  <%= yield %>
+<% end %>
+<%= turbo_stream.replace "#{list_id}-next-page", partial: "shared/next_page",
+      locals: { list_id: list_id, page: page, next_path: next_path } %>
