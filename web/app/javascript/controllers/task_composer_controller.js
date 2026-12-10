@@ -9,16 +9,22 @@ export default class extends Controller {
 
     event.preventDefault()
 
-    const text = this.editorTarget.editorContentElement?.textContent ?? ""
-    if (text.trim().length === 0) return
+    const text = this.editorTarget.editorContentElement?.textContent ?? this.editorTarget.value
+    if (!text?.trim() || this.element.hasAttribute("aria-busy")) return
 
     this.element.requestSubmit()
+  }
+
+  remember() {
+    this.submittedValue = this.editorTarget.value
   }
 
   reset(event) {
     if (!event.detail.success) return
 
-    this.editorTarget.value = ""
+    if (this.submittedValue === undefined || this.editorTarget.value === this.submittedValue) {
+      this.editorTarget.value = ""
+    }
     this.editorTarget.focus()
   }
 }

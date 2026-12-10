@@ -1,0 +1,3 @@
+<%= turbo_stream.replace @subtask, partial: "projects/tasks/subtasks/subtask",
+      locals: { project: @project, record: @record, subtask: @subtask, editable: true, invalid_subtask: nil } %>
+<%= turbo_stream.update dom_id(@record, :subtask_errors), "" %>

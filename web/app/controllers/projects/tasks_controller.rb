@@ -54,7 +54,13 @@ class Projects::TasksController < ApplicationController
       respond_to do |format|
         format.turbo_stream if turbo_frame_request?
         format.html { redirect_to project_task_path(@project, @record), notice: "Task updated.", status: :see_other }
-        format.json { render :show }
+        format.json do
+          if request.headers["Prefer"] == "return=minimal"
+            head :ok
+          else
+            render :show
+          end
+        end
       end
     else
       respond_to do |format|

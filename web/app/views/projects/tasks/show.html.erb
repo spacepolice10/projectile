@@ -15,7 +15,9 @@
     </div>
 
     <%= render "projects/tasks/details", project: @project, record: @record, task: @task, editable: editable %>
-    <%= render "projects/tasks/subtasks/list", project: @project, record: @record, task: @task, editable: editable, invalid_subtask: @subtask %>
+    <% if editable || @task.subtasks.load.any? %>
+      <%= render "projects/tasks/subtasks/list", project: @project, record: @record, task: @task, editable: editable, invalid_subtask: @subtask %>
+    <% end %>
 
     <div class="task-detail-links">
       <%= link_to project_record_messages_path(@project, @record), class: "task-detail-link" do %>
