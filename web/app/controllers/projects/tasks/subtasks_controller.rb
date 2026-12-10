@@ -3,8 +3,15 @@ class Projects::Tasks::SubtasksController < ApplicationController
 
   before_action :require_project_member
   before_action :set_task
-  before_action -> { require_permission(:allowed_update_record?, @record) }, except: :show
+  before_action -> { require_permission(:allowed_update_record?, @record) }, except: %i[ index show ]
   before_action :set_subtask, only: %i[ show edit update destroy ]
+
+  def index
+    respond_to do |format|
+      format.html { redirect_to project_task_path(@project, @record, anchor: "subtasks") }
+      format.json { @subtasks = @task.subtasks }
+    end
+  end
 
   def show
     respond_to do |format|
@@ -12,6 +19,12 @@ class Projects::Tasks::SubtasksController < ApplicationController
         redirect_to project_task_path(@project, @record, anchor: helpers.dom_id(@subtask)) unless turbo_frame_request?
       end
       format.json
+    end
+  end
+
+  def new
+    respond_to do |format|
+      format.html { redirect_to project_task_path(@project, @record, anchor: "subtasks") }
     end
   end
 

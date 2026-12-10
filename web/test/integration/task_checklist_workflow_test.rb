@@ -52,6 +52,10 @@ class TaskChecklistWorkflowTest < ActionDispatch::IntegrationTest
     assert_equal [ [ first_id, "Collect the keys", true ], [ second_id, "Print the agenda", false ] ],
       task["subtasks"].map { |subtask| subtask.values_at("id", "name", "completed") }
 
+    get collection, headers: headers
+    assert_response :ok
+    assert_equal task["subtasks"], response.parsed_body
+
     get first_url, headers: headers
     assert_response :ok
     assert_equal "Collect the keys", response.parsed_body["name"]
