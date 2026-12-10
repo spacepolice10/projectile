@@ -6,7 +6,7 @@ export default class extends Controller {
   static values = { delay: Number }
 
   connect() {
-    this.queue = new AutoSave({
+    this.autosave = new AutoSave({
       snapshot: () => this.snapshot(),
       delay: this.hasDelayValue ? this.delayValue : undefined,
       save: (body) => this.save(body),
@@ -21,21 +21,21 @@ export default class extends Controller {
     this.flush()
   }
 
-  queueSave() {
-    this.queue.change()
+  scheduleSave() {
+    this.autosave.change()
   }
 
   saveNow() {
-    this.queue.change()
+    this.scheduleSave()
     this.flush()
   }
 
   flush() {
-    this.queue.flush()
+    this.autosave.flush()
   }
 
   warnIfUnsaved(event) {
-    if (!this.queue.hasUnsavedChanges) return
+    if (!this.autosave.hasUnsavedChanges) return
 
     if (event.type === "beforeunload") {
       event.preventDefault()

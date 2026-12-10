@@ -3,7 +3,7 @@ export default class AutoSave {
   #timer
   #dirty = false
   #saving = false
-  #queuedSnapshot
+  #pendingSnapshot
 
   constructor({ snapshot, save, onSave = () => {}, onStateChange = () => {}, delay = 3000 }) {
     this.snapshot = snapshot
@@ -20,7 +20,7 @@ export default class AutoSave {
 
   change() {
     this.#dirty = true
-    this.#queuedSnapshot = undefined
+    this.#pendingSnapshot = undefined
     this.#schedule()
   }
 
@@ -30,13 +30,13 @@ export default class AutoSave {
     if (!this.#dirty) return
 
     if (this.#saving) {
-      this.#queuedSnapshot ??= this.snapshot()
+      this.#pendingSnapshot ??= this.snapshot()
       return
     }
 
     this.#dirty = false
-    const value = this.#queuedSnapshot ?? this.snapshot()
-    this.#queuedSnapshot = undefined
+    const value = this.#pendingSnapshot ?? this.snapshot()
+    this.#pendingSnapshot = undefined
     if (value === this.#saved) {
       this.onStateChange("idle")
       return
@@ -60,7 +60,7 @@ export default class AutoSave {
       this.onStateChange(saved ? "idle" : "failed")
 
       if (editedDuringSave) {
-        if (this.#queuedSnapshot !== undefined) this.flush()
+        if (this.#pendingSnapshot !== undefined) this.flush()
         else this.#schedule()
       }
     }
