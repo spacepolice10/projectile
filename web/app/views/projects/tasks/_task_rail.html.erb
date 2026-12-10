@@ -31,6 +31,7 @@
     <% if current_project_membership.allowed_update_record?(record) %>
       <%= link_to edit_project_task_path(project, record),
             class: "task-action task-edit",
+            data: { turbo_frame: ("_top" if local_assigns[:full_edit]) },
             aria: { label: "Edit task" } do %>
         <%= icon "pencil" %>
       <% end %>

@@ -1,6 +1,7 @@
 task = record.task
 json.id record.id
 json.project_id record.project_id
+json.list_id task.list_id
 json.body task.body.to_plain_text
 json.body_html task.body.to_s
 json.completed task.completed

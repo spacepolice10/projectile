@@ -4,19 +4,12 @@
   <%= render "projects/tasks/header", project: @project %>
 
   <div data-container-size="sm" data-layout="column" data-gapped="md">
-    <% if current_project_membership.allowed_create_record? %>
-      <%= render "projects/tasks/composer", project: @project %>
+    <% if current_project_membership.allowed_update_project? %>
+      <div data-layout="flex">
+        <%= link_to "New list", new_project_task_list_path(@project), data: { intent: "secondary", size: "sm" } %>
+      </div>
     <% end %>
 
-    <ul id="tasks" data-list role="list">
-      <%= render partial: "projects/tasks/task", collection: @page.records, as: :record, locals: { project: @project } %>
-    </ul>
-
-    <%= render "shared/next_page", list_id: "tasks", page: @page,
-          next_path: ->(page) { project_tasks_path(@project, page: page) } %>
-
-    <% if @page.empty? %>
-      <p id="tasks-empty" data-list-empty>No tasks yet.</p>
-    <% end %>
+    <%= render "projects/lists/sections", project: @project, lists: @lists, records_by_list: @records_by_list, content_type: "task", page: @page %>
   </div>
 </main>

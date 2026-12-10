@@ -19,8 +19,15 @@ Rails.application.routes.draw do
       resource :avatar, only: %i[ show destroy ]
       resources :tasks do
         resources :subtasks, module: :tasks
+        collection do
+          resources :lists, as: :task_lists, defaults: { content_type: "task" }
+        end
       end
-      resources :notes
+      resources :notes do
+        collection do
+          resources :lists, as: :note_lists, defaults: { content_type: "note" }
+        end
+      end
       resources :posts, only: %i[ index show create edit update destroy ]
       resources :people, only: :index
       resources :records, only: [] do

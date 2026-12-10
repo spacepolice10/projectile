@@ -1,2 +1,3 @@
-<%= turbo_stream.prepend "tasks", partial: "projects/tasks/task", locals: { project: @project, record: @record } %>
-<%= turbo_stream.remove "tasks-empty" %>
+<% collection_id = @task.list ? dom_id(@task.list, :tasks) : "tasks" %>
+<%= turbo_stream.prepend collection_id, partial: "projects/tasks/task", locals: { project: @project, record: @record } %>
+<%= turbo_stream.remove "#{collection_id}-empty" %>

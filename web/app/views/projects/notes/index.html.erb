@@ -4,14 +4,12 @@
   <%= render "projects/notes/header", project: @project %>
 
   <div data-container-size="sm" data-layout="column" data-gapped="md">
-    <% if @page.used? %>
-      <ul id="notes" data-list role="list">
-        <%= render partial: "projects/notes/note", collection: @page.records, as: :record, locals: { project: @project } %>
-      </ul>
-      <%= render "shared/next_page", list_id: "notes", page: @page,
-            next_path: ->(page) { project_notes_path(@project, page: page) } %>
-    <% else %>
-      <p data-list-empty>No notes yet.</p>
+    <% if current_project_membership.allowed_update_project? %>
+      <div data-layout="flex">
+        <%= link_to "New list", new_project_note_list_path(@project), data: { intent: "secondary", size: "sm" } %>
+      </div>
     <% end %>
+
+    <%= render "projects/lists/sections", project: @project, lists: @lists, records_by_list: @records_by_list, content_type: "note", page: @page %>
   </div>
 </main>

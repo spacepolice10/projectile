@@ -54,8 +54,8 @@
 
     <nav aria-label="Project" data-layout="column" data-gapped="xs">
       <% dashboard_section = current_page?(project_path(project)) || current_page?(project_dashboard_path(project)) || controller_path == "projects/posts" || (controller_path == "projects/messages" && @record&.recordable_name == "post") %>
-      <% task_section = controller_path.in?(%w[ projects/tasks projects/tasks/subtasks ]) || (controller_path == "projects/messages" && @record&.recordable_name == "task") %>
-      <% note_section = controller_path == "projects/notes" || (controller_path == "projects/messages" && @record&.recordable_name == "note") %>
+      <% task_section = controller_path.in?(%w[ projects/tasks projects/tasks/subtasks ]) || (controller_path == "projects/lists" && @content_type == "task") || (controller_path == "projects/messages" && @record&.recordable_name == "task") %>
+      <% note_section = controller_path == "projects/notes" || (controller_path == "projects/lists" && @content_type == "note") || (controller_path == "projects/messages" && @record&.recordable_name == "note") %>
       <% [["Dashboard", "dashboard", project_dashboard_path(project), dashboard_section],
           ["Tasks", "tasks", project_tasks_path(project), task_section],
           ["Notes", "notes", project_notes_path(project), note_section]].each do |label, icon_name, path, selected| %>

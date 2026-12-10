@@ -1,0 +1,16 @@
+<% if list && current_project_membership.allowed_create_record? %>
+  <%= link_to "New note", new_project_note_path(project, list_id: list.id), data: { intent: "secondary", size: "sm" } %>
+<% end %>
+
+<% collection_id = list ? dom_id(list, :notes) : "notes" %>
+<% if records.any? %>
+  <ul id="<%= collection_id %>" data-list role="list">
+    <%= render partial: "projects/notes/note", collection: records, as: :record, locals: { project: project } %>
+  </ul>
+  <% if local_assigns[:page] %>
+    <%= render "shared/next_page", list_id: collection_id, page: page,
+          next_path: ->(next_page) { project_notes_path(project, page: next_page) } %>
+  <% end %>
+<% else %>
+  <p data-list-empty><%= local_assigns.fetch(:empty_message, "No notes yet.") %></p>
+<% end %>

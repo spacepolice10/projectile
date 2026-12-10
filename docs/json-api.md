@@ -13,6 +13,8 @@ without a session cookie do not need a CSRF token.
 | Access codes | `GET/POST /access_codes`, `DELETE /access_codes/:id`, `GET /access_codes/current` | List, one-time secret (`Cache-Control: no-store`), `204`, or current metadata |
 | Profile | `GET/PATCH /profile` | Current user profile |
 | Projects | `GET /`, `GET/POST /projects`, `GET/PATCH/DELETE /projects/:id` | Project objects (`201` + `Location`) or `204` |
+| Task lists | `GET/POST /projects/:project_id/tasks/lists`, `GET/PATCH/DELETE /projects/:project_id/tasks/lists/:id` | List objects (`201` + `Location`), list detail with `tasks`, or `204` |
+| Note lists | `GET/POST /projects/:project_id/notes/lists`, `GET/PATCH/DELETE /projects/:project_id/notes/lists/:id` | List objects (`201` + `Location`), list detail with `notes`, or `204` |
 | Tasks | `GET/POST /projects/:project_id/tasks`, `GET/PATCH/DELETE /projects/:project_id/tasks/:id` | Task objects (`201` + `Location`) or `204` |
 | Subtasks | `GET/POST /projects/:project_id/tasks/:task_id/subtasks`, `GET/PATCH/DELETE /projects/:project_id/tasks/:task_id/subtasks/:id` | Subtask list, subtask objects (`201` + `Location` on create), or `204` |
 | Notes | `GET/POST /projects/:project_id/notes`, `GET/PATCH/DELETE /projects/:project_id/notes/:id` | Note objects (`201` + `Location`) or `204` |
@@ -55,6 +57,22 @@ without a session cookie do not need a CSRF token.
   Anyone who can view the task can read its subtasks; editing the checklist
   requires permission to update the parent task. Completing a subtask does not
   change the parent task's completion status.
+
+## Task and note lists
+
+Lists belong to a project's Tasks or Notes tool, never both. The route sets the
+list's `content_type` (`task` or `note`). Project members can read lists; only
+the project creator can create, rename, or remove them. Create or rename with
+`{ "list": { "name": "Launch" } }`. Deleting a list permanently deletes its items.
+
+Project-wide JSON task and note collections still return flat arrays. Item
+objects include `list_id`, which is `null` for unlisted items. Omit `list_id`
+when creating an unlisted task or note, supply a list ID from the same project
+and tool to file it in a list, or set it to `null` to remove it from a list.
+Moves preserve the item's URL and discussion.
+
+List, task, and note validation errors return `422` with
+`{ "errors": { "attribute": ["message"] } }`.
 
 ## Routes that remain HTML or asset-only
 

@@ -8,13 +8,34 @@ class Projects::TasksController < ApplicationController
   before_action -> { require_permission(:allowed_destroy_record?, @record) }, only: :destroy
 
   def index
-    set_record_page @project.records.tasks
+    if request.format.json? || (request.format.turbo_stream? && params[:page].present?)
+      set_record_page @project.records.tasks
+    else
+      set_lists
+      if @lists.any?
+        @records = @project.records.tasks
+          .includes(:favorites, user: :avatar_attachment, recordable: :rich_text_body)
+          .order(created_at: :desc, id: :desc)
+        @records_by_list = @records.group_by { |record| record.task.list_id }
+      else
+        set_record_page @project.records.tasks
+        @records_by_list = { nil => @page.records.to_a }
+      end
+    end
+
+    respond_to do |format|
+      format.turbo_stream if params[:page].present?
+      format.html
+      format.json
+    end
   end
 
   def show
+    set_lists
   end
 
   def new
+    set_lists
     @task = Task.new
     @record = @project.records.new(user: Current.user, recordable: @task)
   end
@@ -40,13 +61,17 @@ class Projects::TasksController < ApplicationController
     else
       respond_to do |format|
         format.turbo_stream { head :unprocessable_entity }
-        format.html { render :new, status: :unprocessable_entity }
-        format.json { render json: @record.errors, status: :unprocessable_entity }
+        format.html do
+          set_lists
+          render :new, status: :unprocessable_entity
+        end
+        format.json { render json: { errors: @task.errors.to_hash.presence || @record.errors.to_hash }, status: :unprocessable_entity }
       end
     end
   end
 
   def edit
+    set_lists unless turbo_frame_request?
   end
 
   def update
@@ -65,8 +90,11 @@ class Projects::TasksController < ApplicationController
     else
       respond_to do |format|
         format.turbo_stream { head :unprocessable_entity } if turbo_frame_request?
-        format.html { render :edit, status: :unprocessable_entity }
-        format.json { render json: @task.errors, status: :unprocessable_entity }
+        format.html do
+          set_lists
+          render :edit, status: :unprocessable_entity
+        end
+        format.json { render json: { errors: @task.errors.to_hash }, status: :unprocessable_entity }
       end
     end
   end
@@ -80,12 +108,16 @@ class Projects::TasksController < ApplicationController
   end
 
   private
+    def set_lists
+      @lists = @project.lists.task.order(:id)
+    end
+
     def set_record
       @record = @project.records.tasks.find(params[:id])
       @task = @record.task
     end
 
     def task_params
-      params.expect(task: %i[ body completed deadline note ])
+      params.expect(task: %i[ body completed deadline note list_id ])
     end
 end

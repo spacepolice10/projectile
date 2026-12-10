@@ -10,8 +10,8 @@ class Projects::PostsController < ApplicationController
   def index
     set_post_page
     respond_to do |format|
+      format.turbo_stream if params[:page].present?
       format.html { render "projects/show" }
-      format.turbo_stream
       format.json
     end
   end

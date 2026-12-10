@@ -1,0 +1,26 @@
+<% heading = list.persisted? ? "Edit list" : "New list" %>
+<% close_path = list.persisted? ? polymorphic_path(content_list_route(project, list.content_type, list)) : polymorphic_path([ project, list.content_type.pluralize.to_sym ]) %>
+
+<header data-page-header>
+  <%= link_to close_path, class: "task-action", aria: { label: list.persisted? ? "Back to list" : "Back to #{list.content_type.pluralize}" } do %>
+    <%= icon "arrow-left" %>
+  <% end %>
+  <h1><%= heading %></h1>
+</header>
+
+<%= form_with model: content_list_route(project, list.content_type, list), data: { container_size: "sm", layout: "column", gapped: "md" } do |form| %>
+  <% if list.errors.any? %>
+    <ul role="alert">
+      <% list.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <div data-layout="column" data-gapped="sm">
+    <%= form.label :name %>
+    <%= form.text_field :name, required: true %>
+  </div>
+
+  <%= form.submit list.persisted? ? "Save list" : "Create list", data: { intent: "accent", width: "full" } %>
+<% end %>

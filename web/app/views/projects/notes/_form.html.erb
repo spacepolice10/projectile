@@ -23,5 +23,12 @@
     </ul>
   <% end %>
 
+  <% if @lists.any? %>
+    <div data-container-size="sm" data-layout="column" data-gapped="sm">
+      <%= form.label :list_id, "List" %>
+      <%= form.collection_select :list_id, @lists, :id, :name, include_blank: "No list" %>
+    </div>
+  <% end %>
+
   <%= render "projects/notes/editor", form: form, field: :body %>
 <% end %>

@@ -1,0 +1,13 @@
+<% content_for(:title, "Edit list · #{@project.name} · Projectile") %>
+
+<main>
+  <%= render "form", project: @project, list: @list %>
+
+  <div data-container-size="sm">
+    <% items = @content_type.pluralize %>
+    <p>Deleting this list permanently deletes all of its <%= items %>.</p>
+    <%= button_to "Delete list and #{items}", polymorphic_path(content_list_route(@project, @content_type, @list)), method: :delete,
+          form: { data: { turbo_confirm: "Permanently delete this list and all of its #{items}? This cannot be undone." } },
+          data: { intent: "secondary" } %>
+  </div>
+</main>
