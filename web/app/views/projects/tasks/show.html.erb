@@ -1,14 +1,14 @@
 <% content_for(:title, "Task · #{@project.name} · Projectile") %>
 
 <main>
-  <article data-form class="task-detail" data-layout="column" data-gapped="md">
-    <header>
-      <h1>Task</h1>
-      <%= link_to project_tasks_path(@project), class: "task-action", aria: { label: "Close" } do %>
-        <%= icon "x" %>
-      <% end %>
-    </header>
+  <header data-page-header>
+    <%= link_to project_tasks_path(@project), class: "task-action", aria: { label: "Back to tasks" } do %>
+      <%= icon "arrow-left" %>
+    <% end %>
+    <h1>Task</h1>
+  </header>
 
+  <article class="task-detail" data-container-size="sm" data-layout="column" data-gapped="md">
     <div data-list-item>
       <%= render "projects/tasks/task_rail", project: @project, record: @record %>
     </div>

@@ -1,11 +1,11 @@
 <% content_for(:title, "Welcome · Projectile") %>
 
-<main>
-  <%= form_with model: @user, url: onboarding_path, method: :patch, data: { form: true, layout: "column", gapped: "md" } do |form| %>
-    <header>
-      <h1>What should we call you?</h1>
-    </header>
+<main data-layout="column" data-gapped="lg">
+  <header data-page-header>
+    <h1>What should we call you?</h1>
+  </header>
 
+  <%= form_with model: @user, url: onboarding_path, method: :patch, data: { container_size: "sm", layout: "column", gapped: "md" } do |form| %>
     <p>Welcome to Projectile. Add your name and, if you like, a photo. You can change these in your profile anytime.</p>
 
     <% if @user.errors.any? %>

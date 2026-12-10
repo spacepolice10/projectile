@@ -85,7 +85,7 @@ class TasksTest < ActionDispatch::SystemTestCase
     within "#tasks li[data-list-item]:first-child" do
       find("a.task-link", text: "Call dentist tomorrow").click
     end
-    assert_selector "article[data-form].task-detail h1", text: "Task"
+    assert_selector "header[data-page-header] h1", text: "Task"
     within "article.task-detail" do
       assert_selector "a.task-link", text: "Call dentist tomorrow"
       assert_selector "a.task-edit", visible: true

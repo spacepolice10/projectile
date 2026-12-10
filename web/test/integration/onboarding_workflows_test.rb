@@ -74,7 +74,7 @@ class OnboardingWorkflowsTest < ActionDispatch::IntegrationTest
     assert_equal "My desk", project.description.to_plain_text
     get edit_profile_path
     assert_response :success
-    assert_select "form[data-form][action=?]", profile_path do
+    assert_select "form[action=?]", profile_path do
       assert_select "input[name='user[name]'][value='Alex']"
       assert_select "input[name='user[avatar]']"
       assert_select "input[name='user[email_address]'][disabled][value='new@example.com']"
