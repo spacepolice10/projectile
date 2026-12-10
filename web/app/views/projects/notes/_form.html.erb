@@ -2,17 +2,18 @@
 <% close_path = record.persisted? ? project_note_path(project, record) : project_notes_path(project) %>
 <% submit_label = record.persisted? ? "Save note" : "Create note" %>
 
-<%= form_with model: note,
-      url: record.persisted? ? project_note_path(project, record) : project_notes_path(project),
-      method: record.persisted? ? :patch : :post,
-      data: { form: true, layout: "column", gapped: "md" } do |form| %>
-  <header>
-    <h1><%= heading %></h1>
-    <%= link_to close_path, class: "task-action", aria: { label: "Close" } do %>
-      <%= icon "x" %>
-    <% end %>
-  </header>
+<header data-page-header>
+  <%= link_to close_path, class: "task-action", aria: { label: record.persisted? ? "Back to note" : "Back to notes" } do %>
+    <%= icon "arrow-left" %>
+  <% end %>
+  <h1><%= heading %></h1>
+  <%= submit_tag submit_label, form: "note-form", data: { intent: "accent", size: "sm" } %>
+</header>
 
+<%= form_with model: note, id: "note-form",
+      url: close_path,
+      method: record.persisted? ? :patch : :post,
+      data: { layout: "column", gapped: "none" } do |form| %>
   <% errors = (record.errors.full_messages + note.errors.full_messages).uniq %>
   <% if errors.any? %>
     <ul role="alert">
@@ -22,9 +23,5 @@
     </ul>
   <% end %>
 
-  <div data-layout="column" data-gapped="sm">
-    <%= render "projects/notes/editor", form: form, field: :body %>
-  </div>
-
-  <%= form.submit submit_label, data: { intent: "accent", width: "full" } %>
+  <%= render "projects/notes/editor", form: form, field: :body %>
 <% end %>

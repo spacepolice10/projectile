@@ -1,12 +1,11 @@
 <% content_for(:title, "Enter code · Projectile") %>
 
-<main class="auth-background">
-  <%= render "shared/logo" %>
+<main data-layout="column" data-gapped="lg">
+  <header data-page-header>
+    <h1>Check your email</h1>
+  </header>
 
-  <%= form_with url: authentication_confirmation_path, data: { form: true, container_size: "xs", layout: "column", gapped: "md" } do |form| %>
-    <header>
-      <h1>Check your email</h1>
-    </header>
+  <%= form_with url: authentication_confirmation_path, data: { container_size: "xs", layout: "column", gapped: "md" } do |form| %>
 
     <p>If you have a Projectile account, you’ll receive a one-time sign-in code.</p>
 
@@ -14,8 +13,6 @@
       <%= form.label :code, "Sign-in code" %>
       <%= form.text_field :code, required: true, autofocus: true, autocomplete: "one-time-code", maxlength: AuthCode::CODE_LENGTH %>
     </div>
-
-    <hr>
 
     <div data-layout="column" data-gapped="sm">
       <%= form.submit "Verify code", data: { intent: "accent", width: "full" } %>

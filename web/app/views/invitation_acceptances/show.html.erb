@@ -1,9 +1,9 @@
-<main>
-  <section data-form data-layout="column" data-gapped="md">
-    <header>
-      <h1><%= @invitation.project.name %></h1>
-    </header>
+<main data-layout="column" data-gapped="lg">
+  <header data-page-header>
+    <h1><%= @invitation.project.name %></h1>
+  </header>
 
+  <section data-container-size="sm" data-layout="column" data-gapped="md">
     <% if @invitation.accepted? %>
       <p>You already joined <%= @invitation.project.name %>.</p>
       <%= link_to "Open project", @invitation.project, data: { intent: "accent", width: "full" } %>

@@ -1,14 +1,14 @@
 <% content_for(:title, "#{@note.name} · #{@project.name} · Projectile") %>
 
 <main>
-  <article data-form class="note-detail" data-layout="column" data-gapped="md">
-    <header>
-      <h1 class="utility-line-clamped"><%= @note.name %></h1>
-      <%= link_to project_notes_path(@project), class: "task-action", aria: { label: "Close" } do %>
-        <%= icon "x" %>
-      <% end %>
-    </header>
+  <header data-page-header>
+    <%= link_to project_notes_path(@project), class: "task-action", aria: { label: "Back to notes" } do %>
+      <%= icon "arrow-left" %>
+    <% end %>
+    <h1 class="utility-line-clamped"><%= @note.name %></h1>
+  </header>
 
+  <article class="note-detail" data-container-size="sm" data-layout="column" data-gapped="md">
     <div class="note-detail-body">
       <%= @note.body %>
     </div>

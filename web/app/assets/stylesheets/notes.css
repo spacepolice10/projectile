@@ -167,6 +167,10 @@
   }
 }
 
+#note-form {
+  flex: 1;
+}
+
 /* Unlayered override matching inputable.css: Lexxy ships unlayered toolbar and editor rules. */
 lexxy-editor.note-editor {
   --lexxy-color-ink: var(--color-invert-1);
@@ -183,7 +187,17 @@ lexxy-editor.note-editor {
   --lexxy-editor-padding: var(--space-v-2) var(--space-h);
   --lexxy-toolbar-button-size: 2rem;
 
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
   overflow: clip;
+
+  & .lexxy-editor__content {
+    flex: 1;
+  }
 }
 
 lexxy-editor.note-editor lexxy-toolbar {

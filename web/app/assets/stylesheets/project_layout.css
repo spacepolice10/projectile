@@ -125,13 +125,18 @@
       gap: var(--space-v-2);
     }
 
-    & > main:has(> [data-form]) {
-      min-block-size: 100%;
-      justify-content: safe center;
-    }
-
     & [data-container-size] {
       --layout-padding: 0;
+    }
+
+    &:has(> main > #note-form) {
+      --_content-padding-block: 0px;
+      --_content-padding-inline: 0px;
+
+      & > main {
+        min-block-size: 100%;
+        gap: 0;
+      }
     }
   }
 

@@ -2,17 +2,17 @@
 <% close_path = record.persisted? ? project_task_path(project, record) : project_tasks_path(project) %>
 <% submit_label = record.persisted? ? "Save task" : "Create task" %>
 
-<%= form_with model: task,
-      url: record.persisted? ? project_task_path(project, record) : project_tasks_path(project),
-      method: record.persisted? ? :patch : :post,
-      data: { form: true, layout: "column", gapped: "md" } do |form| %>
-  <header>
-    <h1><%= heading %></h1>
-    <%= link_to close_path, class: "task-action", aria: { label: "Close" } do %>
-      <%= icon "x" %>
-    <% end %>
-  </header>
+<header data-page-header>
+  <%= link_to close_path, class: "task-action", aria: { label: record.persisted? ? "Back to task" : "Back to tasks" } do %>
+    <%= icon "arrow-left" %>
+  <% end %>
+  <h1><%= heading %></h1>
+</header>
 
+<%= form_with model: task,
+      url: close_path,
+      method: record.persisted? ? :patch : :post,
+      data: { container_size: "sm", layout: "column", gapped: "md" } do |form| %>
   <% errors = (record.errors.full_messages + task.errors.full_messages).uniq %>
   <% if errors.any? %>
     <ul role="alert">

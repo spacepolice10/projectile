@@ -1,16 +1,16 @@
 <% content_for(:title, "Edit message · #{@project.name} · Projectile") %>
 
 <main>
+  <header data-page-header>
+    <%= link_to project_record_messages_path(@project, @record), class: "task-action", aria: { label: "Back to discussion" } do %>
+      <%= icon "arrow-left" %>
+    <% end %>
+    <h1>Edit message</h1>
+  </header>
+
   <%= form_with model: @message,
         url: project_record_message_path(@project, @record, @message),
-        data: { form: true, layout: "column", gapped: "md" } do |form| %>
-    <header>
-      <h1>Edit message</h1>
-      <%= link_to project_record_messages_path(@project, @record), class: "task-action", aria: { label: "Close" } do %>
-        <%= icon "x" %>
-      <% end %>
-    </header>
-
+        data: { container_size: "sm", layout: "column", gapped: "md" } do |form| %>
     <% if @message.errors.any? %>
       <ul role="alert">
         <% @message.errors.full_messages.each do |error| %>

@@ -1,11 +1,11 @@
-<%= form_with model: invitation, url: project_invitations_path(project), data: { form: true, layout: "column", gapped: "md" } do |form| %>
-  <header>
-    <h1>Invite someone</h1>
-    <%= link_to project_people_path(project), class: "task-action", aria: { label: "Close" } do %>
-      <%= icon "x" %>
-    <% end %>
-  </header>
+<header data-page-header>
+  <%= link_to project_people_path(project), class: "task-action", aria: { label: "Back to people" } do %>
+    <%= icon "arrow-left" %>
+  <% end %>
+  <h1>Invite someone</h1>
+</header>
 
+<%= form_with model: invitation, url: project_invitations_path(project), data: { container_size: "sm", layout: "column", gapped: "md" } do |form| %>
   <% if invitation.errors.any? %>
     <ul role="alert">
       <% invitation.errors.full_messages.each do |message| %>
