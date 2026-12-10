@@ -64,36 +64,6 @@
     translate: 0 -50%;
   }
 
-  .task-note-saving:not([hidden]) {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-h-half);
-    padding: var(--space-v-half) var(--space-h-half);
-    border: var(--border-subtle);
-    border-radius: var(--radius-full);
-    background: var(--color-1);
-    font-size: var(--font-size-xs);
-
-    &::before {
-      content: "";
-      inline-size: 0.85em;
-      block-size: 0.85em;
-      border: 1px solid currentColor;
-      border-inline-end-color: transparent;
-      border-radius: 50%;
-    }
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .task-note-saving::before {
-      animation: task-note-spin 800ms linear infinite;
-    }
-  }
-
-  @keyframes task-note-spin {
-    to { rotate: 1turn; }
-  }
-
   .task-rail {
     display: flex;
     align-items: center;
