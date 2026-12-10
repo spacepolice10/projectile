@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_074046) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_094843) do
   create_table "access_codes", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "code_digest", null: false
@@ -166,10 +166,27 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_074046) do
     t.index ["user_id"], name: "index_sessions_on_user_id"
   end
 
+  create_table "subtasks", force: :cascade do |t|
+    t.integer "tasklist_id", null: false
+    t.string "name", null: false
+    t.boolean "completed", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["tasklist_id"], name: "index_subtasks_on_tasklist_id"
+  end
+
+  create_table "tasklists", force: :cascade do |t|
+    t.integer "task_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["task_id"], name: "index_tasklists_on_task_id", unique: true
+  end
+
   create_table "tasks", force: :cascade do |t|
     t.boolean "completed", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.date "deadline"
   end
 
   create_table "users", force: :cascade do |t|
@@ -194,4 +211,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_074046) do
   add_foreign_key "records", "projects"
   add_foreign_key "records", "users"
   add_foreign_key "sessions", "users"
+  add_foreign_key "subtasks", "tasklists"
+  add_foreign_key "tasklists", "tasks"
 end

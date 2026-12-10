@@ -26,6 +26,8 @@
     <%= form.label :body, "Task" %>
     <%= form.rich_text_area :body, toolbar: false, attachments: false %>
 
+    <%= render "projects/tasks/details_fields", form: form %>
+
     <label>
       <%= form.check_box :completed %>
       Completed
