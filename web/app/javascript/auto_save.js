@@ -1,50 +1,71 @@
 export default class AutoSave {
   #saved
-  #latest
   #timer
+  #dirty = false
   #saving = false
+  #queuedSnapshot
 
-  constructor({ initialValue, save, onSave = () => {}, onStateChange = () => {}, delay = 500 }) {
-    this.#saved = this.#latest = initialValue
+  constructor({ snapshot, save, onSave = () => {}, onStateChange = () => {}, delay = 3000 }) {
+    this.snapshot = snapshot
     this.save = save
     this.onSave = onSave
     this.onStateChange = onStateChange
     this.delay = delay
+    this.#saved = snapshot()
   }
 
-  change(value) {
-    this.#latest = value
-    if (this.#latest === this.#saved && !this.#saving) this.onStateChange("idle")
+  change() {
+    this.#dirty = true
+    this.#queuedSnapshot = undefined
     this.#schedule()
   }
 
   async flush() {
     clearTimeout(this.#timer)
     this.#timer = null
-    if (this.#saving || this.#latest === this.#saved) return
+    if (!this.#dirty) return
 
-    const value = this.#latest
+    if (this.#saving) {
+      this.#queuedSnapshot ??= this.snapshot()
+      return
+    }
+
+    this.#dirty = false
+    const value = this.#queuedSnapshot ?? this.snapshot()
+    this.#queuedSnapshot = undefined
+    if (value === this.#saved) {
+      this.onStateChange("idle")
+      return
+    }
+
     this.#saving = true
     this.onStateChange("saving")
 
     let response
+    let saved = false
     try {
       response = await this.save(value)
       this.#saved = value
+      saved = true
     } catch {
-      this.onStateChange(this.#latest === this.#saved ? "idle" : "failed")
       return
     } finally {
+      const editedDuringSave = this.#dirty
       this.#saving = false
-      if (this.#latest !== value) this.#schedule()
+      this.#dirty = editedDuringSave || !saved
+      this.onStateChange(saved ? "idle" : "failed")
+
+      if (editedDuringSave) {
+        if (this.#queuedSnapshot !== undefined) this.flush()
+        else this.#schedule()
+      }
     }
 
-    this.onStateChange("idle")
     this.onSave(response)
   }
 
   #schedule() {
-    if (this.#saving || this.#timer || this.#latest === this.#saved) return
+    if (this.#saving || this.#timer) return
     this.#timer = setTimeout(() => this.flush(), this.delay)
   }
 }
