@@ -16,7 +16,7 @@ class Projects::Tasks::SubtasksController < ApplicationController
   end
 
   def create
-    @subtask = Tasklist.add_subtask(@task, subtask_params)
+    @subtask = Tasklist.create_subtask(task: @task, attributes: subtask_params)
 
     if @subtask.persisted?
       respond_to do |format|

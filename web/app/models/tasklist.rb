@@ -2,9 +2,9 @@ class Tasklist < ApplicationRecord
   belongs_to :task
   has_many :subtasks, -> { order(:id) }, inverse_of: :tasklist, dependent: :destroy
 
-  def self.add_subtask(task, attributes)
+  def self.create_subtask(task:, attributes:)
     task.with_lock do
-      find_or_initialize_by(task: task).subtasks.build(attributes).tap(&:save)
+      find_or_initialize_by(task:).subtasks.build(attributes).tap(&:save)
     end
   end
 end
