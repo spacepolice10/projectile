@@ -26,6 +26,12 @@ class ComposerTest < ActionDispatch::IntegrationTest
       post notes_path, params: { project_id: @project.id, composer: "1", note: { body: "A note" } }
     end
     assert_redirected_to project_notes_path(@project)
+
+    post notes_path, params: { project_id: @project.id, note: { body: "A follow-up note" } }, as: :json
+    assert_response :created
+    note = response.parsed_body
+    assert_equal @project.id, note["project_id"]
+    assert_equal project_note_url(@project, note["id"]), response.headers["Location"]
   end
 
   test "followers cannot select or create records in a project" do

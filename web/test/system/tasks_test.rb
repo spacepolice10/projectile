@@ -55,49 +55,52 @@ class TasksTest < ActionDispatch::SystemTestCase
     page.driver.browser.manage.add_cookie(name: "session_id", value: cookie_jar[:session_id])
 
     visit project_tasks_path(project)
-    assert_selector "#tasks-empty", text: "No tasks yet."
+    tasks = "#tasks_project_#{project.id}"
+    empty_state = "#tasks_empty_project_#{project.id}"
+    assert_selector empty_state, text: "No tasks yet."
 
     page.execute_script("window.__tasksPageMarker = 'same-document'")
 
     editor = find("form.task-composer .lexxy-editor__content")
     editor.click
     editor.send_keys("   ", :enter)
-    assert_selector "#tasks-empty", text: "No tasks yet."
-    assert_no_selector "#tasks li"
+    assert_selector empty_state, text: "No tasks yet."
+    assert_no_selector "#{tasks} li"
 
     editor.send_keys("Buy groceries", :enter)
-    assert_selector "#tasks li[data-list-item] a.task-link", text: "Buy groceries"
-    assert_selector "#tasks li[data-list-item] button.task-checkbox:not([disabled])"
-    assert_selector "#tasks li[data-list-item] button.task-favorite[aria-pressed='false']"
-    assert_no_selector "#tasks-empty"
+    assert_selector "#{tasks} li[data-list-item] a.task-link", text: "Buy groceries"
+    assert_selector "#{tasks} li[data-list-item] button.task-checkbox:not([disabled])"
+    assert_selector "#{tasks} li[data-list-item] button.task-favorite[aria-pressed='false']"
+    assert_no_selector empty_state
     assert_equal "same-document", page.evaluate_script("window.__tasksPageMarker")
 
     editor = find("form.task-composer .lexxy-editor__content")
     assert_equal "", editor.text.strip
 
     editor.send_keys("Call dentist", :enter)
-    assert_selector "#tasks li[data-list-item]", count: 2
-    assert_selector "#tasks li[data-list-item]:first-child a.task-link", text: "Call dentist"
+    assert_selector "#{tasks} li[data-list-item]", count: 2
+    first_task = "#{tasks} li[data-list-item]:first-child"
+    assert_selector "#{first_task} a.task-link", text: "Call dentist"
     assert_equal "same-document", page.evaluate_script("window.__tasksPageMarker")
 
-    within "#tasks li[data-list-item]:first-child" do
+    within first_task do
       find("button.task-checkbox").click
       assert_selector ".task-rail--completed button.task-checkbox--completed"
       find("button.task-checkbox").click
       assert_no_selector ".task-rail--completed"
 
-      page.execute_script("document.querySelector('#tasks li[data-list-item]:first-child .task-rail').dataset.sameRail = 'yes'")
+      page.execute_script("arguments[0].dataset.sameRail = 'yes'", find(".task-rail"))
       find("button.task-favorite").click
       assert_selector "button.task-favorite--active[aria-pressed='true']"
-      assert_equal "yes", page.evaluate_script("document.querySelector('#tasks li[data-list-item]:first-child .task-rail').dataset.sameRail")
+      assert_selector ".task-rail[data-same-rail='yes']"
       find("button.task-favorite").click
       assert_selector "button.task-favorite[aria-pressed='false']"
-      assert_equal "yes", page.evaluate_script("document.querySelector('#tasks li[data-list-item]:first-child .task-rail').dataset.sameRail")
+      assert_selector ".task-rail[data-same-rail='yes']"
 
-      height_before = page.evaluate_script("document.querySelector('#tasks li[data-list-item]:first-child').getBoundingClientRect().height")
+      height_before = page.evaluate_script("arguments[0].closest('li').getBoundingClientRect().height", find(".task-rail"))
       find("a.task-edit").click
       inline_editor = find("form.task-inline-edit .lexxy-editor__content")
-      height_editing = page.evaluate_script("document.querySelector('#tasks li[data-list-item]:first-child').getBoundingClientRect().height")
+      height_editing = page.evaluate_script("arguments[0].closest('li').getBoundingClientRect().height", inline_editor)
       assert_in_delta height_before, height_editing, 1
       inline_editor.click
       page.execute_script(<<~JS, inline_editor)
@@ -114,7 +117,7 @@ class TasksTest < ActionDispatch::SystemTestCase
     end
     assert_equal "same-document", page.evaluate_script("window.__tasksPageMarker")
 
-    within "#tasks li[data-list-item]:first-child" do
+    within first_task do
       find("a.task-link", text: "Call dentist tomorrow").click
     end
     assert_selector "header[data-page-header] h1", text: "Task"
