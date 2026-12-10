@@ -103,7 +103,7 @@ class TasksTest < ActionDispatch::SystemTestCase
     within "section[aria-label='Task details']" do
       find(".lexxy-editor__content").send_keys("Bring the insurance card")
       assert_selector "form.task-note-form[data-saved='true']", wait: 5
-      fill_in "Deadline", with: Date.new(2027, 2, 18)
+      find("input[aria-label='Deadline']").set(Date.new(2027, 2, 18))
       assert_selector "form[data-saved='true'] input[type=date]"
     end
 
@@ -115,7 +115,10 @@ class TasksTest < ActionDispatch::SystemTestCase
       find_field("Add a subtask…").send_keys("Check opening hours", :enter)
       assert_text "Check opening hours"
       within find("li", text: "Check opening hours") do
-        find("summary").click
+        click_link "Check opening hours"
+        find("input[aria-label='Subtask name']")
+        click_link "Cancel"
+        click_link "Check opening hours"
         input = find("input[aria-label='Subtask name']")
         input.set("Confirm opening hours")
         input.send_keys(:enter)
@@ -130,7 +133,7 @@ class TasksTest < ActionDispatch::SystemTestCase
 
     refresh
     assert_selector ".task-note-form .lexxy-editor__content", text: "Bring the insurance card"
-    assert_field "Deadline", with: "2027-02-18"
+    assert_selector "input[aria-label='Deadline'][value='2027-02-18']"
     assert_selector "button[aria-label='Reopen Find the office number']"
   end
 end

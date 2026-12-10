@@ -3,8 +3,7 @@
     <%= form_with model: task, url: project_task_path(project, record), method: :patch,
           data: { controller: "auto-save", action: "change->auto-save#saveNow submit->auto-save#saveNow:prevent turbo:before-visit@document->auto-save#flush",
                   layout: "column", gapped: "sm" } do |form| %>
-      <%= form.label :deadline %>
-      <%= form.date_field :deadline %>
+      <%= form.date_field :deadline, aria: { label: "Deadline" } %>
       <%= form.submit "Save deadline", data: { auto_save_target: "submit", intent: "secondary", size: "sm" } %>
       <button type="button" hidden data-auto-save-target="failure" data-action="auto-save#flush" data-intent="secondary" data-size="sm">Deadline not saved. Retry</button>
     <% end %>
@@ -20,7 +19,10 @@
     <% end %>
   <% else %>
     <% if task.deadline %>
-      <p><strong>Deadline:</strong> <time datetime="<%= task.deadline.iso8601 %>"><%= l(task.deadline, format: :long) %></time></p>
+      <p data-layout="flex">
+        <%= icon "calendar" %>
+        <time datetime="<%= task.deadline.iso8601 %>" aria-label="Deadline: <%= l(task.deadline, format: :long) %>"><%= l(task.deadline, format: :long) %></time>
+      </p>
     <% end %>
     <% if task.note.present? %>
       <div aria-label="Task note"><%= task.note %></div>

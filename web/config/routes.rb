@@ -18,7 +18,7 @@ Rails.application.routes.draw do
       resource :dashboard, only: :show
       resource :avatar, only: %i[ show destroy ]
       resources :tasks do
-        resources :subtasks, module: :tasks, only: %i[ show create update destroy ]
+        resources :subtasks, module: :tasks, only: %i[ show create edit update destroy ]
       end
       resources :notes
       resources :posts, only: %i[ index show create edit update destroy ]

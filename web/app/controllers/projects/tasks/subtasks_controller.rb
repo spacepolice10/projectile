@@ -4,17 +4,19 @@ class Projects::Tasks::SubtasksController < ApplicationController
   before_action :require_project_member
   before_action :set_task
   before_action -> { require_permission(:allowed_update_record?, @record) }, except: :show
-  before_action :set_subtask, only: %i[ show update destroy ]
+  before_action :set_subtask, only: %i[ show edit update destroy ]
 
   def show
     respond_to do |format|
-      format.html { redirect_to project_task_path(@project, @record, anchor: helpers.dom_id(@subtask)) }
+      format.html do
+        redirect_to project_task_path(@project, @record, anchor: helpers.dom_id(@subtask)) unless turbo_frame_request?
+      end
       format.json
     end
   end
 
   def create
-    @subtask = @task.add_subtask(subtask_params)
+    @subtask = Tasklist.add_subtask(@task, subtask_params)
 
     if @subtask.persisted?
       respond_to do |format|
@@ -28,6 +30,9 @@ class Projects::Tasks::SubtasksController < ApplicationController
     else
       render_invalid_subtask
     end
+  end
+
+  def edit
   end
 
   def update
@@ -67,7 +72,9 @@ class Projects::Tasks::SubtasksController < ApplicationController
 
     def render_invalid_subtask
       respond_to do |format|
-        format.html { render "projects/tasks/show", status: :unprocessable_entity }
+        format.html do
+          render(@subtask.new_record? ? "projects/tasks/show" : :edit, status: :unprocessable_entity)
+        end
         format.turbo_stream { render :invalid, status: :unprocessable_entity }
         format.json { render json: @subtask.errors, status: :unprocessable_entity }
       end

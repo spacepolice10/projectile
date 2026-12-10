@@ -45,7 +45,10 @@
   }
 
   .task-composer > input[type="text"] {
+    flex: 1;
+    min-inline-size: 0;
     min-block-size: 0;
+    padding: 0;
     border: 0;
     background: transparent;
     box-shadow: none;
@@ -272,6 +275,7 @@
 
   @media (pointer: coarse) {
     .task-composer,
+    .task-inline-edit,
     .task-rail {
       min-block-size: var(--coarse-target);
     }
@@ -310,6 +314,13 @@
   --lexxy-content-margin: 0;
   --lexxy-color-canvas: transparent;
 
+  &:focus-within {
+    outline: 0;
+    border-color: transparent;
+  }
+}
+
+.task-inline-edit :is(lexxy-editor, input[type="text"]) {
   flex: 1;
   min-inline-size: 0;
   min-block-size: 2rem;
@@ -317,11 +328,6 @@
   border-radius: var(--radius-sm);
   background-color: transparent;
   box-shadow: none;
-
-  &:focus-within {
-    outline: 0;
-    border-color: transparent;
-  }
 }
 
 .task-composer lexxy-editor .lexxy-editor__content {
@@ -333,11 +339,16 @@
   }
 }
 
-.task-inline-edit lexxy-editor .lexxy-editor__content {
+.task-inline-edit :is(.lexxy-editor__content, input[type="text"]) {
   font-size: var(--font-size-base-reading);
   line-height: var(--line-height-body);
 
   & > p {
     margin: 0;
   }
+}
+
+.task-inline-edit > input[type="text"] {
+  block-size: 2rem;
+  padding: 0.25rem;
 }

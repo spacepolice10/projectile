@@ -1,0 +1,10 @@
+<%= turbo_frame_tag dom_id(subtask, :rail) do %>
+  <%= form_with model: subtask, url: project_task_subtask_path(project, record, subtask),
+        namespace: dom_id(subtask), class: "task-inline-edit", data: { turbo: turbo_frame_request? } do |form| %>
+    <%= form.text_field :name, required: true, autofocus: true, aria: { label: "Subtask name" } %>
+    <div class="task-inline-edit-actions">
+      <%= form.submit "Save", data: { intent: "accent", size: "sm" } %>
+      <%= link_to "Cancel", project_task_subtask_path(project, record, subtask), data: { intent: "secondary", size: "sm", turbo: turbo_frame_request? } %>
+    </div>
+  <% end %>
+<% end %>

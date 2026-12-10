@@ -1,0 +1,34 @@
+<% path = project_task_subtask_path(project, record, subtask) %>
+
+<%= turbo_frame_tag dom_id(subtask, :rail) do %>
+  <div class="<%= class_names("task-rail", "task-rail--completed": subtask.completed?) %>">
+    <div class="task-actions">
+      <% if editable %>
+        <%= button_to path, method: :patch, params: { subtask: { completed: !subtask.completed? } },
+              form_class: "task-checkbox-form",
+              class: class_names("task-action task-checkbox", "task-checkbox--completed": subtask.completed?),
+              aria: { label: subtask.completed? ? "Reopen #{subtask.name}" : "Complete #{subtask.name}" } do %>
+          <%= icon subtask.completed? ? "square-check" : "square" %>
+        <% end %>
+      <% else %>
+        <button type="button"
+                class="<%= class_names("task-action task-checkbox", "task-checkbox--completed": subtask.completed?) %>"
+                disabled aria-label="<%= subtask.completed? ? "Completed" : "Open" %>">
+          <%= icon subtask.completed? ? "square-check" : "square" %>
+        </button>
+      <% end %>
+    </div>
+
+    <% if editable %>
+      <%= link_to edit_project_task_subtask_path(project, record, subtask), class: "task-link" do %>
+        <p class="task-body"><%= subtask.name %></p>
+      <% end %>
+      <%= button_to path, method: :delete, form_class: "task-actions", class: "task-action",
+            aria: { label: "Remove #{subtask.name}" } do %>
+        <%= icon "trash" %>
+      <% end %>
+    <% else %>
+      <div class="task-link"><p class="task-body"><%= subtask.name %></p></div>
+    <% end %>
+  </div>
+<% end %>
