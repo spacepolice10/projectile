@@ -14,6 +14,10 @@ export default class AutoSave {
     this.#saved = snapshot()
   }
 
+  get hasUnsavedChanges() {
+    return this.#dirty || this.#saving
+  }
+
   change() {
     this.#dirty = true
     this.#queuedSnapshot = undefined
