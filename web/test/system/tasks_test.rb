@@ -13,6 +13,38 @@ Capybara::Selenium::Driver::ChromeDriver.prepend(CapybaraChromeStorageReset)
 class TasksTest < ActionDispatch::SystemTestCase
   driven_by :selenium, using: :headless_chrome, screen_size: [ 1200, 900 ]
 
+  test "deleting a task list warns before removing its tasks" do
+    owner = users(:one)
+    project = owner.projects.create!(name: "Workspace")
+    visit new_authentication_path
+    cookie_jar = ActionDispatch::TestRequest.create.cookie_jar
+    cookie_jar.signed[:session_id] = owner.sessions.create!.id
+    page.driver.browser.manage.add_cookie(name: "session_id", value: cookie_jar[:session_id])
+
+    visit project_tasks_path(project)
+    click_link "New list"
+    fill_in "Name", with: "Launch"
+    click_button "Create list"
+    assert_selector "h1", text: "Launch"
+
+    editor = find("form.task-composer .lexxy-editor__content")
+    editor.click
+    editor.send_keys("Ship release", :enter)
+    assert_selector "ul[id^='tasks_list_'] .task-link", text: "Ship release"
+    click_link "Edit list"
+
+    warning = /Permanently delete this list and all of its tasks/
+    dismiss_confirm(warning) { click_button "Delete list and tasks" }
+    find("a[aria-label='Back to list']").click
+    assert_selector "ul[id^='tasks_list_'] .task-link", text: "Ship release"
+
+    click_link "Edit list"
+    accept_confirm(warning) { click_button "Delete list and tasks" }
+    assert_current_path project_tasks_path(project)
+    assert_no_link "Launch"
+    assert_no_selector ".task-link", text: "Ship release"
+  end
+
   test "adding tasks with enter updates the list via turbo without reloading" do
     owner = users(:one)
     project = owner.projects.create!(name: "Workspace")

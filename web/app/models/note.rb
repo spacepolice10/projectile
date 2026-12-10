@@ -1,5 +1,6 @@
 class Note < ApplicationRecord
   include Recordable
+  include Listable
 
   has_rich_text :body
 

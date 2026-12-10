@@ -28,6 +28,11 @@
 
     <%= render "projects/tasks/details_fields", form: form %>
 
+    <% if @lists.any? %>
+      <%= form.label :list_id, "List" %>
+      <%= form.collection_select :list_id, @lists, :id, :name, include_blank: "No list" %>
+    <% end %>
+
     <label>
       <%= form.check_box :completed %>
       Completed

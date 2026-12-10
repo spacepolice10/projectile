@@ -83,6 +83,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_094843) do
     t.index ["user_id"], name: "index_favorites_on_user_id"
   end
 
+  create_table "lists", force: :cascade do |t|
+    t.integer "project_id", null: false
+    t.string "name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "content_type", default: "task", null: false
+    t.index ["project_id"], name: "index_lists_on_project_id"
+    t.check_constraint "content_type IN ('task', 'note')", name: "lists_content_type_check"
+  end
+
   create_table "messages", force: :cascade do |t|
     t.string "discussable_type", null: false
     t.integer "discussable_id", null: false
@@ -96,6 +106,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_094843) do
   create_table "notes", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "list_id"
+    t.index ["list_id"], name: "index_notes_on_list_id"
   end
 
   create_table "posts", force: :cascade do |t|
@@ -187,6 +199,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_094843) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.date "deadline"
+    t.integer "list_id"
+    t.index ["list_id"], name: "index_tasks_on_list_id"
   end
 
   create_table "users", force: :cascade do |t|
@@ -202,7 +216,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_094843) do
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "favorites", "users"
+  add_foreign_key "lists", "projects"
   add_foreign_key "messages", "users"
+  add_foreign_key "notes", "lists"
   add_foreign_key "project_invitations", "projects"
   add_foreign_key "project_invitations", "users", column: "inviter_id"
   add_foreign_key "project_memberships", "projects"
@@ -213,4 +229,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_094843) do
   add_foreign_key "sessions", "users"
   add_foreign_key "subtasks", "tasklists"
   add_foreign_key "tasklists", "tasks"
+  add_foreign_key "tasks", "lists"
 end

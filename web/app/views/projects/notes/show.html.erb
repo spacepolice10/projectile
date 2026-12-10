@@ -14,6 +14,9 @@
     </div>
 
     <div class="note-detail-rows">
+      <% if @note.list %>
+        <%= link_to "List: #{@note.list.name}", project_note_list_path(@project, @note.list), class: "note-detail-row" %>
+      <% end %>
       <%= link_to project_record_messages_path(@project, @record), class: "note-detail-row" do %>
         <%= icon "message" %>
         <span>Discussion</span>

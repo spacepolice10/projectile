@@ -3,19 +3,40 @@ class Projects::NotesController < ApplicationController
 
   before_action :require_project_member
   require_project_permission :allowed_create_record?, only: %i[ new create ]
+  before_action :set_lists, only: %i[ new create edit update ]
   before_action :set_record, only: %i[ show edit update destroy ]
   before_action -> { require_permission(:allowed_update_record?, @record) }, only: %i[ edit update ]
   before_action -> { require_permission(:allowed_destroy_record?, @record) }, only: :destroy
 
   def index
-    set_record_page @project.records.notes
+    if request.format.json? || (request.format.turbo_stream? && params[:page].present?)
+      set_record_page @project.records.notes
+    else
+      set_lists
+      if @lists.any?
+        @records = @project.records.notes
+          .includes(:favorites, user: :avatar_attachment, recordable: :rich_text_body)
+          .order(created_at: :desc, id: :desc)
+        @records_by_list = @records.group_by { |record| record.note.list_id }
+      else
+        set_record_page @project.records.notes
+        @records_by_list = { nil => @page.records.to_a }
+      end
+    end
+
+    respond_to do |format|
+      format.turbo_stream if params[:page].present?
+      format.html
+      format.json
+    end
   end
 
   def show
   end
 
   def new
-    @note = Note.new
+    list = @lists.find(params[:list_id]) if params[:list_id].present?
+    @note = Note.new(list: list)
     @record = @project.records.new(user: Current.user, recordable: @note)
   end
 
@@ -34,7 +55,7 @@ class Projects::NotesController < ApplicationController
     else
       respond_to do |format|
         format.html { render :new, status: :unprocessable_entity }
-        format.json { render json: @record.errors, status: :unprocessable_entity }
+        format.json { render json: { errors: @note.errors.to_hash.presence || @record.errors.to_hash }, status: :unprocessable_entity }
       end
     end
   end
@@ -51,7 +72,7 @@ class Projects::NotesController < ApplicationController
     else
       respond_to do |format|
         format.html { render :edit, status: :unprocessable_entity }
-        format.json { render json: @note.errors, status: :unprocessable_entity }
+        format.json { render json: { errors: @note.errors.to_hash }, status: :unprocessable_entity }
       end
     end
   end
@@ -65,12 +86,16 @@ class Projects::NotesController < ApplicationController
   end
 
   private
+    def set_lists
+      @lists = @project.lists.note.order(:id)
+    end
+
     def set_record
       @record = @project.records.notes.find(params[:id])
       @note = @record.note
     end
 
     def note_params
-      params.expect(note: [ :body ])
+      params.expect(note: %i[ body list_id ])
     end
 end
