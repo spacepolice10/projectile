@@ -16,6 +16,6 @@
 
   <ul id="<%= dom_id(record, :subtasks) %>" data-list role="list">
     <%= render partial: "projects/tasks/subtasks/subtask", collection: task.subtasks,
-          locals: { project: project, record: record, editable: editable, invalid_subtask: invalid_subtask } %>
+          locals: { project: project, record: record, editable: editable } %>
   </ul>
 </section>

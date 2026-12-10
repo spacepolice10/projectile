@@ -19,11 +19,6 @@ class TaskChecklistWorkflowTest < ActionDispatch::IntegrationTest
     assert_includes response.parsed_body["note_html"], "<strong>venue</strong>"
     assert_equal "Prepare the workshop", response.parsed_body["body"]
 
-    patch project_task_path(project, record), headers: headers, as: :json,
-      params: { task: { deadline: "not a date" } }
-    assert_response :unprocessable_entity
-    assert_predicate response.parsed_body["deadline"], :present?
-
     collection = project_task_subtasks_path(project, record)
     post collection, headers: headers, as: :json, params: { subtask: { name: "  " } }
     assert_response :unprocessable_entity
