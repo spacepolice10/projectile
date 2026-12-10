@@ -95,20 +95,42 @@ class TasksTest < ActionDispatch::SystemTestCase
       assert_selector "button.task-favorite--active[aria-pressed='true']"
     end
 
+    page.execute_script(<<~JS)
+      window.__taskDetailMarker = 'same-document'
+      document.addEventListener('auto-save:saved', ({ target }) => target.dataset.saved = 'true')
+    JS
+
     within "section[aria-label='Task details']" do
-      editor = find(".lexxy-editor__content")
-      editor.send_keys("Bring the insurance card")
-      page.execute_script("arguments[0].dataset.unsavedNote = 'true'", editor)
-      click_button "Save details"
-      assert_no_selector "[data-unsaved-note]"
-      assert_selector ".lexxy-editor__content", text: "Bring the insurance card"
+      find(".lexxy-editor__content").send_keys("Bring the insurance card")
+      assert_selector "form.task-note-form[data-saved='true']"
+      fill_in "Deadline", with: Date.new(2027, 2, 18)
+      assert_selector "form[data-saved='true'] input[type=date]"
     end
 
     within "#subtasks" do
-      fill_in "New subtask", with: "Find the office number"
-      click_button "Add subtask"
+      find_field("Add a subtask…").send_keys("Find the office number", :enter)
+      assert_selector "button[aria-label='Complete Find the office number']"
+      assert_field "Add a subtask…", with: ""
+      assert_selector "input[aria-label='Add a subtask']:focus"
+      find_field("Add a subtask…").send_keys("Check opening hours", :enter)
+      assert_text "Check opening hours"
+      within find("li", text: "Check opening hours") do
+        find("summary").click
+        input = find("input[aria-label='Subtask name']")
+        input.set("Confirm opening hours")
+        input.send_keys(:enter)
+      end
+      assert_text "Confirm opening hours"
       find("button[aria-label='Complete Find the office number']").click
       assert_selector "button[aria-label='Reopen Find the office number']"
+      find("button[aria-label='Remove Confirm opening hours']").click
+      assert_no_text "Confirm opening hours"
     end
+    assert_equal "same-document", page.evaluate_script("window.__taskDetailMarker")
+
+    refresh
+    assert_selector ".task-note-form .lexxy-editor__content", text: "Bring the insurance card"
+    assert_field "Deadline", with: "2027-02-18"
+    assert_selector "button[aria-label='Reopen Find the office number']"
   end
 end

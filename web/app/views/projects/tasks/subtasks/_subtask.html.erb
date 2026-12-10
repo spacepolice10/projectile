@@ -25,11 +25,10 @@
 
   <% if editable %>
     <%= tag.details open: edit_failed do %>
-      <summary class="task-rail">Rename <%= subtask.name %></summary>
+      <summary class="task-rail" aria-label="Rename <%= subtask.name %>"><%= icon "pencil" %> Rename</summary>
       <%= form_with model: edit_failed ? invalid_subtask : subtask, url: path, namespace: dom_id(subtask),
             class: "task-rail" do |form| %>
         <%= form.text_field :name, required: true, aria: { label: "Subtask name" } %>
-        <%= form.submit "Save name", data: { intent: "secondary", size: "sm" } %>
       <% end %>
     <% end %>
   <% end %>

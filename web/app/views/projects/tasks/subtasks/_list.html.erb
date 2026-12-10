@@ -1,28 +1,21 @@
-<section id="subtasks" aria-labelledby="subtasks-heading" data-layout="column" data-gapped="sm">
-  <h2 id="subtasks-heading">Subtasks</h2>
-
-  <% if invalid_subtask&.errors&.any? %>
-    <ul role="alert">
-      <% invalid_subtask.errors.full_messages.each do |message| %>
-        <li><%= message %></li>
-      <% end %>
-    </ul>
-  <% end %>
-
-  <% if task.subtasks.load.any? %>
-    <ul data-list role="list">
-      <%= render partial: "projects/tasks/subtasks/subtask", collection: task.subtasks,
-            locals: { project: project, record: record, editable: editable, invalid_subtask: invalid_subtask } %>
-    </ul>
-  <% else %>
-    <p>No subtasks yet.</p>
-  <% end %>
+<section id="subtasks" aria-label="Subtasks" data-layout="column" data-gapped="sm">
+  <div id="<%= dom_id(record, :subtask_errors) %>" aria-live="polite">
+    <%= render "projects/tasks/subtasks/errors", subtask: invalid_subtask %>
+  </div>
 
   <% if editable %>
     <%= form_with model: invalid_subtask&.new_record? ? invalid_subtask : Subtask.new,
-          url: project_task_subtasks_path(project, record), data: { layout: "column", gapped: "sm" } do |form| %>
-      <%= form.text_field :name, required: true, placeholder: "New subtask", aria: { label: "New subtask" } %>
-      <%= form.submit "Add subtask", data: { intent: "secondary", size: "sm" } %>
+          url: project_task_subtasks_path(project, record), class: "task-composer",
+          data: { controller: "task-composer",
+                  action: "turbo:submit-start->task-composer#remember turbo:submit-end->task-composer#reset" } do |form| %>
+      <span class="task-composer-icon" aria-hidden="true"><%= icon "plus" %></span>
+      <%= form.text_field :name, required: true, placeholder: "Add a subtask…", aria: { label: "Add a subtask" },
+            data: { task_composer_target: "editor", action: "keydown->task-composer#submitOnEnter" } %>
     <% end %>
   <% end %>
+
+  <ul id="<%= dom_id(record, :subtasks) %>" data-list role="list">
+    <%= render partial: "projects/tasks/subtasks/subtask", collection: task.subtasks,
+          locals: { project: project, record: record, editable: editable, invalid_subtask: invalid_subtask } %>
+  </ul>
 </section>

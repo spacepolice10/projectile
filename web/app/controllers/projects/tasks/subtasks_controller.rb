@@ -19,6 +19,7 @@ class Projects::Tasks::SubtasksController < ApplicationController
     if @subtask.persisted?
       respond_to do |format|
         format.html { redirect_to project_task_path(@project, @record, anchor: "subtasks"), status: :see_other }
+        format.turbo_stream
         format.json do
           response.set_header("Location", project_task_subtask_url(@project, @record, @subtask))
           render :show, status: :created
@@ -33,6 +34,7 @@ class Projects::Tasks::SubtasksController < ApplicationController
     if @subtask.update(subtask_params)
       respond_to do |format|
         format.html { redirect_to project_task_path(@project, @record, anchor: helpers.dom_id(@subtask)), status: :see_other }
+        format.turbo_stream
         format.json { render :show }
       end
     else
@@ -44,6 +46,7 @@ class Projects::Tasks::SubtasksController < ApplicationController
     @subtask.destroy!
     respond_to do |format|
       format.html { redirect_to project_task_path(@project, @record, anchor: "subtasks"), status: :see_other }
+      format.turbo_stream
       format.json { head :no_content }
     end
   end
@@ -65,6 +68,7 @@ class Projects::Tasks::SubtasksController < ApplicationController
     def render_invalid_subtask
       respond_to do |format|
         format.html { render "projects/tasks/show", status: :unprocessable_entity }
+        format.turbo_stream { render :invalid, status: :unprocessable_entity }
         format.json { render json: @subtask.errors, status: :unprocessable_entity }
       end
     end

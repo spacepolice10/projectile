@@ -47,7 +47,9 @@ without a session cookie do not need a CSRF token.
 
 - Set or clear a task's optional `task.deadline` with a `YYYY-MM-DD` string or
   `null`. Task details accept an optional rich-text `task.note`, separate from
-  `task.body`, and return `note`, `note_html`, and a `subtasks` array.
+  `task.body`, and return `note`, `note_html`, and a `subtasks` array. Send
+  `Prefer: return=minimal` on task updates to receive an empty `200` response
+  instead of a new copy of the task; validation errors still return JSON.
 - Subtask writes accept `subtask.name` (plain text) and `subtask.completed`
   (boolean, default `false`). The first subtask creates the task's checklist.
   Anyone who can view the task can read its subtasks; editing the checklist
