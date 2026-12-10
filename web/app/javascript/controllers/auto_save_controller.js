@@ -34,6 +34,17 @@ export default class extends Controller {
     this.queue.flush()
   }
 
+  warnIfUnsaved(event) {
+    if (!this.queue.hasUnsavedChanges) return
+
+    if (event.type === "beforeunload") {
+      event.preventDefault()
+      event.returnValue = true
+    } else if (!window.confirm("Some changes aren’t saved. Leave anyway?")) {
+      event.preventDefault()
+    }
+  }
+
   snapshot() {
     return new URLSearchParams(new FormData(this.element)).toString()
   }

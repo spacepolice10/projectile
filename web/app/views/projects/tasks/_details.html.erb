@@ -9,7 +9,7 @@
     <% end %>
 
     <%= form_with model: task, url: project_task_path(project, record), method: :patch, class: "task-note-form",
-          data: { controller: "auto-save", action: "lexxy:change->auto-save#queueSave focusout->auto-save#flush submit->auto-save#saveNow:prevent turbo:before-visit@document->auto-save#flush turbo:before-cache@document->auto-save#flush" } do |form| %>
+          data: { controller: "auto-save", action: "lexxy:change->auto-save#queueSave focusout->auto-save#flush submit->auto-save#saveNow:prevent turbo:before-visit@document->auto-save#flush turbo:before-visit@document->auto-save#warnIfUnsaved beforeunload@window->auto-save#warnIfUnsaved turbo:before-cache@document->auto-save#flush" } do |form| %>
       <%= form.rich_text_area :note, toolbar: false, attachments: false, rows: 3,
             placeholder: "Add a short note…", aria: { label: "Task note" } %>
       <div class="task-note-status" aria-live="polite">
