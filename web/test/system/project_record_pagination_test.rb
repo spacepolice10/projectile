@@ -4,7 +4,7 @@ require "action_dispatch/system_test_case"
 class ProjectRecordPaginationTest < ActionDispatch::SystemTestCase
   driven_by :selenium, using: :headless_chrome, screen_size: [ 1200, 900 ]
 
-  test "members load older dashboard posts, tasks, and notes without leaving the list" do
+  test "scrolling loads older dashboard posts, tasks, and notes without leaving the list" do
     owner = users(:one)
     project = owner.projects.create!(name: "Paged workspace")
 
@@ -26,12 +26,14 @@ class ProjectRecordPaginationTest < ActionDispatch::SystemTestCase
       visit path
       assert_selector "##{list_id} > li", count: 15
       assert_no_selector "#record_#{records.first.id}"
-      next_page = find_link("Load more…")[:href]
-      click_link "Load more…"
+      link = find_link("Load more…")
+      next_page = link[:href]
+      assert_operator page.evaluate_script("arguments[0].getBoundingClientRect().top - window.innerHeight", link), :>, 0
+      scroll_to link
 
       if type == Post
         assert_selector "#posts > li", count: 45
-        click_link "Load more…"
+        scroll_to find_link("Load more…", href: project_posts_path(project, page: 3))
       end
 
       assert_selector "##{list_id} > li", count: records.size
