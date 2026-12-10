@@ -14,7 +14,6 @@
       <%= form.rich_text_area :note, toolbar: false, attachments: false, rows: 3,
             placeholder: "Add a short note…", aria: { label: "Task note" } %>
       <div class="task-note-status" aria-live="polite">
-        <span class="task-note-saving" hidden data-auto-save-target="saving">Saving…</span>
         <button type="button" hidden data-auto-save-target="failure" data-action="auto-save#flush" data-intent="secondary" data-size="sm">Note not saved. Retry</button>
       </div>
       <%= form.submit "Save note", data: { auto_save_target: "submit", intent: "secondary", size: "sm" } %>

@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 import AutoSave from "auto_save"
 
 export default class extends Controller {
-  static targets = [ "saving", "failure", "submit" ]
+  static targets = [ "failure", "submit" ]
   static values = { delay: Number }
 
   connect() {
@@ -54,7 +54,6 @@ export default class extends Controller {
   }
 
   showState(state) {
-    if (this.hasSavingTarget) this.savingTarget.hidden = state !== "saving"
     if (this.hasFailureTarget) this.failureTarget.hidden = state !== "failed"
   }
 }
