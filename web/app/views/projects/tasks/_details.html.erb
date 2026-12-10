@@ -1,19 +1,19 @@
 <section data-layout="column" data-gapped="sm" aria-label="Task details">
   <% if editable %>
     <%= form_with model: task, url: project_task_path(project, record), method: :patch,
-          data: { controller: "auto-save", action: "change->auto-save#saveNow submit->auto-save#saveNow:prevent turbo:before-visit@document->auto-save#flush",
+          data: { controller: "auto-save", action: "change->auto-save#save submit->auto-save#save:prevent turbo:before-visit@document->auto-save#saveImmediately",
                   layout: "column", gapped: "sm" } do |form| %>
       <%= form.date_field :deadline, aria: { label: "Deadline" } %>
       <%= form.submit "Save deadline", data: { auto_save_target: "submit", intent: "secondary", size: "sm" } %>
-      <button type="button" hidden data-auto-save-target="failure" data-action="auto-save#flush" data-intent="secondary" data-size="sm">Deadline not saved. Retry</button>
+      <button type="button" hidden data-auto-save-target="failure" data-action="auto-save#saveImmediately" data-intent="secondary" data-size="sm">Deadline not saved. Retry</button>
     <% end %>
 
     <%= form_with model: task, url: project_task_path(project, record), method: :patch, class: "task-note-form",
-          data: { controller: "auto-save", action: "lexxy:change->auto-save#scheduleSave focusout->auto-save#flush submit->auto-save#saveNow:prevent turbo:before-visit@document->auto-save#flush turbo:before-visit@document->auto-save#warnIfUnsaved beforeunload@window->auto-save#warnIfUnsaved turbo:before-cache@document->auto-save#flush" } do |form| %>
+          data: { controller: "auto-save", action: "lexxy:change->auto-save#scheduleSave focusout->auto-save#saveImmediately submit->auto-save#save:prevent turbo:before-visit@document->auto-save#saveImmediately turbo:before-visit@document->auto-save#warnIfUnsaved beforeunload@window->auto-save#warnIfUnsaved turbo:before-cache@document->auto-save#saveImmediately" } do |form| %>
       <%= form.rich_text_area :note, toolbar: false, attachments: false, rows: 3,
             placeholder: "Add a short note…", aria: { label: "Task note" } %>
       <div class="task-note-status" aria-live="polite">
-        <button type="button" hidden data-auto-save-target="failure" data-action="auto-save#flush" data-intent="secondary" data-size="sm">Note not saved. Retry</button>
+        <button type="button" hidden data-auto-save-target="failure" data-action="auto-save#saveImmediately" data-intent="secondary" data-size="sm">Note not saved. Retry</button>
       </div>
       <%= form.submit "Save note", data: { auto_save_target: "submit", intent: "secondary", size: "sm" } %>
     <% end %>

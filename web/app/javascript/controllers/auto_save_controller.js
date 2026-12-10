@@ -9,7 +9,7 @@ export default class extends Controller {
     this.autosave = new AutoSave({
       snapshot: () => this.snapshot(),
       delay: this.hasDelayValue ? this.delayValue : undefined,
-      save: (body) => this.save(body),
+      save: (body) => this.persist(body),
       onSave: (response) => this.dispatch("saved", { detail: { response } }),
       onStateChange: (state) => this.showState(state)
     })
@@ -18,20 +18,20 @@ export default class extends Controller {
   }
 
   disconnect() {
-    this.flush()
+    this.saveImmediately()
   }
 
   scheduleSave() {
     this.autosave.change()
   }
 
-  saveNow() {
+  save() {
     this.scheduleSave()
-    this.flush()
+    this.saveImmediately()
   }
 
-  flush() {
-    this.autosave.flush()
+  saveImmediately() {
+    this.autosave.saveImmediately()
   }
 
   warnIfUnsaved(event) {
@@ -49,7 +49,7 @@ export default class extends Controller {
     return new URLSearchParams(new FormData(this.element)).toString()
   }
 
-  async save(body) {
+  async persist(body) {
     const response = await fetch(this.element.action, {
       method: this.element.method,
       headers: {

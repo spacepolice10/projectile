@@ -24,7 +24,7 @@ export default class AutoSave {
     this.#schedule()
   }
 
-  async flush() {
+  async saveImmediately() {
     clearTimeout(this.#timer)
     this.#timer = null
     if (!this.#dirty) return
@@ -60,7 +60,7 @@ export default class AutoSave {
       this.onStateChange(saved ? "idle" : "failed")
 
       if (editedDuringSave) {
-        if (this.#pendingSnapshot !== undefined) this.flush()
+        if (this.#pendingSnapshot !== undefined) this.saveImmediately()
         else this.#schedule()
       }
     }
@@ -70,6 +70,6 @@ export default class AutoSave {
 
   #schedule() {
     if (this.#saving || this.#timer) return
-    this.#timer = setTimeout(() => this.flush(), this.delay)
+    this.#timer = setTimeout(() => this.saveImmediately(), this.delay)
   }
 }
