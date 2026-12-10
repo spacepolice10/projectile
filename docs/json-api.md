@@ -14,6 +14,7 @@ without a session cookie do not need a CSRF token.
 | Profile | `GET/PATCH /profile` | Current user profile |
 | Projects | `GET /`, `GET/POST /projects`, `GET/PATCH/DELETE /projects/:id` | Project objects (`201` + `Location`) or `204` |
 | Tasks | `GET/POST /projects/:project_id/tasks`, `GET/PATCH/DELETE /projects/:project_id/tasks/:id` | Task objects (`201` + `Location`) or `204` |
+| Subtasks | `POST /projects/:project_id/tasks/:task_id/subtasks`, `GET/PATCH/DELETE /projects/:project_id/tasks/:task_id/subtasks/:id` | Subtask objects (`201` + `Location` on create) or `204` |
 | Notes | `GET/POST /projects/:project_id/notes`, `GET/PATCH/DELETE /projects/:project_id/notes/:id` | Note objects (`201` + `Location`) or `204` |
 | Posts | `GET/POST /projects/:project_id/posts`, `GET/PATCH/DELETE /projects/:project_id/posts/:id` | Post objects (`201` + `Location`) or `204` |
 | Messages | `GET/POST /projects/:project_id/records/:record_id/messages`, `PATCH/DELETE .../messages/:id` | Message objects or `204` |
@@ -41,6 +42,17 @@ without a session cookie do not need a CSRF token.
   - `403 Forbidden` when lacking project permission or when onboarding is incomplete.
   - `404 Not Found` when a record is missing or not visible to the caller.
   - `422 Unprocessable Entity` with attribute-keyed arrays of messages on validation errors.
+
+## Task details and subtasks
+
+- Set or clear a task's optional `task.deadline` with a `YYYY-MM-DD` string or
+  `null`. Task details accept an optional rich-text `task.note`, separate from
+  `task.body`, and return `note`, `note_html`, and a `subtasks` array.
+- Subtask writes accept `subtask.name` (plain text) and `subtask.completed`
+  (boolean, default `false`). The first subtask creates the task's checklist.
+  Anyone who can view the task can read its subtasks; editing the checklist
+  requires permission to update the parent task. Completing a subtask does not
+  change the parent task's completion status.
 
 ## Routes that remain HTML or asset-only
 

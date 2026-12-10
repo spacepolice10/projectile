@@ -94,5 +94,21 @@ class TasksTest < ActionDispatch::SystemTestCase
       find("button.task-favorite").click
       assert_selector "button.task-favorite--active[aria-pressed='true']"
     end
+
+    within "section[aria-label='Task details']" do
+      editor = find(".lexxy-editor__content")
+      editor.send_keys("Bring the insurance card")
+      page.execute_script("arguments[0].dataset.unsavedNote = 'true'", editor)
+      click_button "Save details"
+      assert_no_selector "[data-unsaved-note]"
+      assert_selector ".lexxy-editor__content", text: "Bring the insurance card"
+    end
+
+    within "#subtasks" do
+      fill_in "New subtask", with: "Find the office number"
+      click_button "Add subtask"
+      find("button[aria-label='Complete Find the office number']").click
+      assert_selector "button[aria-label='Reopen Find the office number']"
+    end
   end
 end

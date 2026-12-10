@@ -1,0 +1,36 @@
+<% edit_failed = invalid_subtask&.id == subtask.id && invalid_subtask.errors.any? %>
+<% path = project_task_subtask_path(project, record, subtask) %>
+
+<li id="<%= dom_id(subtask) %>" data-list-item>
+  <div class="<%= class_names("task-rail", "task-rail--completed": subtask.completed?) %>">
+    <% if editable %>
+      <%= button_to path, method: :patch, params: { subtask: { completed: !subtask.completed? } },
+            form_class: "task-checkbox-form",
+            class: class_names("task-action task-checkbox", "task-checkbox--completed": subtask.completed?),
+            aria: { label: subtask.completed? ? "Reopen #{subtask.name}" : "Complete #{subtask.name}" } do %>
+        <%= icon subtask.completed? ? "square-check" : "square" %>
+      <% end %>
+    <% else %>
+      <span class="task-action" role="img" aria-label="<%= subtask.completed? ? "Completed" : "Open" %>">
+        <%= icon subtask.completed? ? "square-check" : "square" %>
+      </span>
+    <% end %>
+    <span class="task-body"><%= subtask.name %></span>
+    <% if editable %>
+      <%= button_to path, method: :delete, class: "task-action", aria: { label: "Remove #{subtask.name}" } do %>
+        <%= icon "trash" %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <% if editable %>
+    <%= tag.details open: edit_failed do %>
+      <summary class="task-rail">Rename <%= subtask.name %></summary>
+      <%= form_with model: edit_failed ? invalid_subtask : subtask, url: path, namespace: dom_id(subtask),
+            class: "task-rail" do |form| %>
+        <%= form.text_field :name, required: true, aria: { label: "Subtask name" } %>
+        <%= form.submit "Save name", data: { intent: "secondary", size: "sm" } %>
+      <% end %>
+    <% end %>
+  <% end %>
+</li>

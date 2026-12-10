@@ -1,0 +1,28 @@
+<section id="subtasks" aria-labelledby="subtasks-heading" data-layout="column" data-gapped="sm">
+  <h2 id="subtasks-heading">Subtasks</h2>
+
+  <% if invalid_subtask&.errors&.any? %>
+    <ul role="alert">
+      <% invalid_subtask.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <% if task.subtasks.load.any? %>
+    <ul data-list role="list">
+      <%= render partial: "projects/tasks/subtasks/subtask", collection: task.subtasks,
+            locals: { project: project, record: record, editable: editable, invalid_subtask: invalid_subtask } %>
+    </ul>
+  <% else %>
+    <p>No subtasks yet.</p>
+  <% end %>
+
+  <% if editable %>
+    <%= form_with model: invalid_subtask&.new_record? ? invalid_subtask : Subtask.new,
+          url: project_task_subtasks_path(project, record), data: { layout: "column", gapped: "sm" } do |form| %>
+      <%= form.text_field :name, required: true, placeholder: "New subtask", aria: { label: "New subtask" } %>
+      <%= form.submit "Add subtask", data: { intent: "secondary", size: "sm" } %>
+    <% end %>
+  <% end %>
+</section>

@@ -17,7 +17,9 @@ Rails.application.routes.draw do
     scope module: :projects do
       resource :dashboard, only: :show
       resource :avatar, only: %i[ show destroy ]
-      resources :tasks
+      resources :tasks do
+        resources :subtasks, module: :tasks, only: %i[ show create update destroy ]
+      end
       resources :notes
       resources :posts, only: %i[ index show create edit update destroy ]
       resources :people, only: :index

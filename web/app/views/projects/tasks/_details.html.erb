@@ -1,0 +1,16 @@
+<section data-layout="column" data-gapped="sm" aria-label="Task details">
+  <% if editable %>
+    <%= form_with model: task, url: project_task_path(project, record), method: :patch,
+          data: { layout: "column", gapped: "sm" } do |form| %>
+      <%= render "projects/tasks/details_fields", form: form %>
+      <%= form.submit "Save details", data: { intent: "secondary", size: "sm" } %>
+    <% end %>
+  <% else %>
+    <% if task.deadline %>
+      <p><strong>Deadline:</strong> <time datetime="<%= task.deadline.iso8601 %>"><%= l(task.deadline, format: :long) %></time></p>
+    <% end %>
+    <% if task.note.present? %>
+      <div><strong>Task note</strong><%= task.note %></div>
+    <% end %>
+  <% end %>
+</section>

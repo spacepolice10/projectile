@@ -1,4 +1,5 @@
 <% content_for(:title, "Task · #{@project.name} · Projectile") %>
+<% editable = current_project_membership.allowed_update_record?(@record) %>
 
 <main>
   <header data-page-header>
@@ -12,6 +13,9 @@
     <div data-list-item>
       <%= render "projects/tasks/task_rail", project: @project, record: @record %>
     </div>
+
+    <%= render "projects/tasks/details", project: @project, record: @record, task: @task, editable: editable %>
+    <%= render "projects/tasks/subtasks/list", project: @project, record: @record, task: @task, editable: editable, invalid_subtask: @subtask %>
 
     <div class="task-detail-links">
       <%= link_to project_record_messages_path(@project, @record), class: "task-detail-link" do %>

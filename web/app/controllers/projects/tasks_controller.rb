@@ -41,7 +41,7 @@ class Projects::TasksController < ApplicationController
       respond_to do |format|
         format.turbo_stream { head :unprocessable_entity }
         format.html { render :new, status: :unprocessable_entity }
-        format.json { render json: @record.errors, status: :unprocessable_entity }
+        format.json { render json: @record.errors.to_hash.merge(@task.errors.to_hash), status: :unprocessable_entity }
       end
     end
   end
@@ -80,6 +80,6 @@ class Projects::TasksController < ApplicationController
     end
 
     def task_params
-      params.expect(task: %i[ body completed ])
+      params.expect(task: %i[ body completed deadline note ])
     end
 end
