@@ -19,6 +19,7 @@ without a session cookie do not need a CSRF token.
 | Subtasks | `GET/POST /projects/:project_id/tasks/:task_id/subtasks`, `GET/PATCH/DELETE /projects/:project_id/tasks/:task_id/subtasks/:id` | Subtask list, subtask objects (`201` + `Location` on create), or `204` |
 | Notes | `GET/POST /projects/:project_id/notes`, `GET/PATCH/DELETE /projects/:project_id/notes/:id` | Note objects (`201` + `Location`) or `204` |
 | Posts | `GET/POST /projects/:project_id/posts`, `GET/PATCH/DELETE /projects/:project_id/posts/:id` | Post objects (`201` + `Location`) or `204` |
+| Quick add | `POST /tasks`, `POST /notes` | Task or note object (`201` + `Location`) |
 | Messages | `GET/POST /projects/:project_id/records/:record_id/messages`, `PATCH/DELETE .../messages/:id` | Message objects or `204` |
 | People & Memberships | `GET /projects/:project_id/people`, `PATCH/DELETE /projects/:project_id/memberships/:id` | Membership list, updated membership, or `204` |
 | Invitations | `GET/POST /projects/:project_id/invitations`, `DELETE /projects/:project_id/invitations/:id` | Pending invitations list, created invitation, or `204` |
@@ -74,11 +75,19 @@ Moves preserve the item's URL and discussion.
 List, task, and note validation errors return `422` with
 `{ "errors": { "attribute": ["message"] } }`.
 
+## Quick add
+
+`POST /tasks` and `POST /notes` accept `project_id` alongside the existing
+`task` or `note` object. The caller must be allowed to create records in that
+project. The response has the same shape and canonical item URL as a create
+request to the project-scoped task or note route.
+
 ## Routes that remain HTML or asset-only
 
 | Routes | Reason |
 | --- | --- |
 | `/authentication`, `/authentication/confirmation`, `/onboarding` | Registration and onboarding are web-only; generate an access code in the web UI for CLI/TUI/agent use. |
+| `/composer/task`, `/composer/note` | HTML quick-add forms. Submit to `POST /tasks` or `POST /notes` from JSON clients instead. |
 | `*/new`, `*/edit` | HTML form screens. Use the corresponding JSON read or write route. |
 | `/users/:id/avatar`, `/projects/:id/avatar` | Image/SVG assets referenced by `avatar_url` in JSON payloads. |
 | `/up` | Health check endpoint. |
