@@ -11,3 +11,4 @@ json.updated_at project.updated_at
 json.url project_url(project)
 json.tasks_url project_tasks_url(project)
 json.notes_url project_notes_url(project)
+json.posts_url project_posts_url(project)

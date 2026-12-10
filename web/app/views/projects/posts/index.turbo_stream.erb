@@ -1,0 +1,4 @@
+<%= render layout: "shared/append_page", locals: { list_id: "posts", page: @page,
+      next_path: ->(page) { project_posts_path(@project, page: page) } } do %>
+  <%= render "projects/posts/page", project: @project, page: @page, message_counts: @post_message_counts %>
+<% end %>

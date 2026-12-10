@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_082005) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_074046) do
   create_table "access_codes", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "code_digest", null: false
@@ -151,6 +151,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_082005) do
     t.integer "recordable_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["project_id", "recordable_type", "created_at", "id"], name: "index_records_for_project_pagination"
     t.index ["project_id"], name: "index_records_on_project_id"
     t.index ["recordable_type", "recordable_id"], name: "index_records_on_recordable", unique: true
     t.index ["user_id"], name: "index_records_on_user_id"

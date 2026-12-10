@@ -15,6 +15,7 @@ without a session cookie do not need a CSRF token.
 | Projects | `GET /`, `GET/POST /projects`, `GET/PATCH/DELETE /projects/:id` | Project objects (`201` + `Location`) or `204` |
 | Tasks | `GET/POST /projects/:project_id/tasks`, `GET/PATCH/DELETE /projects/:project_id/tasks/:id` | Task objects (`201` + `Location`) or `204` |
 | Notes | `GET/POST /projects/:project_id/notes`, `GET/PATCH/DELETE /projects/:project_id/notes/:id` | Note objects (`201` + `Location`) or `204` |
+| Posts | `GET/POST /projects/:project_id/posts`, `GET/PATCH/DELETE /projects/:project_id/posts/:id` | Post objects (`201` + `Location`) or `204` |
 | Messages | `GET/POST /projects/:project_id/records/:record_id/messages`, `PATCH/DELETE .../messages/:id` | Message objects or `204` |
 | People & Memberships | `GET /projects/:project_id/people`, `PATCH/DELETE /projects/:project_id/memberships/:id` | Membership list, updated membership, or `204` |
 | Invitations | `GET/POST /projects/:project_id/invitations`, `DELETE /projects/:project_id/invitations/:id` | Pending invitations list, created invitation, or `204` |
@@ -23,7 +24,14 @@ without a session cookie do not need a CSRF token.
 
 ## Conventions
 
-- **Collections** return plain JSON arrays.
+- **Collections** return plain JSON arrays. Task, note, and post collections are
+  paginated newest first and return 15 records on the first page, then up to 30,
+  50, and 100 per subsequent page. Follow the `Link` response header with
+  `rel="next"` until it is absent; keep sending `Accept: application/json` if
+  the URL has no `.json` suffix. `X-Total-Count` is the number of records in the
+  collection, not the current page size. These are offset-based pages, so items
+  can shift between pages if the collection changes while you browse.
+  Discussions are not paginated.
 - **Rich text** fields expose plain text in `body` / `description` and HTML in
   `body_html` / `description_html`.
 - **Embedded users** expose only `{ id, name, avatar_url }`. `email_address` is

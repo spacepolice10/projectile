@@ -16,6 +16,7 @@ gem "turbo-rails"
 gem "stimulus-rails"
 # Build JSON APIs with ease [https://github.com/rails/jbuilder]
 gem "jbuilder"
+gem "geared_pagination", "~> 1.2"
 # Use Lexxy for Action Text rich-text fields.
 gem "lexxy", "~> 1.0.4"
 

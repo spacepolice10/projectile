@@ -1,0 +1,6 @@
+<% if page.before_last? %>
+  <div id="<%= list_id %>-next-page">
+    <%= link_to "Load more…", next_path.call(page.next_param), rel: "next",
+          data: { turbo_stream: true, intent: "secondary", size: "sm" } %>
+  </div>
+<% end %>

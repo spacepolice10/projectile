@@ -53,7 +53,7 @@
     </header>
 
     <nav aria-label="Project" data-layout="column" data-gapped="xs">
-      <% dashboard_section = current_page?(project_path(project)) || current_page?(project_dashboard_path(project)) || (controller_path == "projects/messages" && @record&.recordable_name == "post") %>
+      <% dashboard_section = current_page?(project_path(project)) || current_page?(project_dashboard_path(project)) || controller_path == "projects/posts" || (controller_path == "projects/messages" && @record&.recordable_name == "post") %>
       <% task_section = controller_path == "projects/tasks" || (controller_path == "projects/messages" && @record&.recordable_name == "task") %>
       <% note_section = controller_path == "projects/notes" || (controller_path == "projects/messages" && @record&.recordable_name == "note") %>
       <% [["Dashboard", "dashboard", project_dashboard_path(project), dashboard_section],
