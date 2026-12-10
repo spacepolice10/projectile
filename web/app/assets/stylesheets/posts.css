@@ -78,14 +78,12 @@
     padding-block: var(--_composer-padding);
     padding-inline: var(--space-h-half);
     border: 1px solid light-dark(
-      oklch(0.18 0.012 80 / 0.2),
-      oklch(0 0 none / 0.6)
+      oklch(0.18 0.012 80 / 0.12),
+      oklch(1 0 none / 0.1)
     );
     border-radius: var(--_composer-radius);
     background-color: var(--_composer-surface);
-    box-shadow:
-      inset 0 1px 2px light-dark(oklch(0.18 0.012 80 / 0.1), oklch(0 0 none / 0.45)),
-      0 1px 0 light-dark(oklch(1 0 none / 0.85), oklch(1 0 none / 0.08));
+    box-shadow: 0 2px 8px -3px light-dark(oklch(0.18 0.012 80 / 0.1), oklch(0 0 none / 0.28));
 
     &:focus-within {
       outline: var(--ring);
@@ -139,7 +137,7 @@
     display: flex;
     align-items: flex-start;
     gap: var(--space-h-half);
-    padding-block: var(--space-v);
+    padding-block: var(--space-v-half);
     padding-inline: var(--space-h-half);
   }
 

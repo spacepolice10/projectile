@@ -1,3 +1,12 @@
 <main>
-  <%= render "form", project: @project %>
+  <header data-page-header>
+    <%= link_to projects_path, data: { intent: "secondary", size: "sm" }, aria: { label: "Back to projects" } do %>
+      <%= icon "arrow-left" %>
+    <% end %>
+    <h1>Create new project</h1>
+  </header>
+
+  <div data-container-size="sm" data-layout="column" data-gapped="md">
+    <%= render "form", project: @project %>
+  </div>
 </main>

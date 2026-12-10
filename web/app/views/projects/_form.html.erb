@@ -1,15 +1,6 @@
-<% heading = local_assigns.fetch(:heading) { project.persisted? ? "Edit project" : "Create new project" } %>
-<% close_path = local_assigns.fetch(:close_path) { project.persisted? ? project_path(project) : projects_path } %>
 <% submit_label = local_assigns.fetch(:submit_label) { project.persisted? ? "Save project" : "Create project" } %>
 
-<%= form_with model: project, data: { form: true, layout: "column", gapped: "md" } do |form| %>
-  <header>
-    <h1><%= heading %></h1>
-    <%= link_to close_path, data: { intent: "secondary", size: "sm" }, aria: { label: "Close" } do %>
-      <%= icon "x" %>
-    <% end %>
-  </header>
-
+<%= form_with model: project, data: { layout: "column", gapped: "md" } do |form| %>
   <% if project.errors.any? %>
     <ul role="alert">
       <% project.errors.full_messages.each do |message| %>

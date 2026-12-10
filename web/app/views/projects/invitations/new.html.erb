@@ -1,3 +1,12 @@
 <main>
-  <%= render "form", project: @project, invitation: @invitation %>
+  <header data-page-header>
+    <%= link_to project_people_path(@project), data: { intent: "secondary", size: "sm" }, aria: { label: "Back to people" } do %>
+      <%= icon "arrow-left" %>
+    <% end %>
+    <h1>Invite someone</h1>
+  </header>
+
+  <div data-container-size="sm" data-layout="column" data-gapped="md">
+    <%= render "form", project: @project, invitation: @invitation %>
+  </div>
 </main>

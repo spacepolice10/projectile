@@ -1,6 +1,15 @@
 <main>
-  <%= render "form", project: @project %>
-  <% if current_project_membership&.allowed_destroy_project? %>
-    <%= button_to "Delete project", @project, method: :delete, form: { data: { layout: "column", horizontally_centered: true, turbo_confirm: "Delete this project?" } }, data: { intent: "danger" } %>
-  <% end %>
+  <header data-page-header>
+    <%= link_to project_path(@project), data: { intent: "secondary", size: "sm" }, aria: { label: "Back to #{@project.name}" } do %>
+      <%= icon "arrow-left" %>
+    <% end %>
+    <h1>Edit project</h1>
+  </header>
+
+  <div data-container-size="sm" data-layout="column" data-gapped="md">
+    <%= render "form", project: @project %>
+    <% if current_project_membership&.allowed_destroy_project? %>
+      <%= button_to "Delete project", @project, method: :delete, form: { data: { layout: "column", horizontally_centered: true, turbo_confirm: "Delete this project?" } }, data: { intent: "danger" } %>
+    <% end %>
+  </div>
 </main>

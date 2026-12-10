@@ -1,8 +1,25 @@
 @layer components {
   .project-layout {
+    --_stage-inset: 1rem;
+    --_stage-inset-block-start: max(var(--_stage-inset), env(safe-area-inset-top, 0px));
+    --_stage-inset-block-end: max(var(--_stage-inset), env(safe-area-inset-bottom, 0px));
+    --_stage-inset-inline-start: max(var(--_stage-inset), env(safe-area-inset-left, 0px));
+    --_stage-inset-inline-end: max(var(--_stage-inset), env(safe-area-inset-right, 0px));
+    --_card-radius: 0.5rem;
+
+    position: relative;
     display: grid;
     grid-template-columns: 20rem minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
     block-size: 100dvh;
+    padding-block: var(--_stage-inset-block-start) var(--_stage-inset-block-end);
+    padding-inline: var(--_stage-inset-inline-start) var(--_stage-inset-inline-end);
+    gap: var(--_stage-inset);
+  }
+
+  html:has(.project-layout) {
+    background: var(--color-canvas);
+    color-scheme: dark;
   }
 
   .project-sidebar {
@@ -10,13 +27,19 @@
     overflow: clip;
     position: sticky;
     inset-block-start: 0;
-    align-self: start;
+    align-self: stretch;
     display: grid;
     grid-template-columns: max-content minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr) auto;
+    min-block-size: 0;
     block-size: 100%;
-    background: var(--background-linen-cloth);
-    border-inline-end: var(--border-subtle);
+    border: 1px solid oklch(1 0 none / 0.08);
+    border-radius: var(--_card-radius);
+    background-color: var(--color-1);
+    box-shadow:
+      inset 0 1px 0 oklch(1 0 none / 0.06),
+      0 1px 1px oklch(0 0 none / 0.35),
+      0 12px 28px -16px oklch(0 0 none / 0.55);
   }
 
   .project-sidebar-heading {
@@ -24,8 +47,8 @@
     justify-content: space-between;
     padding-block: var(--space-v);
     padding-inline: var(--space-h-half);
-    background-color: var(--color-1);
-    border-block-end: var(--border-subtle);
+    background-color: transparent;
+    border: 0;
   }
 
   .project-rail {
@@ -93,29 +116,69 @@
   }
 
   .project-content {
-    --_content-padding-block: var(--space-v-4);
-    --_content-padding-inline: var(--space-h-2);
+    --_content-padding-block: var(--space-v);
+    --_content-padding-inline: var(--space-h-half);
 
     min-inline-size: 0;
+    min-block-size: 0;
     block-size: 100%;
     overflow: auto;
     overscroll-behavior: contain;
     padding-block: var(--_content-padding-block);
     padding-inline: var(--_content-padding-inline);
+    border: 1px solid oklch(1 0 none / 0.08);
+    border-radius: var(--_card-radius);
+    background: var(--background-linen-cloth);
+    box-shadow:
+      0 1px 1px oklch(0 0 none / 0.35),
+      0 18px 40px -16px oklch(0 0 none / 0.55);
+    isolation: isolate;
 
     & > main {
       display: flex;
       flex-direction: column;
-      gap: var(--space-v-2);
-    }
-
-    & > main:has(> [data-form]) {
-      min-block-size: 100%;
-      justify-content: safe center;
+      gap: var(--space-v);
     }
 
     & [data-container-size] {
       --layout-padding: 0;
+    }
+  }
+
+  @media (width > 40rem) {
+    .project-layout {
+      gap: 0;
+      isolation: isolate;
+    }
+
+    .project-layout::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset-block: var(--_stage-inset-block-start) var(--_stage-inset-block-end);
+      inset-inline: var(--_stage-inset-inline-start) var(--_stage-inset-inline-end);
+      border-radius: var(--_card-radius);
+      box-shadow:
+        0 1px 1px oklch(0 0 none / 0.35),
+        0 18px 40px -16px oklch(0 0 none / 0.55);
+      pointer-events: none;
+    }
+
+    .project-layout > .project-sidebar {
+      border-start-end-radius: 0;
+      border-end-end-radius: 0;
+      border-inline-end: 0;
+      box-shadow: none;
+    }
+
+    .project-layout > .project-content {
+      border-start-start-radius: 0;
+      border-end-start-radius: 0;
+      box-shadow: none;
+    }
+
+    .project-layout [data-page-header] > a[aria-label] {
+      display: none;
     }
   }
 
@@ -130,8 +193,132 @@
     }
 
     .project-content {
-      --_content-padding-block: var(--space-v-2);
-      --_content-padding-inline: var(--space-h);
+      --_content-padding-block: var(--space-v-half);
+      --_content-padding-inline: var(--space-v-half);
+    }
+
+    .project-sidebar {
+      view-transition-name: project-rail;
+    }
+
+    .project-content {
+      view-transition-name: project-card;
+    }
+
+    .project-layout[data-mobile-view="content"] > .project-content {
+      position: absolute;
+      z-index: 1;
+      inset-block: var(--_stage-inset-block-start) var(--_stage-inset-block-end);
+      inset-inline: var(--_stage-inset-inline-start) var(--_stage-inset-inline-end);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      :root {
+        --_card-slide: calc(100vw + 4rem);
+        --_stack-scale: 0.84;
+        --_sheet-duration: 480ms;
+      }
+
+      :root:dir(rtl) {
+        --_card-slide: calc(-100vw - 4rem);
+      }
+
+      @keyframes shell-fade-out {
+        from { opacity: 1; }
+        to { opacity: 0; }
+      }
+
+      @keyframes shell-fade-in {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+
+      @keyframes sheet-enter-from-end {
+        from { translate: var(--_card-slide) 0; }
+        to { translate: 0 0; }
+      }
+
+      @keyframes sheet-leave-to-end {
+        from { translate: 0 0; }
+        to { translate: var(--_card-slide) 0; }
+      }
+
+      @keyframes stack-recede {
+        0% { scale: 1; }
+        50% { scale: var(--_stack-scale); }
+        100% { scale: var(--_stack-scale); }
+      }
+
+      @keyframes stack-restore {
+        0% { scale: var(--_stack-scale); }
+        50% { scale: var(--_stack-scale); }
+        100% { scale: 1; }
+      }
+
+      ::view-transition {
+        background-color: var(--color-canvas);
+      }
+
+      ::view-transition-group(root),
+      ::view-transition-old(root),
+      ::view-transition-new(root),
+      ::view-transition-group(project-rail),
+      ::view-transition-group(project-card) {
+        animation: none;
+        mix-blend-mode: normal;
+      }
+
+      ::view-transition-group(project-rail),
+      ::view-transition-image-pair(project-rail) {
+        z-index: 1;
+        overflow: visible;
+      }
+
+      ::view-transition-group(project-card),
+      ::view-transition-image-pair(project-card) {
+        z-index: 2;
+        overflow: visible;
+      }
+
+      html:not([data-visit-direction="back"]):not([data-visit-direction="replace"])::view-transition-old(project-rail),
+      html:not([data-visit-direction="back"]):not([data-visit-direction="replace"])::view-transition-old(project-card) {
+        overflow: clip;
+        border-radius: 0.5rem;
+        mix-blend-mode: normal;
+        opacity: 1;
+        animation: stack-recede var(--_sheet-duration) linear both;
+      }
+
+      html:not([data-visit-direction="back"]):not([data-visit-direction="replace"])::view-transition-new(project-card) {
+        z-index: 1;
+        mix-blend-mode: normal;
+        animation: sheet-enter-from-end var(--_sheet-duration) linear both;
+      }
+
+      html[data-visit-direction="back"]::view-transition-old(project-card) {
+        z-index: 1;
+        mix-blend-mode: normal;
+        animation: sheet-leave-to-end var(--_sheet-duration) linear both;
+      }
+
+      html[data-visit-direction="back"]::view-transition-new(project-rail),
+      html[data-visit-direction="back"]::view-transition-new(project-card) {
+        overflow: clip;
+        border-radius: 0.5rem;
+        mix-blend-mode: normal;
+        opacity: 1;
+        animation: stack-restore var(--_sheet-duration) linear both;
+      }
+
+      html[data-visit-direction="replace"]::view-transition-old(project-card) {
+        mix-blend-mode: normal;
+        animation: shell-fade-out 200ms var(--ease-out) both;
+      }
+
+      html[data-visit-direction="replace"]::view-transition-new(project-card) {
+        mix-blend-mode: normal;
+        animation: shell-fade-in 200ms var(--ease-out) both;
+      }
     }
   }
 }

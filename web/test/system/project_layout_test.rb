@@ -18,11 +18,20 @@ class ProjectLayoutTest < ActionDispatch::SystemTestCase
   test "the aside owns its dialog while project pages remain independent" do
     owner = users(:one)
     project = owner.projects.create!(name: "Workspace")
+    record = project.records.create!(user: owner, recordable: Post.new(body: "<p>Hello from the desk</p>"))
     page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [ { name: "prefers-reduced-motion", value: "reduce" } ])
     visit new_authentication_path
     cookie_jar = ActionDispatch::TestRequest.create.cookie_jar
     cookie_jar.signed[:session_id] = owner.sessions.create!.id
     page.driver.browser.manage.add_cookie(name: "session_id", value: cookie_jar[:session_id])
+    visit project_path(project)
+    click_link "Tasks"
+    assert_selector ".project-sidebar"
+    assert_selector ".project-content h1", text: "Tasks"
+    assert_no_selector "header[data-page-header] > a[aria-label]", visible: :visible
+    click_link "Notes"
+    assert_selector ".project-sidebar"
+    assert_selector ".project-content h1", text: "Notes"
     visit project_path(project)
 
     within ".project-sidebar" do
@@ -45,8 +54,8 @@ class ProjectLayoutTest < ActionDispatch::SystemTestCase
 
     within(".project-sidebar") { find("button[aria-label='Open']").click }
     assert_selector "dialog[open]"
-    within(".project-content") { find("a[aria-label='All projects']").click }
-    assert_current_path projects_path
+    within(".project-content") { find("a[aria-label='Discussion']").click }
+    assert_current_path project_record_messages_path(project, record)
     assert_no_selector "dialog[open]"
 
     page.current_window.resize_to(390, 844)

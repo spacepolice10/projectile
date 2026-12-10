@@ -77,7 +77,8 @@ class TasksTest < ActionDispatch::SystemTestCase
     within "#tasks li[data-list-item]:first-child" do
       find("a.task-more").click
     end
-    assert_selector "article[data-form].task-detail h1", text: "Task"
+    assert_selector "header[data-page-header] h1", text: "Task"
+    assert_selector "header[data-page-header] a[aria-label='Back to tasks']", visible: :all
     within "article.task-detail" do
       assert_selector "a.task-link", text: "Call dentist tomorrow"
       assert_no_selector "a.task-more", visible: true

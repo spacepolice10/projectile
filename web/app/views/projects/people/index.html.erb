@@ -4,7 +4,7 @@
 <main>
   <%= render "projects/people/header", project: @project %>
 
-  <div data-container-size="sm" data-layout="column" data-gapped="md">
+  <div data-container-size="full" data-layout="column" data-gapped="sm">
     <%= render "projects/people/tabs", project: @project, pending_invitations_number: @pending_invitations_number %>
 
     <ul data-list role="list">
