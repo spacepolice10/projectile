@@ -15,6 +15,6 @@ class WebhookIntakesController < ApplicationController
     response.set_header("Location", location)
     render json: { id: record.id, project_id: record.project_id, type: record.recordable_type.downcase }, status: :created
   rescue ActiveRecord::RecordInvalid => e
-    render json: e.record.errors, status: :unprocessable_entity
+    render json: { errors: e.record.errors.to_hash }, status: :unprocessable_entity
   end
 end

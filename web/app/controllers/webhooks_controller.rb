@@ -3,10 +3,10 @@ class WebhooksController < ApplicationController
 
   def index
     @webhooks = Current.user.webhooks.includes(:project).order(created_at: :desc)
-    respond_to do |format|
-      format.html
-      format.json { render json: @webhooks.as_json(only: %i[ id name project_id code_prefix active created_at ]) }
-    end
+    @creatable_project_ids = Project.creatable_records_by(Current.user)
+      .where(id: @webhooks.map(&:project_id))
+      .pluck(:id)
+      .to_set
   end
 
   def new
@@ -19,12 +19,12 @@ class WebhooksController < ApplicationController
       response.headers["Cache-Control"] = "no-store"
       respond_to do |format|
         format.html { render :create, status: :created }
-        format.json { render json: { id: @webhook.id, url: webhook_intake_url(@webhook.code) }, status: :created }
+        format.json { render :create, status: :created }
       end
     else
       respond_to do |format|
         format.html { render :new, status: :unprocessable_entity }
-        format.json { render json: @webhook.errors, status: :unprocessable_entity }
+        format.json { render json: { errors: @webhook.errors.to_hash }, status: :unprocessable_entity }
       end
     end
   end
@@ -39,6 +39,6 @@ class WebhooksController < ApplicationController
 
   private
     def set_projects
-      @projects = Project.created_by(Current.user).or(Project.contributed_by(Current.user)).order(:name)
+      @projects = Project.creatable_records_by(Current.user).order(:name)
     end
 end

@@ -5,7 +5,7 @@
     <% @webhooks.each do |webhook| %>
       <li>
         <strong><%= webhook.name %></strong>
-        <% if webhook.allowed_create_record? %>
+        <% if @creatable_project_ids.include?(webhook.project_id) %>
           <%= webhook.project.name %>
         <% end %>
         <code><%= webhook.code_prefix %>…</code>

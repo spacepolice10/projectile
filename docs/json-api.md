@@ -11,6 +11,8 @@ without a session cookie do not need a CSRF token.
 | Purpose | Routes | Response |
 | --- | --- | --- |
 | Access codes | `GET/POST /access_codes`, `DELETE /access_codes/:id`, `GET /access_codes/current` | List, one-time secret (`Cache-Control: no-store`), `204`, or current metadata |
+| Webhooks | `GET/POST /webhooks`, `DELETE /webhooks/:id` | Webhook list, one-time `intake_url` (`Cache-Control: no-store`), or `204` |
+| Incoming webhooks | `POST /webhooks/:code` | Created task or note summary (`201` + `Location`), authenticated by webhook code |
 | Profile | `GET/PATCH /profile` | Current user profile |
 | Projects | `GET /`, `GET/POST /projects`, `GET/PATCH/DELETE /projects/:id` | Project objects (`201` + `Location`) or `204` |
 | Task lists | `GET/POST /projects/:project_id/tasks/lists`, `GET/PATCH/DELETE /projects/:project_id/tasks/lists/:id` | List objects (`201` + `Location`), list detail with `tasks`, or `204` |
@@ -81,6 +83,15 @@ List, task, and note validation errors return `422` with
 `task` or `note` object. The caller must be allowed to create records in that
 project. The response has the same shape and canonical item URL as a create
 request to the project-scoped task or note route.
+
+## Incoming webhooks
+
+Create a project-scoped webhook with `POST /webhooks` (`{ "webhook": { "name": "...", "project_id": 1 } }`)
+to receive a one-time `intake_url` (`Cache-Control: no-store`). External senders
+can `POST` JSON (`{ "type": "task" | "note", "body": "Plain text" }`) directly
+to `POST /webhooks/:code` without a session or bearer token. The webhook
+inherits its creator's current project permission and returns `403` if their
+permission to create records is revoked.
 
 ## Routes that remain HTML or asset-only
 
