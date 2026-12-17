@@ -12,10 +12,6 @@
   </header>
 
   <div data-container-size="sm" data-layout="column" data-gapped="md">
-    <% if @content_type == "task" %>
-      <%= render "projects/tasks/collection", project: @project, records: @records, list: @list %>
-    <% else %>
-      <%= render "projects/notes/collection", project: @project, records: @records, list: @list %>
-    <% end %>
+    <%= render List::COLLECTION_PARTIALS.fetch(@content_type), project: @project, records: @records, list: @list %>
   </div>
 </main>

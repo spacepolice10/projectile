@@ -17,7 +17,7 @@ class Projects::NotesController < ApplicationController
         @records = @project.records.notes
           .includes(:favorites, user: :avatar_attachment, recordable: :rich_text_body)
           .order(created_at: :desc, id: :desc)
-        @records_by_list = @records.group_by { |record| record.note.list_id }
+        @records_by_list = @records.group_by(&:list_id)
       else
         set_record_page @project.records.notes
         @records_by_list = { nil => @page.records.to_a }
@@ -36,13 +36,15 @@ class Projects::NotesController < ApplicationController
 
   def new
     list = @lists.find(params[:list_id]) if params[:list_id].present?
-    @note = Note.new(list: list)
-    @record = @project.records.new(user: Current.user, recordable: @note)
+    @note = Note.new
+    @record = @project.records.new(user: Current.user, list: list, recordable: @note)
   end
 
   def create
-    @note = Note.new(note_params)
-    @record = @project.records.new(user: Current.user, recordable: @note)
+    attributes = note_params.to_h.symbolize_keys
+    list_id = attributes.delete(:list_id)
+    @note = Note.new(attributes)
+    @record = @project.records.new(user: Current.user, list_id: list_id, recordable: @note)
 
     if @record.save
       @record.record_activity(:created)
@@ -75,7 +77,17 @@ class Projects::NotesController < ApplicationController
   end
 
   def update
-    if @note.update(note_params)
+    attributes = note_params.to_h.symbolize_keys
+    saved = Record.transaction do
+      if attributes.key?(:list_id)
+        @record.list_id = attributes.delete(:list_id)
+        raise ActiveRecord::Rollback unless @record.save
+      end
+      raise ActiveRecord::Rollback unless @note.update(attributes)
+      true
+    end
+
+    if saved
       record_note_update
       respond_to do |format|
         format.html { redirect_to project_note_path(@project, @record), notice: "Note updated.", status: :see_other }
@@ -84,7 +96,7 @@ class Projects::NotesController < ApplicationController
     else
       respond_to do |format|
         format.html { render :edit, status: :unprocessable_entity }
-        format.json { render json: { errors: @note.errors.to_hash }, status: :unprocessable_entity }
+        format.json { render json: { errors: @note.errors.to_hash.presence || @record.errors.to_hash }, status: :unprocessable_entity }
       end
     end
   end
@@ -114,7 +126,7 @@ class Projects::NotesController < ApplicationController
     def record_note_update
       fields = []
       fields << "body" if @note.rich_text_body&.saved_change_to_body?
-      fields << "list" if @note.saved_change_to_list_id?
+      fields << "list" if @record.saved_change_to_list_id?
       @record.record_activity(:updated, fields: fields) if fields.any?
     end
 end

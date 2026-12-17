@@ -9,7 +9,7 @@ class TaskListWorkflowsTest < ActionDispatch::IntegrationTest
     post project_tasks_path(project), params: { task: { body: "Plan release" } }
     assert_response :see_other
     plan = project.records.tasks.sole
-    assert_nil plan.task.list_id
+    assert_nil plan.list_id
 
     get project_tasks_path(project)
     assert_select "##{dom_id(project, :tasks)} li", text: /Plan release/
@@ -26,7 +26,7 @@ class TaskListWorkflowsTest < ActionDispatch::IntegrationTest
       headers: { "Accept" => "text/vnd.turbo-stream.html" }
     assert_response :success
     assert_select "turbo-stream[action='prepend'][target=?]", "tasks_list_#{launch.id}", text: /Publish release/
-    publish = launch.tasks.sole.record
+    publish = launch.records.sole
 
     get project_tasks_path(project)
     assert_select "h2 a[href=?]", project_task_list_path(project, launch), text: "Launch"
@@ -37,7 +37,7 @@ class TaskListWorkflowsTest < ActionDispatch::IntegrationTest
     assert_select "select[name='task[list_id]'] option[value=?]", launch.id.to_s, text: "Launch"
     patch project_task_path(project, plan), params: { task: { list_id: launch.id } }
     assert_redirected_to project_task_path(project, plan)
-    assert_equal launch.id, plan.task.reload.list_id
+    assert_equal launch.id, plan.reload.list_id
     patch project_task_path(project, plan), params: { task: { list_id: "" } }
     assert_redirected_to project_task_path(project, plan)
 
@@ -46,7 +46,7 @@ class TaskListWorkflowsTest < ActionDispatch::IntegrationTest
     follow_redirect!
     assert_select "##{dom_id(project, :tasks)} li", text: /Plan release/, count: 1
     refute Record.exists?(publish.id)
-    assert_nil plan.task.reload.list_id
+    assert_nil plan.reload.list_id
   end
 
   test "notes and tasks have separate lists and contributors cannot file items across types or projects" do
