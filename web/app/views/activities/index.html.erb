@@ -1,0 +1,20 @@
+<% content_for(:title, "Activity · Projectile") %>
+
+<main>
+  <header data-page-header>
+    <%= link_to projects_path, class: "task-action", aria: { label: "Back to projects" } do %>
+      <%= icon "arrow-left" %>
+    <% end %>
+    <h1>Activity</h1>
+  </header>
+
+  <div data-container-size="sm" data-layout="column" data-gapped="md">
+    <% if @activities.any? %>
+      <ul id="activities" data-list role="list">
+        <%= render partial: "activities/activity", collection: @activities, as: :activity %>
+      </ul>
+    <% else %>
+      <p id="activities-empty" data-list-empty>No activity yet.</p>
+    <% end %>
+  </div>
+</main>

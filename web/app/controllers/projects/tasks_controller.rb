@@ -50,6 +50,7 @@ class Projects::TasksController < ApplicationController
     end
 
     if @record.save
+      @record.record_activity(:created)
       respond_to do |format|
         format.turbo_stream
         format.html do
@@ -84,6 +85,7 @@ class Projects::TasksController < ApplicationController
 
   def update
     if @task.update(task_params)
+      record_task_update
       respond_to do |format|
         format.turbo_stream if turbo_frame_request?
         format.html { redirect_to project_task_path(@project, @record), notice: "Task updated.", status: :see_other }
@@ -127,5 +129,18 @@ class Projects::TasksController < ApplicationController
 
     def task_params
       params.expect(task: %i[ body completed deadline note list_id ])
+    end
+
+    def record_task_update
+      if @task.saved_change_to_completed?
+        @record.record_activity(@task.completed? ? :completed : :reopened)
+      end
+
+      fields = []
+      fields << "body" if @task.rich_text_body&.saved_change_to_body?
+      fields << "note" if @task.rich_text_note&.saved_change_to_body?
+      fields << "deadline" if @task.saved_change_to_deadline?
+      fields << "list" if @task.saved_change_to_list_id?
+      @record.record_activity(:updated, fields: fields) if fields.any?
     end
 end

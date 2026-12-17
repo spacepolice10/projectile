@@ -8,6 +8,7 @@ class User < ApplicationRecord
   has_many :projects, dependent: :restrict_with_error
   has_one :personal_project, -> { personal }, class_name: "Project", dependent: :destroy
   has_many :records, dependent: :restrict_with_error
+  has_many :activities, foreign_key: :creator_id, dependent: :restrict_with_error, inverse_of: :creator
   has_many :messages, dependent: :restrict_with_error
   has_many :favorites, dependent: :destroy
   has_many :project_memberships, dependent: :destroy

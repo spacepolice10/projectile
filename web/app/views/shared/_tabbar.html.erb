@@ -7,6 +7,11 @@
         data: { intent: current_page?(favorites_path) ? "default" : "secondary", radius: "full" } do %>
     <%= icon "heart" %>
   <% end %>
+  <%= link_to activities_path,
+        aria: { label: "Activity", current: ("page" if current_page?(activities_path)) },
+        data: { intent: current_page?(activities_path) ? "default" : "secondary", radius: "full" } do %>
+    <%= icon "list" %>
+  <% end %>
 </nav>
 
 <div class="contained-dialog-backdrop" hidden data-contained-dialog-target="backdrop" data-action="click->contained-dialog#close" aria-hidden="true"></div>
