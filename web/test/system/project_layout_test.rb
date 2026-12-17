@@ -15,6 +15,10 @@ Capybara::Selenium::Driver::ChromeDriver.prepend(CapybaraChromeStorageReset)
 class ProjectLayoutTest < ActionDispatch::SystemTestCase
   driven_by :selenium, using: :headless_chrome, screen_size: [ 1200, 900 ]
 
+  teardown do
+    page.current_window.resize_to(1200, 900)
+  end
+
   test "the aside owns its dialog while project pages remain independent" do
     owner = users(:one)
     project = owner.projects.create!(name: "Workspace")

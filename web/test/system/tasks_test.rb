@@ -68,6 +68,14 @@ class TasksTest < ActionDispatch::SystemTestCase
       height_editing = page.evaluate_script("document.querySelector('#tasks li[data-list-item]:first-child').getBoundingClientRect().height")
       assert_in_delta height_before, height_editing, 1
       inline_editor.click
+      page.execute_script(<<~JS, inline_editor)
+        const range = document.createRange();
+        range.selectNodeContents(arguments[0]);
+        range.collapse(false);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+      JS
       inline_editor.send_keys(" tomorrow")
       click_button "Save"
       assert_selector "a.task-link", text: "Call dentist tomorrow"
