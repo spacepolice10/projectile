@@ -68,17 +68,17 @@ class ProjectLayoutTest < ActionDispatch::SystemTestCase
     assert_selector ".project-content h1", text: "Notes"
     assert_no_selector ".project-sidebar"
     assert_no_selector "nav.tabbar"
+    within(".project-content") { click_link "New" }
+    assert_selector ".project-content header[data-page-header] h1", text: "New note"
     within ".project-content" do
-      click_link "New"
-      assert_selector "header[data-page-header] h1", text: "New note"
       editor = find(".note-editor .lexxy-editor__content")
       editor.send_keys("Launch notes", :enter, "Workshop details")
       click_button "Create note"
-
-      assert_selector "header[data-page-header] h1", text: "Launch notes"
-      find("a[aria-label='Back to notes']").click
-      find("a[aria-label='Back to #{project.name}']").click
     end
+
+    assert_selector ".project-content header[data-page-header] h1", text: "Launch notes"
+    within(".project-content") { find("a[aria-label='Back to notes']").click }
+    within(".project-content") { find("a[aria-label='Back to #{project.name}']").click }
     assert_selector ".project-sidebar > nav.tabbar"
   ensure
     page.current_window.resize_to(1200, 900)
