@@ -64,4 +64,36 @@ class FavoritesControllerTest < ActionDispatch::IntegrationTest
     get favorites_path
     assert_select "#favorites > li", count: 0
   end
+
+  test "returns favorites over JSON with canonical URLs and without leaking emails" do
+    get favorites_path, headers: { "Accept" => "application/json" }
+    assert_response :unauthorized
+
+    shared = @other.projects.create!(name: "Shared project", visibility: :public)
+    membership = shared.project_memberships.create!(user: @user, role: :follower)
+    note = shared.records.create!(user: @other, recordable: Note.new(body: "Favorite note"))
+    post_record = shared.records.create!(user: @other, recordable: Post.new(body: "Favorite post"))
+
+    @task.favorites.create!(user: @user, created_at: 3.days.ago)
+    note.favorites.create!(user: @user, created_at: 2.days.ago)
+    post_record.favorites.create!(user: @user, created_at: 1.day.ago)
+
+    headers = { "Accept" => "application/json", "Authorization" => "Bearer #{@user.access_codes.create!.code}" }
+    get favorites_path, headers: headers
+    assert_response :ok
+    items = response.parsed_body
+    assert_equal [ post_record.id, note.id, @task.id ], items.pluck("id")
+    assert_equal %w[ post note task ], items.pluck("type")
+    assert_equal project_post_url(shared, post_record), items[0]["url"]
+    assert_equal project_note_url(shared, note), items[1]["url"]
+    assert_equal project_task_url(@project, @task), items[2]["url"]
+    assert_equal "Favorite note", items[1]["body"]
+    assert_predicate items[1]["body_html"], :present?
+    assert_nil items[0].dig("user", "email_address")
+
+    membership.destroy!
+    get favorites_path, headers: headers
+    assert_response :ok
+    assert_equal [ @task.id ], response.parsed_body.pluck("id")
+  end
 end

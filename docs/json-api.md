@@ -14,6 +14,7 @@ without a session cookie do not need a CSRF token.
 | Webhooks | `GET/POST /webhooks`, `DELETE /webhooks/:id` | Webhook list, one-time `intake_url` (`Cache-Control: no-store`), or `204` |
 | Incoming webhooks | `POST /webhooks/:code` | Created task or note summary (`201` + `Location`), authenticated by webhook code |
 | Profile | `GET/PATCH /profile` | Current user profile |
+| Favorites | `GET /favorites` | Current user's favorited tasks, notes, and posts across joined projects, newest favorite first |
 | Projects | `GET /`, `GET/POST /projects`, `GET/PATCH/DELETE /projects/:id` | Project objects (`201` + `Location`) or `204` |
 | Task lists | `GET/POST /projects/:project_id/tasks/lists`, `GET/PATCH/DELETE /projects/:project_id/tasks/lists/:id` | List objects (`201` + `Location`), list detail with `tasks`, or `204` |
 | Note lists | `GET/POST /projects/:project_id/notes/lists`, `GET/PATCH/DELETE /projects/:project_id/notes/lists/:id` | List objects (`201` + `Location`), list detail with `notes`, or `204` |
