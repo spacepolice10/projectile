@@ -30,7 +30,7 @@ class WebhookIntakesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "rejects invalid types and empty bodies" do
-    [{ type: "post", body: "Hello" }, { type: "note", body: "" }].each do |payload|
+    [ { type: "post", body: "Hello" }, { type: "note", body: "" } ].each do |payload|
       assert_no_difference -> { Record.count } do
         post webhook_intake_path(@webhook.code), params: payload, as: :json
       end
