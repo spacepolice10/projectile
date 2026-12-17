@@ -213,14 +213,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_094843) do
   end
 
   create_table "webhooks", force: :cascade do |t|
-    t.boolean "active", default: true, null: false
+    t.integer "user_id", null: false
+    t.integer "project_id", null: false
+    t.string "name", null: false
     t.string "code_digest", null: false
     t.string "code_prefix", null: false
+    t.boolean "active", default: true, null: false
     t.datetime "created_at", null: false
-    t.string "name", null: false
-    t.integer "project_id", null: false
     t.datetime "updated_at", null: false
-    t.integer "user_id", null: false
     t.index ["code_digest"], name: "index_webhooks_on_code_digest", unique: true
     t.index ["project_id"], name: "index_webhooks_on_project_id"
     t.index ["user_id"], name: "index_webhooks_on_user_id"
