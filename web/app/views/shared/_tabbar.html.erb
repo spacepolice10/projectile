@@ -10,4 +10,16 @@
 </nav>
 
 <div class="contained-dialog-backdrop" hidden data-contained-dialog-target="backdrop" data-action="click->contained-dialog#close" aria-hidden="true"></div>
-<dialog id="tabbar_dialog" class="dialog sliding-from-bottom" closedby="none" tabindex="-1" aria-label="Dialog" data-contained-dialog-target="dialog" data-action="close->contained-dialog#reset"></dialog>
+<dialog id="tabbar_dialog" class="dialog sliding-from-bottom" closedby="none" tabindex="-1" aria-label="Create" data-contained-dialog-target="dialog" data-action="close->contained-dialog#reset">
+  <nav class="tabbar-dialog-actions" aria-label="Create" data-layout="column" data-gapped="xs">
+    <%= link_to new_project_path, data: { intent: "secondary", width: "full", radius: "sm" } do %>
+      <%= icon "folder" %>New project
+    <% end %>
+    <%= link_to composer_task_path, data: { intent: "secondary", width: "full", radius: "sm" } do %>
+      <%= icon "circle-check" %>New task
+    <% end %>
+    <%= link_to composer_note_path, data: { intent: "secondary", width: "full", radius: "sm" } do %>
+      <%= icon "note" %>New note
+    <% end %>
+  </nav>
+</dialog>

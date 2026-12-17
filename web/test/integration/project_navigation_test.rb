@@ -51,7 +51,11 @@ class ProjectNavigationTest < ActionDispatch::IntegrationTest
       assert_select ".project-sidebar > nav.tabbar", count: 1 do
         assert_select "button[data-action='contained-dialog#open'][aria-controls='tabbar_dialog']", count: 1
       end
-      assert_select ".project-sidebar > dialog#tabbar_dialog[data-contained-dialog-target='dialog']", count: 1
+      assert_select ".project-sidebar > dialog#tabbar_dialog[data-contained-dialog-target='dialog']", count: 1 do
+        assert_select "a[href=?]", new_project_path, text: "New project"
+        assert_select "a[href=?]", composer_task_path, text: "New task"
+        assert_select "a[href=?]", composer_note_path, text: "New note"
+      end
       assert_select "body > nav.tabbar, .project-content nav.tabbar", count: 0
     end
 
