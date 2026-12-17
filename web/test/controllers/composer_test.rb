@@ -44,4 +44,15 @@ class ComposerTest < ActionDispatch::IntegrationTest
       assert_response :forbidden
     end
   end
+
+  test "composers preselect the personal project by default" do
+    personal = @user.ensure_personal_project!
+    Project.create!(name: "AAA earlier project", user: @user)
+
+    [ composer_task_path, composer_note_path ].each do |path|
+      get path
+      assert_response :success
+      assert_select "select[name='project_id'] option[selected][value=?]", personal.id.to_s
+    end
+  end
 end

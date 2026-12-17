@@ -12,4 +12,15 @@
     background-color: var(--color-1);
     border-block-start: var(--border-subtle);
   }
+
+  .tabbar-dialog-actions {
+    padding-block: var(--space-v);
+    padding-inline: var(--space-h);
+    padding-block-end: calc(var(--space-v) + env(safe-area-inset-bottom, 0px));
+
+    & > a {
+      justify-content: start;
+      white-space: normal;
+    }
+  }
 }
