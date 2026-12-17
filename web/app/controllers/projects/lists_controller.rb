@@ -78,7 +78,7 @@ class Projects::ListsController < ApplicationController
     end
 
     def set_records
-      @records = @list.item_records
+      @records = @list.records
         .includes(:favorites, user: :avatar_attachment, recordable: :rich_text_body)
         .order(created_at: :desc)
     end

@@ -16,7 +16,7 @@ class Projects::TasksController < ApplicationController
         @records = @project.records.tasks
           .includes(:favorites, user: :avatar_attachment, recordable: :rich_text_body)
           .order(created_at: :desc, id: :desc)
-        @records_by_list = @records.group_by { |record| record.task.list_id }
+        @records_by_list = @records.group_by(&:list_id)
       else
         set_record_page @project.records.tasks
         @records_by_list = { nil => @page.records.to_a }
@@ -41,8 +41,10 @@ class Projects::TasksController < ApplicationController
   end
 
   def create
-    @task = Task.new(task_params)
-    @record = @project.records.new(user: Current.user, recordable: @task)
+    attributes = task_params.to_h.symbolize_keys
+    list_id = attributes.delete(:list_id)
+    @task = Task.new(attributes)
+    @record = @project.records.new(user: Current.user, list_id: list_id, recordable: @task)
 
     if request.format.turbo_stream? && @task.body.to_plain_text.blank?
       head :unprocessable_entity
@@ -84,7 +86,17 @@ class Projects::TasksController < ApplicationController
   end
 
   def update
-    if @task.update(task_params)
+    attributes = task_params.to_h.symbolize_keys
+    saved = Record.transaction do
+      if attributes.key?(:list_id)
+        @record.list_id = attributes.delete(:list_id)
+        raise ActiveRecord::Rollback unless @record.save
+      end
+      raise ActiveRecord::Rollback unless @task.update(attributes)
+      true
+    end
+
+    if saved
       record_task_update
       respond_to do |format|
         format.turbo_stream if turbo_frame_request?
@@ -104,7 +116,7 @@ class Projects::TasksController < ApplicationController
           set_lists
           render :edit, status: :unprocessable_entity
         end
-        format.json { render json: { errors: @task.errors.to_hash }, status: :unprocessable_entity }
+        format.json { render json: { errors: @task.errors.to_hash.presence || @record.errors.to_hash }, status: :unprocessable_entity }
       end
     end
   end
@@ -140,7 +152,7 @@ class Projects::TasksController < ApplicationController
       fields << "body" if @task.rich_text_body&.saved_change_to_body?
       fields << "note" if @task.rich_text_note&.saved_change_to_body?
       fields << "deadline" if @task.saved_change_to_deadline?
-      fields << "list" if @task.saved_change_to_list_id?
+      fields << "list" if @record.saved_change_to_list_id?
       @record.record_activity(:updated, fields: fields) if fields.any?
     end
 end

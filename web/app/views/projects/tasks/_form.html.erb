@@ -39,8 +39,8 @@
     <%= render "projects/tasks/details_fields", form: form %>
 
     <% if @lists&.any? %>
-      <%= form.label :list_id, "List" %>
-      <%= form.collection_select :list_id, @lists, :id, :name, include_blank: "No list" %>
+      <%= label_tag :task_list_id, "List" %>
+      <%= select_tag "task[list_id]", options_from_collection_for_select(@lists, :id, :name, record.list_id), include_blank: "No list", id: "task_list_id" %>
     <% end %>
 
     <label>

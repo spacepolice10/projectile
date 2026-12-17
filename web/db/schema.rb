@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_17_162500) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_17_163000) do
   create_table "access_codes", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "code_digest", null: false
@@ -105,7 +105,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_162500) do
     t.datetime "updated_at", null: false
     t.string "content_type", default: "task", null: false
     t.index ["project_id"], name: "index_lists_on_project_id"
-    t.check_constraint "content_type IN ('task', 'note')", name: "lists_content_type_check"
   end
 
   create_table "messages", force: :cascade do |t|
@@ -121,8 +120,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_162500) do
   create_table "notes", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.integer "list_id"
-    t.index ["list_id"], name: "index_notes_on_list_id"
   end
 
   create_table "posts", force: :cascade do |t|
@@ -178,6 +175,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_162500) do
     t.integer "recordable_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "list_id"
+    t.index ["list_id"], name: "index_records_on_list_id"
     t.index ["project_id", "recordable_type", "created_at", "id"], name: "index_records_for_project_pagination"
     t.index ["project_id"], name: "index_records_on_project_id"
     t.index ["recordable_type", "recordable_id"], name: "index_records_on_recordable", unique: true
@@ -214,8 +213,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_162500) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.date "deadline"
-    t.integer "list_id"
-    t.index ["list_id"], name: "index_tasks_on_list_id"
   end
 
   create_table "users", force: :cascade do |t|
@@ -249,18 +246,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_162500) do
   add_foreign_key "favorites", "users"
   add_foreign_key "lists", "projects"
   add_foreign_key "messages", "users"
-  add_foreign_key "notes", "lists"
   add_foreign_key "project_invitations", "projects"
   add_foreign_key "project_invitations", "users", column: "inviter_id"
   add_foreign_key "project_memberships", "projects"
   add_foreign_key "project_memberships", "users"
   add_foreign_key "projects", "users"
+  add_foreign_key "records", "lists"
   add_foreign_key "records", "projects"
   add_foreign_key "records", "users"
   add_foreign_key "sessions", "users"
   add_foreign_key "subtasks", "tasklists"
   add_foreign_key "tasklists", "tasks"
-  add_foreign_key "tasks", "lists"
   add_foreign_key "webhooks", "projects"
   add_foreign_key "webhooks", "users"
 end
