@@ -21,7 +21,6 @@ class JsonApiProjectsAndRecordsTest < ActionDispatch::IntegrationTest
     assert_equal "Build it", project["description"]
     assert_includes project["description_html"], "Build it"
     assert_equal "private", project["visibility"]
-    assert_equal "creator", project["role"]
     assert_equal 1, project["members_count"]
 
     get root_path, headers: @creator_headers

@@ -5,7 +5,6 @@ json.description_html project.description.to_s
 json.visibility project.visibility
 json.personal project.personal?
 json.avatar_url project_avatar_url(project)
-json.role role
 json.created_at project.created_at
 json.updated_at project.updated_at
 json.url project_url(project)

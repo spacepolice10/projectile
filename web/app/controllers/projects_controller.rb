@@ -9,10 +9,6 @@ class ProjectsController < ApplicationController
     @projects = Project.visible_to(Current.user)
       .includes(:rich_text_description, :avatar_attachment)
       .order(created_at: :desc)
-    @project_roles = Current.user.project_memberships
-      .where(project_id: @projects)
-      .pluck(:project_id, :role)
-      .to_h
   end
 
   def show

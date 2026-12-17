@@ -60,7 +60,6 @@ class JsonApiCollaborationAndProfileTest < ActionDispatch::IntegrationTest
     post invitation_acceptance_path(code), headers: @invitee_headers, as: :json
     assert_response :ok
     assert_equal project.id, response.parsed_body["id"]
-    assert_equal "contributor", response.parsed_body["role"]
 
     get project_people_path(project), headers: @invitee_headers
     assert_response :ok
@@ -68,6 +67,7 @@ class JsonApiCollaborationAndProfileTest < ActionDispatch::IntegrationTest
     assert response.parsed_body.all? { |m| m.dig("user", "email_address").nil? }
 
     invitee_membership = response.parsed_body.find { |m| m.dig("user", "id") == @invitee.id }
+    assert_equal "contributor", invitee_membership["role"]
 
     patch project_membership_path(project, invitee_membership["id"]),
       params: { role: "follower" },

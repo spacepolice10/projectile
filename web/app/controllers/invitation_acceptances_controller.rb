@@ -46,7 +46,6 @@ class InvitationAcceptancesController < ApplicationController
 
     def render_accepted_project
       @project = @invitation.project
-      @membership = @project.membership_of(Current.user)
-      render partial: "projects/project", locals: { project: @project, role: @membership&.role }
+      render partial: "projects/project", locals: { project: @project }
     end
 end
