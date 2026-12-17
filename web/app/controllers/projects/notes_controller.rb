@@ -45,6 +45,7 @@ class Projects::NotesController < ApplicationController
     @record = @project.records.new(user: Current.user, recordable: @note)
 
     if @record.save
+      @record.record_activity(:created)
       respond_to do |format|
         format.html do
           destination = params[:composer] == "1" ? project_notes_path(@project) : project_note_path(@project, @record)
@@ -75,6 +76,7 @@ class Projects::NotesController < ApplicationController
 
   def update
     if @note.update(note_params)
+      record_note_update
       respond_to do |format|
         format.html { redirect_to project_note_path(@project, @record), notice: "Note updated.", status: :see_other }
         format.json { render :show }
@@ -107,5 +109,12 @@ class Projects::NotesController < ApplicationController
 
     def note_params
       params.expect(note: %i[ body list_id ])
+    end
+
+    def record_note_update
+      fields = []
+      fields << "body" if @note.rich_text_body&.saved_change_to_body?
+      fields << "list" if @note.saved_change_to_list_id?
+      @record.record_activity(:updated, fields: fields) if fields.any?
     end
 end

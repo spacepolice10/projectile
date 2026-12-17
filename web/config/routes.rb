@@ -14,6 +14,7 @@ Rails.application.routes.draw do
   resource :onboarding, only: %i[ show update ]
   resource :profile, only: %i[ show edit update ]
   resources :favorites, only: :index
+  resources :activities, only: :index
   resources :users, only: [] do
     resource :avatar, only: %i[ show destroy ], module: :users
   end

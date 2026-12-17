@@ -1,0 +1,17 @@
+@layer components {
+  .activity-item {
+    display: flex;
+    align-items: center;
+    padding: var(--space-v-half) var(--space-h-half);
+
+    & .task-link {
+      gap: var(--space-h-half);
+    }
+  }
+
+  .activity-item-content {
+    min-inline-size: 0;
+    flex: 1;
+    overflow-wrap: anywhere;
+  }
+}

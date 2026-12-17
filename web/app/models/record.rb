@@ -1,4 +1,5 @@
 class Record < ApplicationRecord
+  include Activityable
   include Discussable
   include Favoritable
 
@@ -12,6 +13,10 @@ class Record < ApplicationRecord
   after_create_commit :broadcast_record_creation
 
   private
+    def activityable_prefix
+      recordable_name
+    end
+
     def broadcast_record_creation
       if task? || note?
         broadcast_refresh_later_to project, recordable_type.underscore.pluralize

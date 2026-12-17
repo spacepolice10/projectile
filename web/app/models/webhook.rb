@@ -39,7 +39,9 @@ class Webhook < ApplicationRecord
       raise ActiveRecord::RecordInvalid, self
     end
 
-    project.records.create!(user: user, recordable: recordable_class.new(body: ERB::Util.html_escape(body).to_s.gsub("\n", "<br>")))
+    record = project.records.create!(user: user, recordable: recordable_class.new(body: ERB::Util.html_escape(body).to_s.gsub("\n", "<br>")))
+    record.record_activity(:created, creator: user)
+    record
   end
 
   private

@@ -1,0 +1,24 @@
+<% project = activity.project %>
+<% record = activity.activityable %>
+<% path, symbol = if record.task?
+     [ project_task_path(project, record), "circle-check" ]
+   elsif record.note?
+     [ project_note_path(project, record), "note" ]
+   else
+     [ project_dashboard_path(project, anchor: dom_id(record)), "message" ]
+   end %>
+
+<li id="<%= dom_id(activity) %>" data-list-item class="activity-item">
+  <%= link_to path, class: "task-link" do %>
+    <%= icon symbol %>
+    <div data-layout="column" data-gapped="none" class="activity-item-content">
+      <span class="utility-line-clamped"><%= activity.description.to_html(self) %></span>
+      <small class="utility-line-clamped">
+        <%= project.name %> · <%= time_tag activity.created_at, format: :short %>
+        <% if activity.particulars["fields"].present? %>
+          · Changed <%= activity.particulars["fields"].map(&:humanize).map(&:downcase).to_sentence %>
+        <% end %>
+      </small>
+    </div>
+  <% end %>
+</li>
