@@ -46,9 +46,15 @@ class Projects::NotesController < ApplicationController
     @note = Note.new(attributes)
     @record = @project.records.new(user: Current.user, list_id: list_id, recordable: @note)
 
+    if request.format.turbo_stream? && @note.body.to_plain_text.blank?
+      head :unprocessable_entity
+      return
+    end
+
     if @record.save
       @record.record_activity(:created)
       respond_to do |format|
+        format.turbo_stream
         format.html do
           destination = params[:composer] == "1" ? project_notes_path(@project) : project_note_path(@project, @record)
           redirect_to destination, notice: "Note created.", status: :see_other
@@ -60,6 +66,7 @@ class Projects::NotesController < ApplicationController
       end
     else
       respond_to do |format|
+        format.turbo_stream { head :unprocessable_entity }
         format.html do
           if params[:composer] == "1"
             @projects = Project.creatable_records_by(Current.user).order(:name)

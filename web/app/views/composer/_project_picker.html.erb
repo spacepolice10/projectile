@@ -1,0 +1,15 @@
+<select name="project_id"
+        id="<%= local_assigns.fetch(:id, :composer_project_id) %>"
+        class="composer-project-select"
+        aria-label="Project"
+        required>
+  <button type="button">
+    <selectedcontent></selectedcontent>
+  </button>
+  <% projects.each do |item| %>
+    <option value="<%= item.id %>"<%= " selected" if item.id == selected_project&.id %>>
+      <span class="composer-project-avatar" aria-hidden="true"><%= project_sidebar_avatar(item) %></span>
+      <span class="composer-project-name"><%= item.name %></span>
+    </option>
+  <% end %>
+</select>

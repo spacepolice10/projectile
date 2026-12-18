@@ -1,10 +1,55 @@
 <% content_for(:title, "New task · Projectile") %>
 
-<main>
-  <% if @projects.any? %>
-    <%= render "projects/tasks/form", project: @project, record: @record, task: @task, composer: true, projects: @projects %>
-  <% else %>
-    <p>No projects available.</p>
-    <%= link_to "Back to projects", root_path %>
-  <% end %>
-</main>
+<% unless turbo_frame_request? %>
+  <main>
+    <header class="page-header">
+      <%= link_to root_path, class: "task-action", aria: { label: "Back to projects" } do %>
+        <%= icon "arrow-left" %>
+      <% end %>
+      <h1>New task</h1>
+    </header>
+    <div data-container-size="sm">
+<% end %>
+
+<%= turbo_frame_tag "composer_dialog_frame" do %>
+  <div class="composer-dialog-body composer-dialog-body--task" data-composer-kind="task">
+    <% if @projects.any? %>
+      <%= form_with model: @task,
+            url: tasks_path,
+            class: "composer-task-form",
+            data: {
+              controller: "task-composer",
+              action: "turbo:submit-end->task-composer#reset"
+            } do |form| %>
+        <%= hidden_field_tag :composer, "1" %>
+        <div class="task-composer">
+          <span class="task-composer-icon" aria-hidden="true"><%= icon "plus" %></span>
+          <%= form.rich_text_area :body,
+                toolbar: false,
+                attachments: false,
+                "single-line": true,
+                autofocus: true,
+                placeholder: "Add a task...",
+                aria: { label: "Add a task" },
+                data: {
+                  task_composer_target: "editor",
+                  action: "keydown->task-composer#submitOnEnter"
+                } %>
+          <%= form.button type: :submit, class: "composer-submit", data: { intent: "accent" }, aria: { label: "Add task" } do %>
+            <%= icon "arrow-right" %>
+          <% end %>
+        </div>
+        <footer class="composer-footer">
+          <%= render "composer/project_picker", projects: @projects, selected_project: @project, id: "composer_task_project_id" %>
+        </footer>
+      <% end %>
+    <% else %>
+      <p class="composer-dialog-empty">No projects available.</p>
+    <% end %>
+  </div>
+<% end %>
+
+<% unless turbo_frame_request? %>
+    </div>
+  </main>
+<% end %>

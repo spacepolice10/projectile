@@ -2,7 +2,7 @@
 <html>
   <head>
     <title><%= content_for(:title) || "Projectile" %></title>
-    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
     <meta name="color-scheme" content="light dark">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="application-name" content="Projectile">
@@ -25,13 +25,20 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body data-controller="timezone-cookie">
+  <body data-controller="timezone-cookie back-navigation" data-action="click->back-navigation#go">
     <%= render "shared/toasts_host" %>
-    <% if authenticated? && (controller_path.in?(%w[ projects favorites activities ]) || controller_path.start_with?("projects/")) %>
+    <%= render "shared/composer_dialog" if authenticated? %>
+    <% if authenticated? && (controller_path.in?(%w[ projects favorites activities searches ]) || controller_path.start_with?("projects/")) %>
       <% navigation_page = controller_path == "projects" && action_name.in?(%w[ index show ]) %>
       <div class="project-layout" data-mobile-view="<%= navigation_page ? "navigation" : "content" %>">
         <%= render "shared/project_sidebar", project: (@project if @project&.persisted?) %>
         <div class="project-content"><%= yield %></div>
+      </div>
+    <% elsif authenticated? && controller_path != "onboardings" %>
+      <%= yield %>
+      <div class="mobile-tabbar-shell" data-controller="contained-dialog"
+           data-action="keydown.esc@window->contained-dialog#close turbo:before-cache@document->contained-dialog#close">
+        <%= render "shared/tabbar" %>
       </div>
     <% else %>
       <%= yield %>

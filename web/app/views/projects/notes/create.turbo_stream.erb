@@ -1,0 +1,5 @@
+<% collection_id = @record.list ? dom_id(@record.list, :notes) : "notes" %>
+<%= turbo_stream.prepend collection_id, partial: "projects/notes/note", locals: { project: @project, record: @record } %>
+<% if params[:composer] == "1" %>
+  <%= turbo_stream.append "toasts", partial: "shared/toasts", locals: { type: "notify", messages: [ "Note created." ] } %>
+<% end %>

@@ -55,4 +55,30 @@ class ComposerTest < ActionDispatch::IntegrationTest
       assert_select "select[name='project_id'] option[selected][value=?]", personal.id.to_s
     end
   end
+
+  test "composers render into the dialog frame and create records over turbo stream with a toast" do
+    get composer_task_path, headers: { "Turbo-Frame" => "composer_dialog_frame" }
+    assert_response :success
+    assert_select "turbo-frame#composer_dialog_frame .composer-dialog-body--task .task-composer"
+    assert_select "turbo-frame#composer_dialog_frame select[name='project_id']"
+
+    assert_difference [ "Record.count", "Task.count" ], 1 do
+      post tasks_path, params: { project_id: @project.id, composer: "1", task: { body: "Quick task" } }, as: :turbo_stream
+    end
+    assert_response :success
+    assert_select "turbo-stream[action='prepend'][target=?]", dom_id(@project, :tasks)
+    assert_select "turbo-stream[action='append'][target='toasts']", text: /Task added/
+
+    get composer_note_path, headers: { "Turbo-Frame" => "composer_dialog_frame" }
+    assert_response :success
+    assert_select "turbo-frame#composer_dialog_frame #composer-note-form"
+    assert_select "turbo-frame#composer_dialog_frame select[name='project_id']"
+
+    assert_difference [ "Record.count", "Note.count" ], 1 do
+      post notes_path, params: { project_id: @project.id, composer: "1", note: { body: "Quick note" } }, as: :turbo_stream
+    end
+    assert_response :success
+    assert_select "turbo-stream[action='prepend'][target='notes']"
+    assert_select "turbo-stream[action='append'][target='toasts']", text: /Note created/
+  end
 end

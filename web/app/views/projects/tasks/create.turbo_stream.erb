@@ -2,3 +2,6 @@
 <% empty_id = @record.list ? "#{dom_id(@record.list, :tasks)}-empty" : dom_id(@project, :tasks_empty) %>
 <%= turbo_stream.prepend collection_id, partial: "projects/tasks/task", locals: { project: @project, record: @record } %>
 <%= turbo_stream.remove empty_id %>
+<% if params[:composer] == "1" %>
+  <%= turbo_stream.append "toasts", partial: "shared/toasts", locals: { type: "notify", messages: [ "Task added." ] } %>
+<% end %>
