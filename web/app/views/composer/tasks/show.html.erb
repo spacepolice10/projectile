@@ -14,12 +14,21 @@
 <%= turbo_frame_tag "composer_dialog_frame" do %>
   <div class="composer-dialog-body composer-dialog-body--task" data-composer-kind="task">
     <% if @projects.any? %>
+      <% if turbo_frame_request? %>
+        <header class="composer-dialog-header">
+          <strong>New task</strong>
+          <button type="button" class="dialog-close" aria-label="Close" data-action="composer-dialog#close">
+            <%= icon "x" %>
+          </button>
+        </header>
+      <% end %>
       <%= form_with model: @task,
             url: tasks_path,
             class: "composer-task-form",
             data: {
               controller: "task-composer",
-              action: "turbo:submit-end->task-composer#reset"
+              action: "turbo:submit-end->task-composer#reset",
+              composer_close_on_submit: "true"
             } do |form| %>
         <%= hidden_field_tag :composer, "1" %>
         <div class="task-composer">

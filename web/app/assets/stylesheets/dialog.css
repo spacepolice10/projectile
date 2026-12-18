@@ -9,7 +9,9 @@
     position: absolute;
     inline-size: 100%;
     max-block-size: 100%;
-    box-shadow: none;
+    box-shadow:
+      var(--shadow-lg),
+      0 0 0 1px color-mix(in oklch, var(--color-invert-4) 20%, transparent);
   }
 
   dialog.dialog {
@@ -23,40 +25,99 @@
     margin-block: auto 0;
     margin-inline: auto;
     padding: 0;
-    overflow: clip;
+    overflow: auto;
+    overscroll-behavior: none;
+    border: 0;
+    border-block-end: var(--border-subtle);
     border-start-start-radius: var(--radius-lg);
     border-start-end-radius: var(--radius-lg);
     background-color: var(--color-1);
     color: var(--color-invert-1);
-    box-shadow: var(--shadow-lg);
+    box-shadow:
+      var(--shadow-lg),
+      0 0 0 1px color-mix(in oklch, var(--color-invert-4) 20%, transparent);
     opacity: 0;
+    translate: 0 100%;
     transition:
-      opacity var(--duration-slow) ease-out,
-      display var(--duration-slow) allow-discrete,
-      overlay var(--duration-slow) allow-discrete;
+      translate var(--duration-fast) ease,
+      opacity var(--duration-fast) ease,
+      display var(--duration-fast) allow-discrete,
+      overlay var(--duration-fast) allow-discrete;
+    transition-behavior: allow-discrete;
+
+    &:modal,
+    &[open] {
+      display: block;
+      opacity: 1;
+      translate: 0 0;
+
+      @starting-style {
+        opacity: 0;
+        translate: 0 100%;
+      }
+    }
+
+    &::backdrop {
+      background-color: oklch(0% 0 0 / 0);
+      transition:
+        background-color 140ms ease,
+        display 140ms allow-discrete,
+        overlay 140ms allow-discrete;
+      transition-behavior: allow-discrete;
+    }
+
+    &:modal::backdrop,
+    &[open]::backdrop {
+      background-color: oklch(0% 0 0 / 0.35);
+
+      @starting-style {
+        background-color: oklch(0% 0 0 / 0);
+      }
+    }
+
+    & > header {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-h-half);
+      padding-block: var(--space-v);
+      padding-inline: var(--space-h);
+      border-block-end: var(--border-subtle);
+      background-color: var(--color-1);
+
+      & > strong {
+        font-size: var(--font-size-sm);
+        font-weight: var(--font-weight-strong);
+      }
+    }
   }
 
-  dialog.dialog[open] {
-    opacity: 1;
-  }
+  .dialog-close {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    inline-size: 2rem;
+    block-size: 2rem;
+    min-block-size: 0;
+    padding: 0;
+    border: var(--border-subtle);
+    border-radius: var(--radius-full);
+    background-color: transparent;
+    background-image: none;
+    box-shadow: none;
+    color: var(--color-invert-3);
 
-  dialog.dialog::backdrop {
-    background-color: oklch(0 0 none / 0.35);
-    opacity: 0;
-    transition:
-      opacity var(--duration-slow) ease-out,
-      display var(--duration-slow) allow-discrete,
-      overlay var(--duration-slow) allow-discrete;
-  }
+    & .icon-wrap {
+      inline-size: 1rem;
+      block-size: 1rem;
+    }
 
-  dialog.dialog[open]::backdrop {
-    opacity: 1;
-  }
-
-  @starting-style {
-    dialog.dialog[open],
-    dialog.dialog[open]::backdrop {
-      opacity: 0;
+    &:hover:not(:disabled) {
+      background-color: var(--color-2);
+      color: var(--color-invert-1);
     }
   }
 
@@ -64,7 +125,7 @@
     position: fixed;
     inset: 0;
     z-index: 4;
-    background-color: transparent;
+    background-color: oklch(0% 0 0 / 0.14);
   }
 
   dialog.composer-dialog {
@@ -80,6 +141,39 @@
     background: transparent;
     color: var(--color-invert-1);
     overflow: visible;
+    opacity: 0;
+    translate: 0 100%;
+    transition:
+      translate var(--duration-fast) ease,
+      opacity var(--duration-fast) ease,
+      display var(--duration-fast) allow-discrete,
+      overlay var(--duration-fast) allow-discrete;
+    transition-behavior: allow-discrete;
+
+    &[open] {
+      display: block;
+      opacity: 1;
+      translate: 0 0;
+
+      @starting-style {
+        opacity: 0;
+        translate: 0 100%;
+      }
+    }
+  }
+
+  .composer-dialog-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-h-half);
+    padding-block-end: var(--space-v-half);
+    border-block-end: var(--border-subtle);
+
+    & > strong {
+      font-size: var(--font-size-sm);
+      font-weight: var(--font-weight-strong);
+    }
   }
 
   .composer-dialog-body--task {
@@ -223,10 +317,16 @@
     }
   }
 
+  dialog.composer-dialog > turbo-frame {
+    display: block;
+    max-block-size: inherit;
+  }
+
   .composer-dialog-body--note {
     display: flex;
     flex-direction: column;
     max-block-size: calc(100dvb - var(--space-v-4) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    min-block-size: 0;
   }
 
   .composer-dialog-empty {
@@ -241,13 +341,17 @@
   }
 
   @media (width > 40rem) {
-    dialog.composer-dialog[data-composer-kind="task"] {
-      inset-block-end: var(--space-v-4);
-    }
-
-    dialog.composer-dialog[data-composer-kind="note"] {
+    dialog.composer-dialog:is([data-composer-kind="task"], [data-composer-kind="note"]) {
       inset-block: 50% auto;
       transform: translateY(-50%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    dialog.dialog,
+    dialog.dialog::backdrop,
+    dialog.composer-dialog {
+      transition: none;
     }
   }
 }

@@ -223,9 +223,11 @@
   flex-direction: column;
   flex: 1;
   min-block-size: 0;
+  max-block-size: 100%;
   inline-size: 100%;
 
   & .composer-note-footer {
+    flex: none;
     padding-block: var(--space-v-half);
     padding-inline: var(--space-h);
     border-block-start: 1px solid var(--_note-paper-divider);
@@ -240,12 +242,13 @@
   & lexxy-editor.note-editor {
     --lexxy-editor-rows: 8lh;
     min-block-size: 0;
-    overflow: auto;
+    overflow: hidden;
   }
 }
 
 #note-form {
   flex: 1;
+  min-block-size: 0;
   inline-size: min(100%, var(--container-sm));
   margin-inline: auto;
 
@@ -297,11 +300,12 @@ lexxy-editor.note-editor {
   display: flex;
   flex-direction: column;
   flex: 1;
+  min-block-size: 0;
   border: 0;
   border-radius: 0;
   background-color: transparent;
   box-shadow: none;
-  overflow: clip;
+  overflow: hidden;
 
   &:focus-within {
     outline: 0;
@@ -310,6 +314,9 @@ lexxy-editor.note-editor {
 
   & .lexxy-editor__content {
     flex: 1;
+    min-block-size: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
 
     &:focus {
       outline: 0;
