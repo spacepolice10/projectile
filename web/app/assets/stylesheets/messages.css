@@ -1,43 +1,44 @@
 @layer components {
-  .message-rail {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--space-h-half);
-    padding-block: var(--space-v);
-    padding-inline: var(--space-h-half);
-  }
-
-  .message-main {
+  .messages-list {
     display: flex;
     flex-direction: column;
-    gap: 0.2rem;
-    flex: 1;
-    min-inline-size: 0;
-    padding-block-start: 0.15rem;
+    gap: var(--space-v);
+    margin: 0;
+    padding: 0;
+
+    &:not(:has(> li)) {
+      display: none;
+    }
   }
 
-  .message-meta {
+  .message-item {
     display: flex;
-    align-items: baseline;
-    gap: 0.6ch;
+    align-items: flex-end;
+    gap: var(--space-h-half);
+    list-style: none;
+  }
+
+  .message-bubble {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    max-inline-size: min(82%, 34rem);
     min-inline-size: 0;
+    padding-block: 0.5rem;
+    padding-inline: 0.75rem;
+    border: var(--border-subtle);
+    border-radius: 1rem 1rem 1rem 0.25rem;
+    background-color: light-dark(
+      oklch(0.99 0.002 80 / 0.88),
+      oklch(0.29 0.008 82 / 0.88)
+    );
+  }
 
-    & > strong {
-      overflow: hidden;
-      color: var(--color-invert-1);
-      font-size: var(--font-size-sm);
-      font-weight: var(--font-weight-strong);
-      line-height: var(--line-height-heading);
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    & > time {
-      flex: none;
-      color: var(--color-invert-3);
-      font-size: var(--font-size-xs);
-      line-height: var(--line-height-heading);
-    }
+  .message-author {
+    color: var(--color-invert-4);
+    font-size: var(--font-size-2xs);
+    font-weight: var(--font-weight-regular);
+    line-height: var(--line-height-heading);
   }
 
   .message-body {
@@ -51,20 +52,9 @@
     }
   }
 
-  .message-actions {
-    display: inline-flex;
-    align-items: center;
-    flex: none;
-    gap: 0.125rem;
-  }
-
-  .message-delete-form {
-    display: contents;
-  }
-
   .message-composer {
     --_composer-padding: var(--space-v-half);
-    --_composer-radius: calc(var(--radius-sm) + var(--_composer-padding));
+    --_composer-radius: var(--radius-sm);
     --_composer-surface: light-dark(
       oklch(0.99 0.002 80 / 0.88),
       oklch(0.22 0.007 82 / 0.92)
@@ -82,9 +72,7 @@
     );
     border-radius: var(--_composer-radius);
     background-color: var(--_composer-surface);
-    box-shadow:
-      inset 0 1px 2px light-dark(oklch(0.18 0.012 80 / 0.1), oklch(0 0 none / 0.45)),
-      0 1px 0 light-dark(oklch(1 0 none / 0.85), oklch(1 0 none / 0.08));
+    box-shadow: var(--shadow-inset);
 
     &:focus-within {
       outline: var(--ring);

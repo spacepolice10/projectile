@@ -11,6 +11,9 @@
       <span class="task-composer-icon" aria-hidden="true"><%= icon "plus" %></span>
       <%= form.text_field :name, required: true, placeholder: "Add a subtask…", aria: { label: "Add a subtask" },
             data: { task_composer_target: "editor", action: "keydown->task-composer#submitOnEnter" } %>
+      <%= form.button type: :submit, class: "composer-submit", data: { intent: "accent" }, aria: { label: "Add subtask" } do %>
+        <%= icon "arrow-right" %>
+      <% end %>
     <% end %>
   <% end %>
 

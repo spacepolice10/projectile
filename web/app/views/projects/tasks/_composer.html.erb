@@ -18,4 +18,7 @@
           task_composer_target: "editor",
           action: "keydown->task-composer#submitOnEnter"
         } %>
+  <%= form.button type: :submit, class: "composer-submit", data: { intent: "accent" }, aria: { label: "Add task" } do %>
+    <%= icon "arrow-right" %>
+  <% end %>
 <% end %>

@@ -116,7 +116,7 @@ class ProjectWorkflowsTest < ActionDispatch::IntegrationTest
     assert_select "h1", text: "Workspace"
     assert_select "img[src=?]", project_avatar_path(project)
     assert_select "button", text: "Join project"
-    assert_includes response.body, "Project description"
+    assert_not_includes response.body, "Project description"
     assert_select "#posts", count: 0
 
     2.times { post project_following_path(project), params: { role: "creator" } }
@@ -127,7 +127,6 @@ class ProjectWorkflowsTest < ActionDispatch::IntegrationTest
     assert_includes follower.joined_projects, project
     get project_path(project)
     assert_response :success
-    assert_includes response.body, "Project description"
     assert_select "button", text: "Join project", count: 0
     assert_select "#posts"
 
@@ -135,7 +134,6 @@ class ProjectWorkflowsTest < ActionDispatch::IntegrationTest
     assert_redirected_to project_path(project)
     get project_path(project)
     assert_response :success
-    assert_includes response.body, "Project description"
     assert_select "#posts", count: 0
     assert_select "button", text: "Join project"
     post project_following_path(project)
@@ -153,7 +151,8 @@ class ProjectWorkflowsTest < ActionDispatch::IntegrationTest
     assert_includes Project.joined_by(follower), project
     get project_path(project)
     assert_response :success
-    assert_includes response.body, "Project description"
+    assert_select "h1", text: "Workspace"
+    assert_select "#posts"
     assert_select "img[src=?]", project_avatar_path(project)
 
     delete project_following_path(project)
@@ -192,7 +191,7 @@ class ProjectWorkflowsTest < ActionDispatch::IntegrationTest
     assert_response :success
     get project_people_path(project)
     assert_response :success
-    assert_select "header[data-page-header] h1", text: "People"
+    assert_select "header.page-header h1", text: "People"
     assert_select "[data-tabs]", count: 0
     assert_select ".person-info small", text: "Creator"
     assert_select ".person-info small", text: "Viewer"

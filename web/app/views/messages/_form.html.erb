@@ -14,7 +14,6 @@
     <%= form.rich_text_area :body, toolbar: false, aria: { label: "Message" } %>
     <%= form.submit "Update message", data: { intent: "accent", width: "full" } %>
   <% else %>
-    <span class="post-composer-avatar" aria-hidden="true"><%= avatar Current.user, size: 32 %></span>
     <%= form.rich_text_area :body,
           toolbar: false,
           attachments: false,
@@ -22,5 +21,8 @@
           placeholder: "Write a message…",
           aria: { label: "Write a message" },
           data: { post_composer_target: "editor", action: "keydown->post-composer#submitOnEnter" } %>
+    <%= form.button type: :submit, class: "composer-submit", data: { intent: "accent" }, aria: { label: "Send message" } do %>
+      <%= icon "arrow-right" %>
+    <% end %>
   <% end %>
 <% end %>

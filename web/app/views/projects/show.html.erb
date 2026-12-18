@@ -2,7 +2,7 @@
 <% membership = current_project_membership %>
 
 <main>
-  <header data-page-header>
+  <header class="page-header">
     <%= link_to projects_path, class: "task-action", aria: { label: "All projects" } do %>
       <%= icon "arrow-left" %>
     <% end %>
@@ -17,20 +17,17 @@
   </header>
 
   <div data-container-size="sm" data-layout="column" data-gapped="md">
-    <% if @project.description.present? || !membership %>
+    <% unless membership %>
       <section class="dashboard-summary">
         <div class="dashboard-summary-header">
           <div class="dashboard-summary-info">
-            <% if @project.description.present? %>
-              <div class="dashboard-description"><%= @project.description %></div>
-            <% end %>
-            <% if !membership && @project.personal? %>
+            <% if @project.personal? %>
               <p class="dashboard-meta">This is a personal project.</p>
-            <% elsif !membership && @project.visibility_public? %>
+            <% elsif @project.visibility_public? %>
               <p class="dashboard-meta">Join this project to access its content.</p>
             <% end %>
           </div>
-          <% if !membership && @project.shareable? && @project.visibility_public? %>
+          <% if @project.shareable? && @project.visibility_public? %>
             <%= button_to "Join project", project_following_path(@project), data: { intent: "accent", size: "sm" } %>
           <% end %>
         </div>

@@ -5,7 +5,7 @@
                 controller: "post-composer",
                 action: "turbo:submit-end->post-composer#reset"
               } do |form| %>
-  <span class="post-composer-avatar" aria-hidden="true"><%= avatar Current.user, size: 32 %></span>
+  <span class="task-composer-icon" aria-hidden="true"><%= icon "message" %></span>
   <%= form.rich_text_area :body,
         toolbar: false,
         attachments: false,
@@ -16,4 +16,7 @@
           post_composer_target: "editor",
           action: "keydown->post-composer#submitOnEnter"
         } %>
+  <%= form.button type: :submit, class: "composer-submit", data: { intent: "accent" }, aria: { label: "Send post" } do %>
+    <%= icon "arrow-right" %>
+  <% end %>
 <% end %>

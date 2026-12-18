@@ -2,7 +2,7 @@
 <% back_path = @record.post? ? project_dashboard_path(@project) : polymorphic_path([ @project, @record.recordable_name.to_sym ], id: @record) %>
 
 <main>
-  <header data-page-header>
+  <header class="page-header">
     <%= link_to back_path, class: "task-action", aria: { label: "Back" } do %>
       <%= icon "arrow-left" %>
     <% end %>
@@ -18,16 +18,16 @@
       <%= render "projects/posts/post", project: @project, record: @record, messages_count: @messages.size if @record.post? %>
     </ul>
 
-    <% if current_project_membership.allowed_create_message?(@record) %>
-      <%= render "messages/form", message: @message, url: project_record_messages_path(@project, @record) %>
-    <% end %>
-
-    <ul id="messages" data-list role="list">
+    <ul id="messages" class="messages-list" role="list">
       <%= render partial: "projects/messages/message", collection: @messages, as: :message %>
     </ul>
 
     <% if @messages.empty? %>
       <p id="messages-empty" data-list-empty>No messages yet.</p>
+    <% end %>
+
+    <% if current_project_membership.allowed_create_message?(@record) %>
+      <%= render "messages/form", message: @message, url: project_record_messages_path(@project, @record) %>
     <% end %>
   </div>
 </main>

@@ -1,7 +1,7 @@
 @layer components {
   .task-composer {
     --_composer-padding: var(--space-v-half);
-    --_composer-radius: calc(var(--radius-sm) + var(--_composer-padding));
+    --_composer-radius: var(--radius-sm);
     --_composer-surface: light-dark(
       oklch(0.99 0.002 80 / 0.88),
       oklch(0.22 0.007 82 / 0.92)
@@ -19,9 +19,7 @@
     );
     border-radius: var(--_composer-radius);
     background-color: var(--_composer-surface);
-    box-shadow:
-      inset 0 1px 2px light-dark(oklch(0.18 0.012 80 / 0.1), oklch(0 0 none / 0.45)),
-      0 1px 0 light-dark(oklch(1 0 none / 0.85), oklch(1 0 none / 0.08));
+    box-shadow: var(--shadow-inset);
 
     &:focus-within {
       outline: var(--ring);
@@ -53,6 +51,18 @@
     background: transparent;
     box-shadow: none;
     outline: none;
+  }
+
+  .composer-submit {
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    min-block-size: 0;
+    padding: 0;
+
+    & .icon-wrap {
+      inline-size: 1rem;
+      block-size: 1rem;
+    }
   }
 
   .task-note-form {
@@ -280,7 +290,8 @@
       min-block-size: var(--coarse-target);
     }
 
-    .task-action {
+    .task-action,
+    .composer-submit {
       inline-size: 2.25rem;
       block-size: 2.25rem;
     }
