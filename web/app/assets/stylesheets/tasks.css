@@ -351,7 +351,7 @@
 }
 
 .task-inline-edit :is(.lexxy-editor__content, input[type="text"]) {
-  font-size: var(--font-size-base-reading);
+  font-size: var(--font-size-base-typing);
   line-height: var(--line-height-body);
 
   & > p {

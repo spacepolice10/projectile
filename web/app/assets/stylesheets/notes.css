@@ -293,6 +293,7 @@
 
 /* Unlayered override matching inputable.css: Lexxy ships unlayered toolbar and editor rules. */
 lexxy-editor.note-editor {
+  --lexxy-text-size: var(--font-size-base-typing);
   --lexxy-editor-rows: 10lh;
   --lexxy-editor-padding: var(--space-v-3) var(--space-h-2);
   --lexxy-toolbar-button-size: 2rem;

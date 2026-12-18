@@ -165,10 +165,16 @@
 
 /* Lexxy draws its own border and placeholder unlayered, after these files. Match text fields. */
 lexxy-editor {
+  --lexxy-text-size: var(--font-size-base-typing);
+
   border: var(--border-subtle);
   border-radius: var(--radius-sm);
   background-color: var(--color-1);
   box-shadow: var(--shadow-sm);
+
+  & .lexxy-editor__content {
+    font-size: var(--font-size-base-typing);
+  }
 
   &:focus-within {
     outline: var(--ring);
