@@ -2,7 +2,7 @@
 <% content_for(:title, "#{heading} · #{@project.name} · Projectile") %>
 
 <main>
-  <header data-page-header>
+  <header class="page-header">
     <%= link_to polymorphic_path([@project, @content_type.pluralize.to_sym]), class: "task-action", aria: { label: "Back to #{@content_type.pluralize}" } do %>
       <%= icon "arrow-left" %>
     <% end %>

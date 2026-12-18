@@ -2,7 +2,7 @@
 <% close_path = local_assigns.fetch(:close_path) { project.persisted? ? project_path(project) : projects_path } %>
 <% submit_label = local_assigns.fetch(:submit_label) { project.persisted? ? "Save project" : "Create project" } %>
 
-<header data-page-header>
+<header class="page-header">
   <%= link_to close_path, class: "task-action", aria: { label: project.persisted? ? "Back to #{project.name}" : "Back to projects" } do %>
     <%= icon "arrow-left" %>
   <% end %>

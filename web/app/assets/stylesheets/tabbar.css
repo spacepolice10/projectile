@@ -23,4 +23,32 @@
       white-space: normal;
     }
   }
+
+  .mobile-tabbar-shell {
+    display: none;
+  }
+
+  @media (pointer: coarse) {
+    :root {
+      --mobile-tabbar-offset: calc(var(--coarse-target) + var(--space-v-2) + env(safe-area-inset-bottom, 0px));
+    }
+  }
+
+  @media (width <= 40rem) {
+    .mobile-tabbar-shell {
+      display: block;
+      position: fixed;
+      inset-block: auto 0;
+      inset-inline: 0;
+      z-index: var(--z-dropdown);
+    }
+
+    body:has(> .mobile-tabbar-shell) > main {
+      padding-block-end: calc(var(--mobile-tabbar-offset) + var(--space-v-2));
+
+      &:has(.page-header > :last-child:not(h1, :first-child)) {
+        padding-block-end: calc(var(--mobile-tabbar-offset) + var(--coarse-target) + var(--space-v-3));
+      }
+    }
+  }
 }

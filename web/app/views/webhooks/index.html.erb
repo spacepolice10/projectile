@@ -1,17 +1,26 @@
-<main>
-  <h1>Webhooks</h1>
-  <%= link_to "Create webhook", new_webhook_path %>
-  <ul>
-    <% @webhooks.each do |webhook| %>
-      <li>
-        <strong><%= webhook.name %></strong>
-        <% if @creatable_project_ids.include?(webhook.project_id) %>
-          <%= webhook.project.name %>
-        <% end %>
-        <code><%= webhook.code_prefix %>…</code>
-        <%= button_to "Revoke", webhook_path(webhook), method: :delete %>
-      </li>
+<% content_for(:title, "Webhooks · Projectile") %>
+
+<main data-layout="column" data-gapped="lg">
+  <header class="page-header">
+    <%= link_to root_path, class: "task-action", aria: { label: "Back to Projectile" } do %>
+      <%= icon "arrow-left" %>
     <% end %>
-  </ul>
-  <%= link_to "Back to Projectile", root_path %>
+    <h1>Webhooks</h1>
+    <%= link_to "New", new_webhook_path, data: { intent: "accent", size: "sm" } %>
+  </header>
+
+  <div data-container-size="sm" data-layout="column" data-gapped="md">
+    <ul>
+      <% @webhooks.each do |webhook| %>
+        <li>
+          <strong><%= webhook.name %></strong>
+          <% if @creatable_project_ids.include?(webhook.project_id) %>
+            <%= webhook.project.name %>
+          <% end %>
+          <code><%= webhook.code_prefix %>…</code>
+          <%= button_to "Revoke", webhook_path(webhook), method: :delete %>
+        </li>
+      <% end %>
+    </ul>
+  </div>
 </main>

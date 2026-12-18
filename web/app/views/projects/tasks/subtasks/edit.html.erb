@@ -3,7 +3,7 @@
 <% else %>
   <% content_for(:title, "Edit subtask · #{@project.name} · Projectile") %>
   <main>
-    <header data-page-header>
+    <header class="page-header">
       <%= link_to project_task_path(@project, @record), class: "task-action", aria: { label: "Back to task" } do %>
         <%= icon "arrow-left" %>
       <% end %>

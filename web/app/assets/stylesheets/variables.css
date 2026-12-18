@@ -65,28 +65,30 @@
     --space-h-8: calc(var(--space-h) * 8);
 
     /* Layout */
-    --container-xs: 30rem;
-    --container-sm: 40rem;
-    --container-lg: 50rem;
+    --container-xs: 40rem;
+    --container-sm: 48rem;
+    --container-lg: 60rem;
     --container-xl: 80rem;
 
     /* Controls */
     --coarse-target: 2.75rem;
     --control-height: 2.5rem;
+    --mobile-tabbar-offset: calc(var(--control-height) + var(--space-v-2) + env(safe-area-inset-bottom, 0px));
 
     /* Borders */
     --border-subtle: 1px solid color-mix(in oklch, var(--color-invert-4) 18%, transparent);
     --border-strong: 1px solid color-mix(in oklch, var(--color-invert-2) 45%, transparent);
 
     /* Shadows */
-    --shadow-sm: 0 1px 2px 0 light-dark(oklch(0.18 0.012 280 / 0.05), oklch(0 0 none / 0.125));
+    --shadow-sm: 0 1px 2px 0 light-dark(oklch(0.18 0.012 280 / 0.025), oklch(0 0 none / 0.07));
+    --shadow-inset: inset 0 1px 2px light-dark(oklch(0.18 0.012 280 / 0.075), oklch(0 0 none / 0.1875));
     --shadow-lg:
       0 4px 6px -2px light-dark(oklch(0.18 0.012 280 / 0.05), oklch(0 0 none / 0.125)),
       0 10px 15px -3px light-dark(oklch(0.18 0.012 280 / 0.08), oklch(0 0 none / 0.2));
 
     /* Radii */
     --radius-none: 0;
-    --radius-sm: 6px;
+    --radius-sm: 10px;
     --radius-lg: 18px;
     --radius-full: 9999px;
 
@@ -98,7 +100,7 @@
     --z-dialog-backdrop: 1;
     --z-dialog: 2;
     --z-dropdown: 3;
-    --z-toasts: 4;
+    --z-toasts: 6;
 
     /* Typography */
     --font-family-sans: ui-sans-serif, system-ui, sans-serif;

@@ -2,7 +2,7 @@
 <% close_path = record.persisted? ? project_task_path(project, record) : (local_assigns[:composer] ? root_path : project_tasks_path(project)) %>
 <% submit_label = record.persisted? ? "Save task" : "Create task" %>
 
-<header data-page-header>
+<header class="page-header">
   <%= link_to close_path, class: "task-action", aria: { label: record.persisted? ? "Back to task" : (local_assigns[:composer] ? "Back to projects" : "Back to tasks") } do %>
     <%= icon "arrow-left" %>
   <% end %>

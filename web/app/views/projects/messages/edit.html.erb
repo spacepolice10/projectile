@@ -1,7 +1,7 @@
 <% content_for(:title, "Edit message · #{@project.name} · Projectile") %>
 
 <main>
-  <header data-page-header>
+  <header class="page-header">
     <%= link_to project_record_messages_path(@project, @record), class: "task-action", aria: { label: "Back to discussion" } do %>
       <%= icon "arrow-left" %>
     <% end %>

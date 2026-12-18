@@ -2,7 +2,7 @@
 <% editable = current_project_membership.allowed_update_record?(@record) %>
 
 <main>
-  <header data-page-header>
+  <header class="page-header">
     <%= link_to project_tasks_path(@project), class: "task-action", aria: { label: "Back to tasks" } do %>
       <%= icon "arrow-left" %>
     <% end %>
