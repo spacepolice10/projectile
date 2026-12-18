@@ -32,11 +32,12 @@ class FavoritesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".project-layout[data-mobile-view='content']"
     assert_select ".project-sidebar > nav.tabbar a[href=?][aria-current='page']", favorites_path
     assert_select "#favorites > li", count: 3
-    assert_select "#favorites > li:nth-child(1) a[href=?]", project_dashboard_path(shared, anchor: dom_id(post))
-    assert_select "#favorites > li:nth-child(2) a[href=?]", project_note_path(shared, note)
-    assert_select "#favorites > li:nth-child(3) a[href=?]", project_task_path(@project, @task)
-    assert_select "#favorites > li[id=?]", dom_id(other_task, :favorites_item), count: 0
-    assert_select "#favorites > li[id=?]", dom_id(plain_task, :favorites_item), count: 0
+    assert_select "#favorites > li:nth-child(1)[id=?] a[href=?]", dom_id(post), project_record_messages_path(shared, post)
+    assert_select "#favorites > li:nth-child(1) .post-delete-form", count: 0
+    assert_select "#favorites > li:nth-child(2)[id=?] a[href=?]", dom_id(note), project_note_path(shared, note)
+    assert_select "#favorites > li:nth-child(3)[id=?] a[href=?]", dom_id(@task), project_task_path(@project, @task)
+    assert_select "#favorites > li[id=?]", dom_id(other_task), count: 0
+    assert_select "#favorites > li[id=?]", dom_id(plain_task), count: 0
 
     shared.project_memberships.find_by!(user: @user).destroy!
     get favorites_path
@@ -46,7 +47,7 @@ class FavoritesControllerTest < ActionDispatch::IntegrationTest
     assert_select "#favorites", text: /Favorite note/, count: 0
   end
 
-  test "shows an empty list and removes unfavorited records through turbo stream" do
+  test "shows an empty list and keeps unfavorited records in place to be refavorited" do
     sign_in_as @user
     get favorites_path
     assert_response :success
@@ -55,11 +56,12 @@ class FavoritesControllerTest < ActionDispatch::IntegrationTest
 
     @task.favorites.create!(user: @user)
     get favorites_path
-    assert_select "#favorites > li button[aria-label='Remove from favorites']", count: 1
+    assert_select "#favorites > li[id=?] button[aria-label='Remove from favorites']", dom_id(@task), count: 1
 
     delete project_record_favorite_path(@project, @task), as: :turbo_stream
     assert_response :success
-    assert_select "turbo-stream[action='remove'][target=?]", dom_id(@task, :favorites_item)
+    assert_select "turbo-stream[action='replace'][target=?]", dom_id(@task, :favorite)
+    assert_select "turbo-stream[action='remove'][target=?]", dom_id(@task), count: 0
 
     get favorites_path
     assert_select "#favorites > li", count: 0

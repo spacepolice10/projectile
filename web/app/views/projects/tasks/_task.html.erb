@@ -1,3 +1,4 @@
 <li id="<%= dom_id(record) %>" data-list-item>
-  <%= render "projects/tasks/task_rail", project: project, record: record %>
+  <%= render "projects/tasks/task_rail", project: project, record: record,
+        membership: local_assigns.fetch(:membership) { current_project_membership } %>
 </li>

@@ -3,26 +3,4 @@
   #favorites:has(> li) + #favorites-empty {
     display: none;
   }
-
-  .favorite-item {
-    display: flex;
-    align-items: center;
-    gap: var(--space-h-half);
-    padding: var(--space-v-half) var(--space-h-half);
-
-    & > turbo-frame {
-      flex: none;
-      display: inline-flex;
-    }
-
-    & .task-link {
-      gap: var(--space-h-half);
-    }
-  }
-
-  .favorite-item-content {
-    min-inline-size: 0;
-    flex: 1;
-    overflow-wrap: anywhere;
-  }
 }

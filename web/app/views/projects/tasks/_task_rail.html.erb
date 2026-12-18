@@ -1,7 +1,8 @@
+<% membership = local_assigns.fetch(:membership) { current_project_membership } %>
 <%= turbo_frame_tag dom_id(record, :rail) do %>
   <div class="<%= class_names("task-rail", "task-rail--completed": record.task.completed?) %>">
     <div class="task-actions">
-      <% if current_project_membership.allowed_update_record?(record) %>
+      <% if membership.allowed_update_record?(record) %>
         <%= button_to project_task_path(project, record),
               method: :patch,
               params: { task: { completed: !record.task.completed? } },
@@ -28,7 +29,7 @@
       <p class="task-body"><%= record.task.body.to_plain_text.presence || "Untitled task" %></p>
     <% end %>
 
-    <% if current_project_membership.allowed_update_record?(record) %>
+    <% if membership.allowed_update_record?(record) %>
       <%= link_to edit_project_task_path(project, record),
             class: "task-action task-edit",
             data: { turbo_frame: ("_top" if local_assigns[:full_edit]) },

@@ -1,7 +1,7 @@
 <% content_for(:title, "Favorites · Projectile") %>
 
 <main>
-  <header data-page-header>
+  <header class="page-header">
     <%= link_to projects_path, class: "task-action", aria: { label: "Back to projects" } do %>
       <%= icon "arrow-left" %>
     <% end %>
@@ -10,7 +10,19 @@
 
   <div data-container-size="sm" data-layout="column" data-gapped="md">
     <ul id="favorites" data-list role="list">
-      <%= render partial: "favorites/record", collection: @records, as: :record %>
+      <% @records.each do |record| %>
+        <% project = record.project %>
+        <% membership = @memberships.fetch(record.project_id) %>
+        <% case record.recordable_type
+           when "Task" %>
+          <%= render "projects/tasks/task", project: project, record: record, membership: membership %>
+        <% when "Note" %>
+          <%= render "projects/notes/note", project: project, record: record %>
+        <% when "Post" %>
+          <%= render "projects/posts/post", project: project, record: record, membership: membership,
+                messages_count: @post_message_counts.fetch(record.id, 0) %>
+        <% end %>
+      <% end %>
     </ul>
     <p id="favorites-empty" data-list-empty>No favorites yet.</p>
   </div>

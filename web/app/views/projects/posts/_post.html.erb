@@ -1,3 +1,4 @@
+<% membership = local_assigns.fetch(:membership) { current_project_membership } %>
 <% messages_count = local_assigns.fetch(:messages_count, 0) %>
 <% author_name = record.user.name.presence || record.user.email_address %>
 
@@ -11,25 +12,25 @@
       </div>
       <div class="post-body"><%= record.post.body %></div>
     </div>
-    <div class="post-actions">
-      <%= link_to project_record_messages_path(project, record),
-            class: "task-action post-discussion",
-            aria: { label: messages_count.positive? ? "Discussion, #{messages_count}" : "Discussion" } do %>
-        <%= icon "message" %>
-        <% if messages_count.positive? %>
-          <span class="post-discussion-count"><%= messages_count %></span>
-        <% end %>
-      <% end %>
-      <%= render "projects/favorites/button", project: project, record: record %>
-      <% if current_project_membership.allowed_destroy_record?(record) %>
-        <%= button_to project_post_path(project, record),
-              method: :delete,
-              form: { class: "post-delete-form", data: { turbo_confirm: "Delete this post?" } },
-              class: "task-action",
-              aria: { label: "Delete post" } do %>
-          <%= icon "trash" %>
-        <% end %>
-      <% end %>
-    </div>
   </div>
+  <footer class="post-footer">
+    <%= link_to project_record_messages_path(project, record),
+          class: "task-action post-discussion",
+          aria: { label: messages_count.positive? ? "Discussion, #{messages_count}" : "Discussion" } do %>
+      <%= icon "message" %>
+      <% if messages_count.positive? %>
+        <span class="post-discussion-count"><%= messages_count %></span>
+      <% end %>
+    <% end %>
+    <%= render "projects/favorites/button", project: project, record: record %>
+    <% if membership.allowed_destroy_record?(record) %>
+      <%= button_to project_post_path(project, record),
+            method: :delete,
+            form: { class: "post-delete-form", data: { turbo_confirm: "Delete this post?" } },
+            class: "task-action post-delete",
+            aria: { label: "Delete post" } do %>
+        <%= icon "trash" %>
+      <% end %>
+    <% end %>
+  </footer>
 </li>
