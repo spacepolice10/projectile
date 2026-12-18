@@ -1,13 +1,13 @@
 @layer components {
   .note-item {
-    --_item-surface: light-dark(oklch(0.975 0.045 96), oklch(0.30 0.030 90));
-    --_note-rule: light-dark(oklch(0.62 0.07 82 / 0.2), oklch(0.85 0.05 90 / 0.09));
+    --_item-surface: light-dark(#f8f6ea, oklch(0.28 0.016 90));
+    --_note-rule: light-dark(oklch(0.52 0.04 85 / 0.09), oklch(0.85 0.04 90 / 0.045));
 
     display: flex;
     align-items: flex-start;
     border-color: light-dark(
-      oklch(0.50 0.06 82 / 0.26),
-      oklch(0 0 none / 0.55)
+      oklch(0.48 0.04 85 / 0.2),
+      oklch(0.82 0.03 90 / 0.14)
     );
     background-color: var(--_item-surface);
     background-image:
@@ -20,8 +20,8 @@
       ),
       linear-gradient(
         180deg,
-        color-mix(in oklch, var(--_item-surface), oklch(1 0 none) 10%) 0%,
-        color-mix(in oklch, var(--_item-surface), oklch(0.85 0.05 90) 8%) 100%
+        color-mix(in oklch, var(--_item-surface), oklch(1 0 none) 28%) 0%,
+        color-mix(in oklch, var(--_item-surface), oklch(0.55 0.04 85) 3.5%) 100%
       );
   }
 
@@ -76,18 +76,6 @@
     & > turbo-frame {
       display: inline-flex;
     }
-  }
-
-  .note-detail-body {
-    padding-block: var(--space-v-2);
-    padding-inline: var(--space-h);
-    border: var(--border-subtle);
-    border-radius: var(--radius-sm);
-    background-color: var(--color-1);
-    color: var(--color-invert-1);
-    font-size: var(--font-size-base-reading);
-    line-height: var(--line-height-body);
-    overflow-wrap: anywhere;
   }
 
   .note-detail-rows {
@@ -167,24 +155,143 @@
   }
 }
 
+:is(#note-form, #composer-note-form, .note-detail-body) {
+  --_note-paper: light-dark(#f8f6ea, oklch(0.28 0.016 90));
+  --_note-paper-border: light-dark(
+    oklch(0.48 0.04 85 / 0.2),
+    oklch(0.82 0.03 90 / 0.14)
+  );
+  --_note-paper-divider: light-dark(
+    oklch(0.48 0.04 85 / 0.12),
+    oklch(0.82 0.03 90 / 0.1)
+  );
+  --_note-paper-bar: light-dark(
+    color-mix(in oklch, var(--_note-paper), oklch(0.55 0.04 85) 4.5%),
+    color-mix(in oklch, var(--_note-paper), oklch(1 0 none) 3.5%)
+  );
+  --_note-paper-hover: light-dark(
+    oklch(0.45 0.04 85 / 0.08),
+    oklch(1 0 none / 0.08)
+  );
+  --_note-paper-selected: light-dark(
+    oklch(0.45 0.04 85 / 0.16),
+    oklch(1 0 none / 0.16)
+  );
+
+  --lexxy-color-ink: var(--color-invert-1);
+  --lexxy-color-ink-medium: var(--color-invert-2);
+  --lexxy-color-ink-light: var(--color-invert-3);
+  --lexxy-color-ink-lighter: light-dark(oklch(0.45 0.04 85 / 0.14), oklch(1 0 none / 0.12));
+  --lexxy-color-ink-lightest: var(--_note-paper-bar);
+  --lexxy-color-canvas: transparent;
+  --lexxy-color-link: var(--color-invert-accent-1);
+  --lexxy-color-selected: var(--_note-paper-selected);
+  --lexxy-color-selected-hover: color-mix(in oklch, var(--_note-paper-selected), var(--color-invert-1) 8%);
+  --lexxy-focus-ring-color: var(--color-accent-1);
+  --lexxy-text-size: var(--font-size-base-reading);
+
+  overflow: clip;
+  border: 1px solid var(--_note-paper-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--_note-paper);
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in oklch, var(--_note-paper), oklch(1 0 none) 28%) 0%,
+    var(--_note-paper) 16%,
+    color-mix(in oklch, var(--_note-paper), oklch(0.55 0.04 85) 3.5%) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 0 light-dark(oklch(1 0 none / 0.85), oklch(1 0 none / 0.08)),
+    inset 0 -1px 0 0 light-dark(oklch(0.45 0.04 85 / 0.08), oklch(0 0 none / 0.3)),
+    0 1px 2px 0 light-dark(oklch(0.28 0.03 82 / 0.06), oklch(0 0 none / 0.25)),
+    0 12px 28px -12px light-dark(oklch(0.28 0.03 82 / 0.14), oklch(0 0 none / 0.45));
+}
+
+.note-detail-body {
+  padding-block: var(--space-v-3);
+  padding-inline: var(--space-h-2);
+  line-height: var(--line-height-body);
+  overflow-wrap: anywhere;
+
+  & .trix-content > :last-child {
+    margin-block-end: 0;
+  }
+}
+
+#composer-note-form {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-block-size: 0;
+  inline-size: 100%;
+
+  & .composer-note-footer {
+    padding-block: var(--space-v-half);
+    padding-inline: var(--space-h);
+    border-block-start: 1px solid var(--_note-paper-divider);
+    background-color: var(--_note-paper-bar);
+  }
+
+  & select.composer-project-select {
+    border-color: var(--_note-paper-border);
+    background-color: light-dark(oklch(1 0 none / 0.55), oklch(0 0 none / 0.16));
+  }
+
+  & lexxy-editor.note-editor {
+    --lexxy-editor-rows: 8lh;
+    min-block-size: 0;
+    overflow: auto;
+  }
+}
+
 #note-form {
   flex: 1;
+  inline-size: min(100%, var(--container-sm));
+  margin-inline: auto;
+
+  & .note-form-errors {
+    margin: 0;
+    padding-block: var(--space-v);
+    padding-inline: var(--space-h-2) var(--space-h);
+    border-block-end: 1px solid var(--_note-paper-divider);
+    background-color: var(--color-negative-subtle);
+    color: var(--color-invert-negative);
+    font-size: var(--font-size-sm);
+  }
+
+  & .note-form-fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-v) var(--space-h);
+    padding-block: var(--space-v);
+    padding-inline: var(--space-h);
+    border-block-end: 1px solid var(--_note-paper-divider);
+    background-color: var(--_note-paper-bar);
+  }
+
+  & .note-form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    flex: 1 1 12rem;
+    min-inline-size: 0;
+
+    & > label {
+      color: var(--color-invert-3);
+      font-size: var(--font-size-xs);
+    }
+
+    & > select {
+      border-color: var(--_note-paper-border);
+      background-color: light-dark(oklch(1 0 none / 0.55), oklch(0 0 none / 0.16));
+    }
+  }
 }
 
 /* Unlayered override matching inputable.css: Lexxy ships unlayered toolbar and editor rules. */
 lexxy-editor.note-editor {
-  --lexxy-color-ink: var(--color-invert-1);
-  --lexxy-color-ink-medium: var(--color-invert-2);
-  --lexxy-color-ink-light: var(--color-invert-3);
-  --lexxy-color-ink-lighter: light-dark(oklch(0.18 0.012 80 / 0.14), oklch(1 0 none / 0.12));
-  --lexxy-color-ink-lightest: var(--color-2);
-  --lexxy-color-canvas: var(--color-1);
-  --lexxy-color-link: var(--color-invert-accent-1);
-  --lexxy-color-selected: var(--color-accent-1-subtle);
-  --lexxy-color-selected-hover: color-mix(in oklch, var(--color-accent-1-subtle), var(--color-accent-1) 25%);
-  --lexxy-focus-ring-color: var(--color-accent-1);
   --lexxy-editor-rows: 10lh;
-  --lexxy-editor-padding: var(--space-v-2) var(--space-h);
+  --lexxy-editor-padding: var(--space-v-3) var(--space-h-2);
   --lexxy-toolbar-button-size: 2rem;
 
   display: flex;
@@ -192,23 +299,35 @@ lexxy-editor.note-editor {
   flex: 1;
   border: 0;
   border-radius: 0;
+  background-color: transparent;
   box-shadow: none;
   overflow: clip;
 
+  &:focus-within {
+    outline: 0;
+    border-color: transparent;
+  }
+
   & .lexxy-editor__content {
     flex: 1;
+
+    &:focus {
+      outline: 0;
+    }
   }
 }
 
 lexxy-editor.note-editor lexxy-toolbar {
-  padding: var(--space-v-half);
-  background-color: var(--color-2);
-  border-block-end: var(--border-subtle);
+  padding-block: var(--space-v-half);
+  padding-inline: var(--space-h);
+  background-color: var(--_note-paper-bar, var(--color-2));
+  border-block-end: 1px solid var(--_note-paper-divider, color-mix(in oklch, var(--color-invert-4) 18%, transparent));
 
   & button {
     min-block-size: 0;
     padding: 0;
     border: 0;
+    border-radius: var(--radius-sm);
     background-color: transparent;
     background-image: none;
     box-shadow: none;
@@ -230,9 +349,20 @@ lexxy-editor.note-editor lexxy-toolbar {
 
 @media (hover: hover) and (pointer: fine) {
   lexxy-editor.note-editor lexxy-toolbar button:hover:not([aria-disabled="true"], [aria-pressed="true"]) {
-    background-color: var(--color-3);
+    background-color: var(--_note-paper-hover, var(--color-3));
     box-shadow: none;
     color: var(--color-invert-1);
+  }
+}
+
+@media (width <= 40rem) {
+  .note-detail-body {
+    padding-block: var(--space-v-2);
+    padding-inline: var(--space-h);
+  }
+
+  lexxy-editor.note-editor {
+    --lexxy-editor-padding: var(--space-v-2) var(--space-h);
   }
 }
 

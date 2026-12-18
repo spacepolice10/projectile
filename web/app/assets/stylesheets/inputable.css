@@ -181,3 +181,68 @@ lexxy-editor.lexxy-editor--empty .lexxy-editor__content::before {
   color: var(--color-invert-3);
   opacity: 1;
 }
+
+lexxy-editor lexxy-toolbar {
+  flex: none;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  & > * {
+    flex: none;
+  }
+
+  & lexxy-toolbar-dropdown:has(> button[name="format"]),
+  & lexxy-highlight-dropdown,
+  & lexxy-link-dropdown,
+  & .lexxy-editor__toolbar-overflow,
+  & button[name="file"],
+  & button[name="quote"],
+  & button[name="ordered-list"] {
+    display: none;
+  }
+
+  & :is(
+    button[name="image"],
+    button[name="bold"],
+    button[name="italic"],
+    button[name="strikethrough"],
+    button[name="underline"],
+    button[name="code"],
+    button[name="unordered-list"],
+    button[name="table"],
+    button[name="divider"],
+    button[name="undo"],
+    button[name="redo"]
+  ) {
+    & > svg {
+      display: none;
+    }
+
+    &::before {
+      content: "";
+      display: block;
+      inline-size: 1.05rem;
+      block-size: 1.05rem;
+      background-color: currentColor;
+      mask: var(--_toolbar-icon) center / contain no-repeat;
+    }
+  }
+
+  & button[name="image"] { --_toolbar-icon: url("icon-editor-image.svg"); }
+  & button[name="bold"] { --_toolbar-icon: url("icon-editor-bold.svg"); }
+  & button[name="italic"] { --_toolbar-icon: url("icon-editor-italic.svg"); }
+  & button[name="strikethrough"] { --_toolbar-icon: url("icon-editor-strikethrough.svg"); }
+  & button[name="underline"] { --_toolbar-icon: url("icon-editor-underline.svg"); }
+  & button[name="code"] { --_toolbar-icon: url("icon-editor-code.svg"); }
+  & button[name="unordered-list"] { --_toolbar-icon: url("icon-editor-unordered-list.svg"); }
+  & button[name="table"] { --_toolbar-icon: url("icon-editor-table.svg"); }
+  & button[name="divider"] { --_toolbar-icon: url("icon-editor-divider.svg"); }
+  & button[name="undo"] { --_toolbar-icon: url("icon-editor-undo.svg"); }
+  & button[name="redo"] { --_toolbar-icon: url("icon-editor-redo.svg"); }
+}

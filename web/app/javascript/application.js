@@ -10,3 +10,8 @@ Turbo.StreamActions.append = function() {
 
   appendStream.call(this)
 }
+
+customElements.whenDefined("lexxy-toolbar").then((Toolbar) => {
+  Toolbar.prototype.requestOverflowRefresh = () => {}
+  document.querySelectorAll("lexxy-toolbar .lexxy-editor__toolbar-overflow").forEach((el) => el.remove())
+})
