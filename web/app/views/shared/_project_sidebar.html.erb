@@ -2,11 +2,12 @@
 <aside class="project-sidebar" aria-label="Project sidebar" data-controller="contained-dialog"
        data-action="keydown.esc@window->contained-dialog#close turbo:before-cache@document->contained-dialog#close">
   <header class="project-sidebar-heading">
-    <strong>Projectile</strong>
     <%= link_to search_path,
+          class: "project-sidebar-search",
           aria: { label: "Search", current: ("page" if current_page?(search_path)) },
-          data: { intent: current_page?(search_path) ? "default" : "secondary", radius: "full" } do %>
+          data: { intent: current_page?(search_path) ? "default" : "secondary", width: "full", radius: "full" } do %>
       <%= icon "search" %>
+      <span>Search</span>
     <% end %>
   </header>
 
@@ -66,5 +67,5 @@
     </nav>
   </div>
   <% end %>
-  <%= render "shared/tabbar" %>
+  <%= render "shared/tabbar", project: project, membership: membership %>
 </aside>
