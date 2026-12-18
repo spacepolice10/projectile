@@ -1,0 +1,24 @@
+<%= form_with model: Note.new,
+              url: notes_path,
+              class: "task-composer",
+              data: {
+                controller: "task-composer",
+                action: "turbo:submit-end->task-composer#reset"
+              } do |form| %>
+  <%= hidden_field_tag :project_id, project.id %>
+  <%= hidden_field_tag "note[list_id]", list.id if list %>
+  <span class="task-composer-icon" aria-hidden="true"><%= icon "plus" %></span>
+  <%= form.rich_text_area :body,
+        toolbar: false,
+        attachments: false,
+        "single-line": true,
+        placeholder: "Add a note...",
+        aria: { label: list ? "Add a note to #{list.name}" : "Add a note" },
+        data: {
+          task_composer_target: "editor",
+          action: "keydown->task-composer#submitOnEnter"
+        } %>
+  <%= form.button type: :submit, class: "composer-submit", data: { intent: "accent" }, aria: { label: "Add note" } do %>
+    <%= icon "arrow-right" %>
+  <% end %>
+<% end %>

@@ -1,5 +1,7 @@
 <% collection_id = @record.list ? dom_id(@record.list, :notes) : "notes" %>
+<% empty_id = @record.list ? "#{dom_id(@record.list, :notes)}-empty" : "notes-empty" %>
 <%= turbo_stream.prepend collection_id, partial: "projects/notes/note", locals: { project: @project, record: @record } %>
+<%= turbo_stream.remove empty_id %>
 <% if params[:composer] == "1" %>
   <%= turbo_stream.append "toasts", partial: "shared/toasts", locals: { type: "notify", messages: [ "Note created." ] } %>
 <% end %>
