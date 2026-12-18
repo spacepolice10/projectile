@@ -2,6 +2,7 @@ class Record < ApplicationRecord
   include Activityable
   include Discussable
   include Favoritable
+  include Record::Searchable
 
   belongs_to :project
   belongs_to :user

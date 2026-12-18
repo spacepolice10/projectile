@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_17_163000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_050000) do
   create_table "access_codes", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "code_digest", null: false
@@ -183,6 +183,32 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_163000) do
     t.index ["user_id"], name: "index_records_on_user_id"
   end
 
+  create_table "search_records", force: :cascade do |t|
+    t.integer "project_id", null: false
+    t.string "searchable_type", null: false
+    t.integer "searchable_id", null: false
+    t.string "search_name"
+    t.text "search_body"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["project_id", "searchable_type", "searchable_id"], name: "index_search_records_on_project_and_searchable"
+    t.index ["project_id"], name: "index_search_records_on_project_id"
+    t.index ["searchable_type", "searchable_id"], name: "index_search_records_on_searchable", unique: true
+  end
+
+  create_table "search_selections", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "searchable_type", null: false
+    t.integer "searchable_id", null: false
+    t.datetime "selected_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["searchable_type", "searchable_id"], name: "index_search_selections_on_searchable"
+    t.index ["user_id", "searchable_type", "searchable_id"], name: "index_search_selections_on_user_and_searchable", unique: true
+    t.index ["user_id", "selected_at"], name: "index_search_selections_on_user_id_and_selected_at"
+    t.index ["user_id"], name: "index_search_selections_on_user_id"
+  end
+
   create_table "sessions", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "ip_address"
@@ -254,9 +280,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_163000) do
   add_foreign_key "records", "lists"
   add_foreign_key "records", "projects"
   add_foreign_key "records", "users"
+  add_foreign_key "search_records", "projects", on_delete: :cascade
+  add_foreign_key "search_selections", "users", on_delete: :cascade
   add_foreign_key "sessions", "users"
   add_foreign_key "subtasks", "tasklists"
   add_foreign_key "tasklists", "tasks"
   add_foreign_key "webhooks", "projects"
   add_foreign_key "webhooks", "users"
+
+  # Virtual tables defined in this database.
+  # Note that virtual tables may not work with other database engines. Be careful if changing database.
+  create_virtual_table "search_records_fts5", "fts5", ["search_name", "search_body", "content='search_records'", "content_rowid='id'", "tokenize='unicode61 remove_diacritics 2'", "prefix='2 3 4 5'"]
+  create_virtual_table "search_vocabulary", "fts5vocab", ["search_records_fts5", "row"]
 end

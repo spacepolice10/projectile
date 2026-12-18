@@ -13,7 +13,14 @@ class ProjectNavigationTest < ActionDispatch::IntegrationTest
     get root_path
     assert_response :success
     assert_select ".project-layout[data-mobile-view='navigation']"
-    assert_select ".project-sidebar > nav.tabbar", count: 1
+    assert_select ".project-sidebar > header.project-sidebar-heading" do
+      assert_select "a[href=?]", edit_profile_path, count: 0
+      assert_select "a[href=?]", projects_path, count: 0
+      assert_select "a[href=?][aria-label='Search']", search_path, count: 1
+    end
+    assert_select ".project-sidebar > nav.tabbar", count: 1 do
+      assert_select "a[href=?]", search_path, count: 0
+    end
     assert_select "body > nav.tabbar", count: 0
     assert_select "nav[aria-label='Your projects'] a[href=?]", edit_profile_path, count: 0
     assert_select "nav[aria-label='Your projects'] a[href=?][aria-label=?]", project_path(project), project.name do

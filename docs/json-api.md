@@ -16,6 +16,7 @@ without a session cookie do not need a CSRF token.
 | Profile | `GET/PATCH /profile` | Current user profile |
 | Favorites | `GET /favorites` | Current user's favorited tasks, notes, and posts across joined projects, newest favorite first |
 | Activities | `GET /activities` | Reverse-chronological activity feed across joined projects (`action`, `particulars`, `description`, `creator`, `activityable`) |
+| Search | `GET /search?search_term=...`, `POST /search/selection` | Matching tasks, notes, and posts across joined projects (or recent selections when `search_term` is blank), and `204` when recording a selection |
 | Projects | `GET /`, `GET/POST /projects`, `GET/PATCH/DELETE /projects/:id` | Project objects (`201` + `Location`) or `204` |
 | Task lists | `GET/POST /projects/:project_id/tasks/lists`, `GET/PATCH/DELETE /projects/:project_id/tasks/lists/:id` | List objects (`201` + `Location`), list detail with `tasks`, or `204` |
 | Note lists | `GET/POST /projects/:project_id/notes/lists`, `GET/PATCH/DELETE /projects/:project_id/notes/lists/:id` | List objects (`201` + `Location`), list detail with `notes`, or `204` |

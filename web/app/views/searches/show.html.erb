@@ -1,0 +1,57 @@
+<% content_for(:title, "Search · Projectile") %>
+
+<main data-controller="search" data-search-path-value="<%= search_path %>">
+  <header class="page-header">
+    <%= link_to projects_path, class: "task-action", aria: { label: "Back to projects" } do %>
+      <%= icon "arrow-left" %>
+    <% end %>
+    <h1>Search</h1>
+  </header>
+
+  <div data-container-size="sm" data-layout="column" data-gapped="md">
+    <%= form_with url: search_path, method: :get, class: "task-composer", data: { turbo_frame: "search_results" } do %>
+      <span class="task-composer-icon" aria-hidden="true"><%= icon "search" %></span>
+      <input
+        type="text"
+        role="searchbox"
+        name="search_term"
+        placeholder="Search tasks, notes, and posts…"
+        value="<%= @search_term %>"
+        autocomplete="off"
+        autofocus
+        data-search-target="input"
+        data-action="input->search#input"
+        aria-label="Search"
+      >
+      <button
+        type="button"
+        class="task-action"
+        aria-label="Clear search"
+        data-action="search#cleanup"
+      >
+        <%= icon "x" %>
+      </button>
+    <% end %>
+
+    <%= turbo_frame_tag "search_results", data: { search_target: "section" } do %>
+      <% if @records.any? %>
+        <% if @search_term.blank? %>
+          <div data-layout="column" data-gapped="xs">
+            <small>Recent</small>
+            <ul id="search-results" data-list role="list">
+              <%= render partial: "searches/result", collection: @records, as: :record, locals: { search_term: @search_term } %>
+            </ul>
+          </div>
+        <% else %>
+          <ul id="search-results" data-list role="list">
+            <%= render partial: "searches/result", collection: @records, as: :record, locals: { search_term: @search_term } %>
+          </ul>
+        <% end %>
+      <% else %>
+        <p id="search-empty" data-list-empty>
+          <%= @search_term.present? ? "No results. Try another word or a shorter search." : "Type to search tasks, notes, and posts." %>
+        </p>
+      <% end %>
+    <% end %>
+  </div>
+</main>
