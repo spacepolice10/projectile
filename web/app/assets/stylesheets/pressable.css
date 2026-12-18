@@ -113,6 +113,18 @@
       --pressable-border: 1px solid transparent;
     }
 
+    &[data-intent="tertiary"] {
+      --pressable-bg: transparent;
+      --pressable-fg: var(--color-invert-2);
+      --pressable-border: 1px solid transparent;
+      --pressable-gradient: none;
+      --pressable-shadow: none;
+      --pressable-hovered-bg: color-mix(in oklch, var(--color-invert-1) 7%, transparent);
+      --pressable-hovered-fg: var(--color-invert-1);
+      --pressable-active-bg: color-mix(in oklch, var(--color-invert-1) 12%, transparent);
+      --pressable-active-shadow: none;
+    }
+
     &[data-size="sm"] {
       min-block-size: calc(var(--space-v-2) + var(--space-v-half));
       padding-block: var(--space-v-half);

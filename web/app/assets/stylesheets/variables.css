@@ -73,7 +73,7 @@
     /* Controls */
     --coarse-target: 2.75rem;
     --control-height: 2.5rem;
-    --mobile-tabbar-offset: calc(var(--control-height) + var(--space-v-2) + env(safe-area-inset-bottom, 0px));
+    --mobile-tabbar-offset: calc(var(--control-height) + var(--space-v-3) + env(safe-area-inset-bottom, 0px));
 
     /* Borders */
     --border-subtle: 1px solid color-mix(in oklch, var(--color-invert-4) 18%, transparent);

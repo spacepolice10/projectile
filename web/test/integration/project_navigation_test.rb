@@ -31,7 +31,7 @@ class ProjectNavigationTest < ActionDispatch::IntegrationTest
     get new_project_path
     assert_response :success
     assert_select ".project-layout[data-mobile-view='content']"
-    assert_select ".project-sidebar > nav.tabbar", count: 1
+    assert_select ".project-sidebar > nav.tabbar[data-mobile-hidden]", count: 1
     assert_select "nav[aria-label='Your projects'] a[href=?]", project_path(private_project)
 
     [
@@ -56,15 +56,52 @@ class ProjectNavigationTest < ActionDispatch::IntegrationTest
       assert_select ".project-navigation-actions a[href=?]", new_project_invitation_path(project), count: 0
       assert_select "nav[aria-label='Project'] a[href=?]", project_people_path(project), count: 0
       assert_select ".project-sidebar > nav.tabbar", count: 1 do
-        assert_select "button[data-action='contained-dialog#open'][aria-controls='tabbar_dialog']", count: 1
+        assert_select "a[href=?][aria-label='Favorites']", favorites_path, count: 1
+        assert_select "a[href=?][aria-label='Activity']", activities_path, count: 1
+        assert_select "button[data-action='contained-dialog#open'][aria-controls='tabbar_dialog']", count: (path == project_path(project) ? 1 : 0)
       end
-      assert_select ".project-sidebar > dialog#tabbar_dialog[data-contained-dialog-target='dialog']", count: 1 do
-        assert_select "a[href=?]", new_project_path, text: "New project"
-        assert_select "a[href=?]", composer_task_path, text: "New task"
-        assert_select "a[href=?]", composer_note_path, text: "New note"
+      if path == project_path(project)
+        assert_select ".project-sidebar > nav.tabbar[data-mobile-hidden]", count: 0
+        assert_select ".project-sidebar > dialog#tabbar_dialog[data-contained-dialog-target='dialog']", count: 1 do
+          assert_select "a[href=?]", new_project_path, text: "New project"
+          assert_select "a[href=?]", composer_task_path, text: "New task"
+          assert_select "a[href=?]", composer_note_path, text: "New note"
+        end
+      else
+        assert_select ".project-sidebar > nav.tabbar[data-mobile-hidden]", count: 1
+        assert_select "dialog#tabbar_dialog", count: 0
+      end
+      if path == project_tasks_path(project)
+        assert_select ".project-content nav.collection-actions", count: 1 do
+          assert_select "a[href=?][data-intent='accent']", composer_task_path(project_id: project.id), text: "Task"
+          assert_select "a[href=?][data-intent='tertiary']", new_project_task_list_path(project), text: "List"
+        end
+        assert_select ".project-content header.page-header.page-header--mobile-only", count: 1
+      elsif path == project_notes_path(project)
+        assert_select ".project-content nav.collection-actions", count: 1 do
+          assert_select "a[href=?][data-intent='accent']", composer_note_path(project_id: project.id), text: "Note"
+          assert_select "a[href=?][data-intent='tertiary']", new_project_note_list_path(project), text: "List"
+        end
+        assert_select ".project-content form.task-composer[action=?]", notes_path
+        assert_select ".project-content header.page-header.page-header--mobile-only", count: 1
+        assert_select ".project-content header.page-header a[href=?]", new_project_note_path(project), count: 0
       end
       assert_select "body > nav.tabbar, .project-content nav.tabbar", count: 0
     end
+
+    [
+      new_project_task_list_path(project),
+      new_project_note_list_path(project),
+      edit_project_path(project)
+    ].each do |path|
+      get path
+      assert_response :success
+      assert_select ".project-sidebar > nav.tabbar[data-mobile-hidden]", count: 1
+    end
+
+    get edit_profile_path
+    assert_response :success
+    assert_select "nav.tabbar", count: 0
 
     [ project_people_path(project), project_invitations_path(project), new_project_invitation_path(project) ].each do |path|
       get path

@@ -48,9 +48,11 @@ class ProjectLayoutTest < ActionDispatch::SystemTestCase
     find(".contained-dialog-backdrop").click(x: 8, y: 8)
     assert_no_selector "dialog[open]"
 
+    assert_no_selector ".project-content header.page-header"
     within(".project-sidebar") { find("button[aria-label='Open']").click }
     assert_selector "dialog[open]"
-    within(".project-content") { find("a[aria-label='All projects']").click }
+    within(".project-content") { find(".post-composer .lexxy-editor__content").click }
+    visit projects_path
     assert_current_path projects_path
     assert_no_selector "dialog[open]"
 
@@ -67,17 +69,16 @@ class ProjectLayoutTest < ActionDispatch::SystemTestCase
     within(".project-sidebar") { click_link "Notes" }
     assert_selector ".project-content h1", text: "Notes"
     assert_no_selector ".project-sidebar > .project-navigation"
-    assert_selector ".project-sidebar > nav.tabbar"
-    within(".project-content") { click_link "New" }
-    assert_selector ".project-content header.page-header h1", text: "New note"
-    within ".project-content" do
+    assert_no_selector ".project-sidebar > nav.tabbar"
+    within(".project-content .collection-actions") { click_link "Note" }
+    within "#composer-note-form" do
       editor = find(".note-editor .lexxy-editor__content")
       editor.send_keys("Launch notes", :enter, "Workshop details")
       click_button "Create note"
     end
 
-    assert_selector ".project-content header.page-header h1", text: "Launch notes"
-    within(".project-content") { find("a[aria-label='Back to notes']").click }
+    assert_no_selector "#composer-note-form"
+    assert_selector "#toasts", text: "Note created."
     within(".project-content") { find("a[aria-label='Back to #{project.name}']").click }
     assert_selector ".project-sidebar > nav.tabbar"
   ensure

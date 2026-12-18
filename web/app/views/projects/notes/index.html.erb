@@ -6,12 +6,25 @@
   <%= render "projects/notes/header", project: @project %>
 
   <div data-container-size="sm" data-layout="column" data-gapped="md">
-    <% if current_project_membership.allowed_update_project? %>
-      <div data-layout="flex">
-        <%= link_to "New list", new_project_note_list_path(@project), data: { intent: "secondary", size: "sm" } %>
-      </div>
-    <% end %>
-
     <%= render "projects/lists/sections", project: @project, lists: @lists, records_by_list: @records_by_list, content_type: "note", page: @page %>
   </div>
+
+  <% if current_project_membership.allowed_create_record? || current_project_membership.allowed_update_project? %>
+    <nav class="collection-actions" aria-label="Note actions">
+      <% if current_project_membership.allowed_create_record? %>
+        <%= link_to composer_note_path(project_id: @project.id),
+              class: "tabbar-action",
+              data: { intent: "accent", radius: "full", size: "sm", turbo_frame: "composer_dialog_frame" } do %>
+          <%= icon "plus" %><span>Note</span>
+        <% end %>
+      <% end %>
+      <% if current_project_membership.allowed_update_project? %>
+        <%= link_to new_project_note_list_path(@project),
+              class: "tabbar-action",
+              data: { intent: "tertiary", radius: "full", size: "sm" } do %>
+          <%= icon "plus" %><span>List</span>
+        <% end %>
+      <% end %>
+    </nav>
+  <% end %>
 </main>

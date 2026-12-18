@@ -4,7 +4,7 @@ export default class extends Controller {
   static targets = ["dialog", "backdrop", "trigger"];
 
   open() {
-    if (this.dialogTarget.open) return;
+    if (!this.hasDialogTarget || this.dialogTarget.open) return;
 
     this.backdropTarget.hidden = false;
     this.triggerTarget.setAttribute("aria-expanded", "true");
@@ -17,7 +17,7 @@ export default class extends Controller {
   }
 
   close(event) {
-    if (!this.dialogTarget.open) return;
+    if (!this.hasDialogTarget || !this.dialogTarget.open) return;
 
     event?.preventDefault();
     this.dialogTarget.close();
@@ -33,7 +33,7 @@ export default class extends Controller {
   }
 
   disconnect() {
-    if (this.dialogTarget.open) this.dialogTarget.close();
+    if (this.hasDialogTarget && this.dialogTarget.open) this.dialogTarget.close();
     this.inertElements?.forEach((element) => (element.inert = false));
   }
 }

@@ -22,7 +22,7 @@ class TasksTest < ActionDispatch::SystemTestCase
     page.driver.browser.manage.add_cookie(name: "session_id", value: cookie_jar[:session_id])
 
     visit project_tasks_path(project)
-    click_link "New list"
+    within("nav.collection-actions") { click_link "List" }
     fill_in "Name", with: "Launch"
     click_button "Create list"
     assert_selector "h1", text: "Launch"

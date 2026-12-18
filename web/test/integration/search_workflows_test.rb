@@ -21,7 +21,7 @@ class SearchWorkflowsTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select ".project-layout[data-mobile-view='content']"
     assert_select ".project-sidebar > header.project-sidebar-heading a[href=?][aria-current='page']", search_path
-    assert_select ".project-sidebar > nav.tabbar a[href=?]", search_path, count: 0
+    assert_select ".project-sidebar > nav.tabbar[data-mobile-hidden]", count: 1
     assert_select "#search-empty", text: "Type to search tasks, notes, and posts."
 
     post project_tasks_path(@project), params: { task: { body: "Deploy release pipeline", note: "Verify staging canary" } }
