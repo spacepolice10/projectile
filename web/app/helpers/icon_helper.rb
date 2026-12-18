@@ -6,6 +6,7 @@ module IconHelper
     tag.span(
       tag.i(class: "icon", style: "--icon-mask: var(--icon-#{icon_name});", aria: { hidden: true }),
       **options,
+      data: (options[:data] || {}).merge(icon: icon_name),
       class: class_names("icon-wrap", options[:class])
     )
   end
