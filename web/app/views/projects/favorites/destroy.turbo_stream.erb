@@ -1,2 +1,2 @@
-<%= turbo_stream.replace dom_id(@record, :favorite), partial: "projects/favorites/button", locals: { project: @project, record: @record } %>
+<%= turbo_stream.replace_all "##{dom_id(@record, :favorite)}", partial: "projects/favorites/button", locals: { project: @project, record: @record } %>
 <%= turbo_stream.remove dom_id(@record, :favorites_item) %>

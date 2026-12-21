@@ -3,17 +3,25 @@
 <% submit_label = record.persisted? ? "Save note" : "Create note" %>
 
 <header class="page-header">
-  <%= link_to close_path, class: "task-action", aria: { label: record.persisted? ? "Back to note" : (local_assigns[:composer] ? "Back to projects" : "Back to notes") } do %>
+  <%= link_to close_path, data: { intent: "tertiary", circled: true }, aria: { label: record.persisted? ? "Back to note" : (local_assigns[:composer] ? "Back to projects" : "Back to notes") } do %>
     <%= icon "arrow-left" %>
   <% end %>
   <h1><%= heading %></h1>
   <%= submit_tag submit_label, form: "note-form", data: { intent: "accent", size: "sm" } %>
 </header>
 
+<% form_data = { layout: "column", gapped: "none", turbo: (false unless record.persisted?) } %>
+<% if record.persisted? %>
+  <% form_data.merge!(
+       controller: "auto-save",
+       action: "lexxy:change->auto-save#scheduleSave focusout->auto-save#saveImmediately turbo:before-visit@document->auto-save#saveImmediately turbo:before-visit@document->auto-save#warnIfUnsaved beforeunload@window->auto-save#warnIfUnsaved turbo:before-cache@document->auto-save#saveImmediately"
+     ) %>
+<% end %>
+
 <%= form_with model: note, id: "note-form",
       url: record.persisted? ? project_note_path(project, record) : notes_path,
       method: record.persisted? ? :patch : :post,
-      data: { layout: "column", gapped: "none", turbo: (false unless record.persisted?) } do |form| %>
+      data: form_data do |form| %>
   <% errors = (record.errors.full_messages + note.errors.full_messages).uniq %>
   <% if errors.any? %>
     <ul class="note-form-errors" role="alert">
@@ -24,27 +32,18 @@
   <% end %>
 
   <% show_project_select = !record.persisted? && local_assigns[:composer] %>
-  <% show_list_select = @lists&.any? %>
   <%= hidden_field_tag :composer, "1" if show_project_select %>
   <%= hidden_field_tag :project_id, project.id if !record.persisted? && !local_assigns[:composer] %>
 
-  <% if show_project_select || show_list_select %>
+  <% if show_project_select %>
     <div class="note-form-fields">
-      <% if show_project_select %>
-        <div class="note-form-field">
-          <%= label_tag :project_id, "Project" %>
-          <%= select_tag :project_id, options_from_collection_for_select(projects, :id, :name, project&.id), required: true %>
-        </div>
-      <% end %>
-
-      <% if show_list_select %>
-        <div class="note-form-field">
-          <%= label_tag :note_list_id, "List" %>
-          <%= select_tag "note[list_id]", options_from_collection_for_select(@lists, :id, :name, record.list_id), include_blank: "No list", id: "note_list_id" %>
-        </div>
-      <% end %>
+      <div class="note-form-field">
+        <%= label_tag :project_id, "Project" %>
+        <%= select_tag :project_id, options_from_collection_for_select(projects, :id, :name, project&.id), required: true %>
+      </div>
     </div>
   <% end %>
 
   <%= render "projects/notes/editor", form: form, field: :body %>
+  <%= render "shared/auto_save_status" if record.persisted? %>
 <% end %>

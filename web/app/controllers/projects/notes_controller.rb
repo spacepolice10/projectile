@@ -3,26 +3,12 @@ class Projects::NotesController < ApplicationController
 
   before_action :require_project_member
   require_project_permission :allowed_create_record?, only: %i[ new create ]
-  before_action :set_lists, only: %i[ new create edit update ]
   before_action :set_record, only: %i[ show edit update destroy ]
   before_action -> { require_permission(:allowed_update_record?, @record) }, only: %i[ edit update ]
   before_action -> { require_permission(:allowed_destroy_record?, @record) }, only: :destroy
 
   def index
-    if request.format.json? || (request.format.turbo_stream? && params[:page].present?)
-      set_record_page @project.records.notes
-    else
-      set_lists
-      if @lists.any?
-        @records = @project.records.notes
-          .includes(:favorites, user: :avatar_attachment, recordable: :rich_text_body)
-          .order(created_at: :desc, id: :desc)
-        @records_by_list = @records.group_by(&:list_id)
-      else
-        set_record_page @project.records.notes
-        @records_by_list = { nil => @page.records.to_a }
-      end
-    end
+    set_record_page @project.records.notes
 
     respond_to do |format|
       format.turbo_stream if params[:page].present?
@@ -35,16 +21,13 @@ class Projects::NotesController < ApplicationController
   end
 
   def new
-    list = @lists.find(params[:list_id]) if params[:list_id].present?
     @note = Note.new
-    @record = @project.records.new(user: Current.user, list: list, recordable: @note)
+    @record = @project.records.new(user: Current.user, recordable: @note)
   end
 
   def create
-    attributes = note_params.to_h.symbolize_keys
-    list_id = attributes.delete(:list_id)
-    @note = Note.new(attributes)
-    @record = @project.records.new(user: Current.user, list_id: list_id, recordable: @note)
+    @note = Note.new(note_params)
+    @record = @project.records.new(user: Current.user, recordable: @note)
 
     if request.format.turbo_stream? && @note.body.to_plain_text.blank?
       head :unprocessable_entity
@@ -84,21 +67,17 @@ class Projects::NotesController < ApplicationController
   end
 
   def update
-    attributes = note_params.to_h.symbolize_keys
-    saved = Record.transaction do
-      if attributes.key?(:list_id)
-        @record.list_id = attributes.delete(:list_id)
-        raise ActiveRecord::Rollback unless @record.save
-      end
-      raise ActiveRecord::Rollback unless @note.update(attributes)
-      true
-    end
-
-    if saved
+    if @note.update(note_params)
       record_note_update
       respond_to do |format|
         format.html { redirect_to project_note_path(@project, @record), notice: "Note updated.", status: :see_other }
-        format.json { render :show }
+        format.json do
+          if request.headers["Prefer"] == "return=minimal"
+            head :ok
+          else
+            render :show
+          end
+        end
       end
     else
       respond_to do |format|
@@ -117,23 +96,18 @@ class Projects::NotesController < ApplicationController
   end
 
   private
-    def set_lists
-      @lists = @project.lists.note.order(:id)
-    end
-
     def set_record
       @record = @project.records.notes.find(params[:id])
       @note = @record.note
     end
 
     def note_params
-      params.expect(note: %i[ body list_id ])
+      params.expect(note: :body)
     end
 
     def record_note_update
       fields = []
       fields << "body" if @note.rich_text_body&.saved_change_to_body?
-      fields << "list" if @record.saved_change_to_list_id?
       @record.record_activity(:updated, fields: fields) if fields.any?
     end
 end

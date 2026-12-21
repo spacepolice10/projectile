@@ -6,29 +6,31 @@
       <% if editable %>
         <%= button_to path, method: :patch, params: { subtask: { completed: !subtask.completed? } },
               form_class: "task-checkbox-form",
-              class: class_names("task-action task-checkbox", "task-checkbox--completed": subtask.completed?),
+              class: class_names("task-checkbox", "task-checkbox--completed": subtask.completed?),
+              data: { intent: "tertiary", size: "sm", circled: true },
               aria: { label: subtask.completed? ? "Reopen #{subtask.name}" : "Complete #{subtask.name}" } do %>
-          <%= icon subtask.completed? ? "square-check" : "square" %>
+          <%= icon subtask.completed? ? "circle-check" : "circle" %>
         <% end %>
       <% else %>
         <button type="button"
-                class="<%= class_names("task-action task-checkbox", "task-checkbox--completed": subtask.completed?) %>"
+                class="<%= class_names("task-checkbox", "task-checkbox--completed": subtask.completed?) %>"
+                data-intent="tertiary"
+                data-size="sm"
+                data-circled="true"
                 disabled aria-label="<%= subtask.completed? ? "Completed" : "Open" %>">
-          <%= icon subtask.completed? ? "square-check" : "square" %>
+          <%= icon subtask.completed? ? "circle-check" : "circle" %>
         </button>
       <% end %>
     </div>
 
+    <div class="task-link"><p class="task-body"><%= subtask.name %></p></div>
+
     <% if editable %>
-      <%= link_to edit_project_task_subtask_path(project, record, subtask), class: "task-link" do %>
-        <p class="task-body"><%= subtask.name %></p>
-      <% end %>
-      <%= button_to path, method: :delete, form_class: "task-actions", class: "task-action",
+      <%= button_to path, method: :delete, form_class: "task-actions",
+            data: { intent: "tertiary", size: "sm", circled: false },
             aria: { label: "Remove #{subtask.name}" } do %>
-        <%= icon "trash" %>
+        <%= icon "backspace" %>
       <% end %>
-    <% else %>
-      <div class="task-link"><p class="task-body"><%= subtask.name %></p></div>
     <% end %>
   </div>
 <% end %>

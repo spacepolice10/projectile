@@ -1,0 +1,39 @@
+<% membership = local_assigns.fetch(:membership) { current_project_membership } %>
+
+<%= turbo_frame_tag dom_id(record, :detail_rail) do %>
+  <header class="<%= class_names("task-detail-header", "task-rail--completed": record.task.completed?) %>">
+    <% if membership.allowed_update_record?(record) %>
+      <%= button_to project_task_path(project, record),
+            method: :patch,
+            params: { task: { completed: !record.task.completed? } },
+            form_class: "task-checkbox-form",
+            class: class_names("task-checkbox", "task-checkbox--completed": record.task.completed?),
+            data: { intent: "tertiary", size: "sm", circled: false },
+            aria: { label: record.task.completed? ? "Mark incomplete" : "Mark complete" } do %>
+        <%= icon record.task.completed? ? "square-check" : "square" %>
+      <% end %>
+    <% else %>
+      <button
+        type="button"
+        class="<%= class_names("task-checkbox", "task-checkbox--completed": record.task.completed?) %>"
+        data-intent="tertiary"
+        data-size="sm"
+        data-circled="false"
+        disabled
+        aria-label="<%= record.task.completed? ? "Completed" : "Open" %>"
+      >
+        <%= icon record.task.completed? ? "square-check" : "square" %>
+      </button>
+    <% end %>
+
+    <div class="task-detail-title">
+      <p class="task-body">
+        <%= record.task.body.to_plain_text.presence || "Untitled task" %>
+      </p>
+    </div>
+
+    <div class="task-detail-favorite">
+      <%= render "projects/favorites/button", project: project, record: record %>
+    </div>
+  </header>
+<% end %>

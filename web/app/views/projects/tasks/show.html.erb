@@ -1,50 +1,82 @@
 <% content_for(:title, "Task · #{@project.name} · Projectile") %>
 <% editable = current_project_membership.allowed_update_record?(@record) %>
+<% in_dialog = turbo_frame_request_id == "workspace_dialog_frame" %>
 
-<main>
-  <header class="page-header">
-    <%= link_to project_tasks_path(@project), class: "task-action", aria: { label: "Back to tasks" } do %>
-      <%= icon "arrow-left" %>
+<% task_detail = capture do %>
+  <%= render "projects/tasks/detail_header", project: @project, record: @record %>
+
+  <nav data-tabs aria-label="Task sections">
+    <%= link_to "Details", project_task_path(@project, @record), aria: { current: ("page" if @tab == :details) } %>
+    <%= link_to project_task_path(@project, @record, tab: "discussion"), aria: { current: ("page" if @tab == :discussion) } do %>
+      Discussion<% if @messages_count.positive? %> <span>(<%= @messages_count %>)</span><% end %>
     <% end %>
-    <h1>Task</h1>
-  </header>
+  </nav>
 
-  <article class="task-detail" data-container-size="sm" data-layout="column" data-gapped="md">
-    <div data-list-item>
-      <%= render "projects/tasks/task_rail", project: @project, record: @record, full_edit: @lists.any? %>
-    </div>
+  <% if @tab == :discussion %>
+    <%= turbo_stream_from @record %>
 
+    <ul id="messages" class="messages-list" role="list">
+      <%= render partial: "projects/messages/message", collection: @messages, as: :message %>
+    </ul>
+
+    <% if @messages.empty? %>
+      <p id="messages-empty" data-list-empty>No messages yet.</p>
+    <% end %>
+
+    <% if current_project_membership.allowed_create_message?(@record) %>
+      <%= render "messages/form", message: @message, url: project_record_messages_path(@project, @record) %>
+    <% end %>
+  <% else %>
     <%= render "projects/tasks/details", project: @project, record: @record, task: @task, editable: editable %>
     <% if editable || @task.subtasks.load.any? %>
       <%= render "projects/tasks/subtasks/list", project: @project, record: @record, task: @task, editable: editable, invalid_subtask: @subtask %>
     <% end %>
 
-    <div class="task-detail-links">
-      <% if @record.list %>
-        <%= link_to project_task_list_path(@project, @record.list), class: "task-detail-link" do %>
+    <% if @record.list %>
+      <div class="task-detail-links card">
+        <%= link_to project_task_list_path(@project, @record.list), class: "task-detail-link", data: { turbo_frame: "_top" } do %>
           <span>List: <%= @record.list.name %></span>
         <% end %>
-      <% end %>
-      <%= link_to project_record_messages_path(@project, @record), class: "task-detail-link" do %>
-        <%= icon "message" %>
-        <span>Discussion</span>
-        <span class="task-detail-chevron"><%= icon "chevron-right" %></span>
-      <% end %>
-    </div>
-
-    <hr>
+      </div>
+    <% end %>
 
     <footer class="task-detail-footer">
       <small>Created <%= l(@record.created_at, format: :short) %> by <%= @record.user.name.presence || @record.user.email_address %></small>
       <% if current_project_membership.allowed_destroy_record?(@record) %>
         <%= button_to project_task_path(@project, @record),
               method: :delete,
-              form: { class: "task-delete-form", data: { turbo_confirm: "Delete this task?" } },
-              class: "task-action",
+              form: { class: "task-delete-form", data: { turbo_frame: "_top", turbo_confirm: "Delete this task?" } },
+              data: { intent: "tertiary", size: "sm", circled: false },
               aria: { label: "Delete task" } do %>
           <%= icon "trash" %>
         <% end %>
       <% end %>
     </footer>
-  </article>
-</main>
+  <% end %>
+<% end %>
+
+<% if in_dialog %>
+  <%= turbo_frame_tag "workspace_dialog_frame" do %>
+    <article class="task-detail" data-layout="column" data-gapped="md">
+      <%= task_detail %>
+    </article>
+  <% end %>
+<% else %>
+  <% back_path = @task.completed? ? completed_project_tasks_path(@project) : (@record.list ? project_task_list_path(@project, @record.list) : inbox_project_tasks_path(@project)) %>
+  <main>
+    <header class="page-header">
+      <%= link_to back_path, data: { intent: "tertiary", circled: true }, aria: { label: "Back to tasks" } do %>
+        <%= icon "arrow-left" %>
+      <% end %>
+      <h1>Task</h1>
+    </header>
+
+    <article class="task-detail card" data-container-size="sm" data-layout="column" data-gapped="md" data-surface="linen">
+      <%= turbo_frame_tag "workspace_dialog_frame" do %>
+        <div data-layout="column" data-gapped="md">
+          <%= task_detail %>
+        </div>
+      <% end %>
+    </article>
+  </main>
+<% end %>

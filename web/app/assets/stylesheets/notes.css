@@ -78,17 +78,15 @@
     }
   }
 
-  .note-detail-rows {
+  .note-detail-rails {
+    --card-radius: var(--radius-sm);
+
     display: flex;
     flex-direction: column;
     overflow: clip;
-    border: var(--border-subtle);
-    border-radius: var(--radius-sm);
-    background-color: var(--color-1);
-    box-shadow: var(--shadow-sm);
   }
 
-  .note-detail-row {
+  .note-detail-rail {
     display: flex;
     align-items: center;
     gap: var(--space-h-half);
@@ -113,7 +111,7 @@
     }
   }
 
-  .note-detail-row + .note-detail-row {
+  .note-detail-rail + .note-detail-rail {
     border-block-start: var(--border-subtle);
   }
 
@@ -149,13 +147,13 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .note-detail-row:hover {
+    .note-detail-rail:hover {
       background-color: var(--color-2);
     }
   }
 }
 
-:is(#note-form, #composer-note-form, .note-detail-body) {
+:is(#note-form, #composer-note-form, .task-note-form, .note-detail-body) {
   --_note-paper: light-dark(#f8f6ea, oklch(0.28 0.016 90));
   --_note-paper-border: light-dark(
     oklch(0.48 0.04 85 / 0.2),
@@ -246,6 +244,30 @@
   }
 }
 
+.auto-save-status {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-h-half);
+  padding-block: var(--space-v-half);
+  padding-inline: var(--space-h);
+  border-block-start: 1px solid var(--_note-paper-divider);
+  background-color: var(--_note-paper-bar);
+
+  & > small {
+    color: var(--color-invert-3);
+    font-size: var(--font-size-2xs);
+    line-height: 1;
+  }
+}
+
+.task-note-form {
+  & lexxy-editor.note-editor {
+    --lexxy-editor-rows: 5lh;
+    --lexxy-editor-padding: var(--space-v) var(--space-h-half);
+  }
+}
+
 #note-form {
   flex: 1;
   min-block-size: 0;
@@ -295,7 +317,7 @@
 lexxy-editor.note-editor {
   --lexxy-text-size: var(--font-size-base-typing);
   --lexxy-editor-rows: 10lh;
-  --lexxy-editor-padding: var(--space-v-3) var(--space-h-2);
+  --lexxy-editor-padding: var(--space-v-2) var(--space-h);
   --lexxy-toolbar-button-size: 2rem;
 
   display: flex;
@@ -370,7 +392,7 @@ lexxy-editor.note-editor lexxy-toolbar {
   }
 
   lexxy-editor.note-editor {
-    --lexxy-editor-padding: var(--space-v-2) var(--space-h);
+    --lexxy-editor-padding: var(--space-v) var(--space-h-half);
   }
 }
 

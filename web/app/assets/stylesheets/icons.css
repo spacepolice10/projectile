@@ -27,10 +27,13 @@
     --icon-arrow-left: url("icon-arrow-left.svg");
     --icon-arrow-right: url("icon-arrow-right.svg");
     --icon-arrow-up: url("icon-arrow-up.svg");
+    --icon-backspace: url("icon-backspace.svg");
     --icon-calendar: url("icon-calendar.svg");
+    --icon-calendar-repeat: url("icon-calendar-repeat.svg");
     --icon-check: url("icon-check.svg");
     --icon-chevron-down: url("icon-chevron-down.svg");
     --icon-chevron-right: url("icon-chevron-right.svg");
+    --icon-circle: url("icon-circle.svg");
     --icon-circle-check: url("icon-circle-check.svg");
     --icon-dots: url("icon-dots.svg");
     --icon-dots-vertical: url("icon-dots-vertical.svg");
