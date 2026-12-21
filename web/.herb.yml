@@ -1,0 +1,14 @@
+version: 0.11.3
+framework: actionview
+
+linter:
+  enabled: true
+
+formatter:
+  enabled: false
+
+files:
+  exclude:
+    - "vendor/**/*"
+    - "node_modules/**/*"
+    - "tmp/**/*"

@@ -49,7 +49,7 @@ class ComposerTest < ActionDispatch::IntegrationTest
     personal = @user.ensure_personal_project!
     Project.create!(name: "AAA earlier project", user: @user)
 
-    [ composer_task_path, composer_note_path ].each do |path|
+    [ composer_task_path, composer_note_path, composer_post_path ].each do |path|
       get path
       assert_response :success
       assert_select "select[name='project_id'] option[selected][value=?]", personal.id.to_s
@@ -66,7 +66,8 @@ class ComposerTest < ActionDispatch::IntegrationTest
       post tasks_path, params: { project_id: @project.id, composer: "1", task: { body: "Quick task" } }, as: :turbo_stream
     end
     assert_response :success
-    assert_select "turbo-stream[action='prepend'][target=?]", dom_id(@project, :tasks)
+    assert_select "turbo-stream[action='prepend'][target=?]", dom_id(@project, :inbox_tasks)
+    assert_select "turbo-stream[action='prepend'][target=?]", dom_id(@project, :all_tasks)
     assert_select "turbo-stream[action='append'][target='toasts']", text: /Task added/
 
     get composer_note_path, headers: { "Turbo-Frame" => "composer_dialog_frame" }
@@ -80,5 +81,17 @@ class ComposerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "turbo-stream[action='prepend'][target='notes']"
     assert_select "turbo-stream[action='append'][target='toasts']", text: /Note created/
+
+    get composer_post_path, headers: { "Turbo-Frame" => "composer_dialog_frame" }
+    assert_response :success
+    assert_select "turbo-frame#composer_dialog_frame .composer-dialog-body--task .post-composer"
+    assert_select "turbo-frame#composer_dialog_frame select[name='project_id']"
+
+    assert_difference [ "Record.count", "Post.count" ], 1 do
+      post posts_path, params: { project_id: @project.id, composer: "1", post: { body: "Quick post" } }, as: :turbo_stream
+    end
+    assert_response :success
+    assert_select "turbo-stream[action='prepend'][target='posts']"
+    assert_select "turbo-stream[action='append'][target='toasts']", text: /Post published/
   end
 end

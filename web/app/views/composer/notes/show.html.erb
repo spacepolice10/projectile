@@ -11,7 +11,7 @@
           <%= render "projects/notes/editor", form: form, field: :body %>
           <footer class="composer-footer composer-note-footer">
             <%= render "composer/project_picker", projects: @projects, selected_project: @project, id: "composer_note_project_id" %>
-            <%= form.submit "Create note", data: { intent: "accent", size: "sm", radius: "full" } %>
+            <%= form.submit "Create note", data: { intent: "accent", size: "sm", circled: true } %>
           </footer>
         <% end %>
       <% else %>
@@ -25,7 +25,7 @@
       <%= render "projects/notes/form", project: @project, record: @record, note: @note, composer: true, projects: @projects %>
     <% else %>
       <header class="page-header">
-        <%= link_to root_path, class: "task-action", aria: { label: "Back to projects" } do %>
+        <%= link_to root_path, data: { intent: "tertiary", circled: true }, aria: { label: "Back to projects" } do %>
           <%= icon "arrow-left" %>
         <% end %>
         <h1>New note</h1>
