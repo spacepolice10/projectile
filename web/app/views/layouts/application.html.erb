@@ -40,6 +40,7 @@
         <%= render "shared/project_sidebar", project: (@project if @project&.persisted?) %>
         <div class="project-content"><%= yield %></div>
       </div>
+      <%= render "shared/workspace_dialog" %>
     <% else %>
       <%= yield %>
     <% end %>

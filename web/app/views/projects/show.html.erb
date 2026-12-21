@@ -3,7 +3,7 @@
 
 <main>
   <header class="page-header page-header--mobile-only">
-    <%= link_to projects_path, class: "task-action", aria: { label: "All projects" } do %>
+    <%= link_to projects_path, data: { intent: "tertiary", circled: true }, aria: { label: "All projects" } do %>
       <%= icon "arrow-left" %>
     <% end %>
     <h1><%= @project.name %></h1>
@@ -16,9 +16,9 @@
     <% end %>
   </header>
 
-  <div data-container-size="sm" data-layout="column" data-gapped="md">
+  <div class="workspace">
     <% unless membership %>
-      <section class="dashboard-summary">
+      <section class="dashboard-summary card">
         <div class="dashboard-summary-header">
           <div class="dashboard-summary-info">
             <% if @project.personal? %>
@@ -50,4 +50,14 @@
       <% end %>
     <% end %>
   </div>
+
+  <% if membership&.allowed_create_record? %>
+    <nav class="collection-actions" aria-label="Post actions">
+      <%= link_to composer_post_path(project_id: @project.id),
+            class: "tabbar-action",
+            data: { intent: "accent", circled: true, size: "sm", turbo_frame: "composer_dialog_frame" } do %>
+        <%= icon "plus" %><span>Post</span>
+      <% end %>
+    </nav>
+  <% end %>
 </main>

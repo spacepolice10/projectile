@@ -1,43 +1,63 @@
-<% projects_page = controller_path == "projects" && action_name.in?(%w[ index show ]) %>
-<% overview_page = projects_page || (controller_path.in?(%w[ favorites activities ]) && action_name == "index") %>
+<nav class="tabbar" aria-label="Tabs">
+  <button
+    type="button"
+    aria-label="Open"
+    aria-controls="tabbar_dialog"
+    aria-expanded="false"
+    data-intent="primary"
+    data-circled="true"
+    data-action="contained-dialog#open"
+    data-contained-dialog-target="trigger"
+  >
+    <%= icon("plus") %>
+  </button>
 
-<nav class="tabbar" aria-label="Tabs"<%= " data-mobile-hidden" unless overview_page %>>
-  <% if projects_page %>
-    <button type="button" aria-label="Open" aria-controls="tabbar_dialog" aria-expanded="false" data-intent="primary" data-radius="full" data-action="contained-dialog#open" data-contained-dialog-target="trigger">
-      <%= icon("plus") %>
-    </button>
-  <% end %>
   <%= link_to favorites_path,
         aria: { label: "Favorites", current: ("page" if current_page?(favorites_path)) },
-        data: { intent: current_page?(favorites_path) ? "default" : "secondary", radius: "full" } do %>
+        data: { intent: current_page?(favorites_path) ? "default" : "secondary", circled: true } do %>
     <%= icon "heart" %>
   <% end %>
+
   <%= link_to activities_path,
         aria: { label: "Activity", current: ("page" if current_page?(activities_path)) },
-        data: { intent: current_page?(activities_path) ? "default" : "secondary", radius: "full" } do %>
+        data: { intent: current_page?(activities_path) ? "default" : "secondary", circled: true } do %>
     <%= icon "list" %>
   <% end %>
 </nav>
 
-<% if projects_page %>
-  <div class="contained-dialog-backdrop" hidden data-contained-dialog-target="backdrop" data-action="click->contained-dialog#close" aria-hidden="true"></div>
-  <dialog id="tabbar_dialog" class="dialog" closedby="none" tabindex="-1" aria-label="Quick add" data-contained-dialog-target="dialog" data-action="close->contained-dialog#reset">
-    <header>
-      <strong>Quick add</strong>
-      <button type="button" class="dialog-close" aria-label="Close" data-action="contained-dialog#close">
-        <%= icon "x" %>
-      </button>
-    </header>
-    <nav class="tabbar-dialog-actions" aria-label="Create" data-layout="column" data-gapped="xs">
-      <%= link_to new_project_path, data: { intent: "secondary", width: "full", radius: "sm" } do %>
-        <%= icon "folder" %>New project
-      <% end %>
-      <%= link_to composer_task_path, data: { intent: "secondary", width: "full", radius: "sm", turbo_frame: "composer_dialog_frame" } do %>
-        <%= icon "circle-check" %>New task
-      <% end %>
-      <%= link_to composer_note_path, data: { intent: "secondary", width: "full", radius: "sm", turbo_frame: "composer_dialog_frame" } do %>
-        <%= icon "note" %>New note
-      <% end %>
-    </nav>
-  </dialog>
-<% end %>
+<div
+  class="contained-dialog-backdrop"
+  hidden
+  data-contained-dialog-target="backdrop"
+  data-action="click->contained-dialog#close"
+  aria-hidden="true"
+></div>
+
+<dialog
+  id="tabbar_dialog"
+  class="dialog card"
+  closedby="none"
+  tabindex="-1"
+  aria-label="Quick add"
+  data-contained-dialog-target="dialog"
+  data-action="close->contained-dialog#reset"
+>
+  <nav
+    class="tabbar-dialog-actions"
+    aria-label="Create"
+    data-layout="column"
+    data-gapped="xs"
+  >
+    <%= link_to new_project_path, data: { intent: "secondary", width: "full" } do %>
+      <%= icon "folder" %>New project
+    <% end %>
+
+    <%= link_to composer_task_path, data: { intent: "secondary", width: "full", turbo_frame: "composer_dialog_frame" } do %>
+      <%= icon "circle-check" %>New task
+    <% end %>
+
+    <%= link_to composer_note_path, data: { intent: "secondary", width: "full", turbo_frame: "composer_dialog_frame" } do %>
+      <%= icon "note" %>New note
+    <% end %>
+  </nav>
+</dialog>

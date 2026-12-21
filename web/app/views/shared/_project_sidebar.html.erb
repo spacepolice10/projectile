@@ -1,11 +1,11 @@
 <% membership = current_project_membership if project %>
-<aside class="project-sidebar" aria-label="Project sidebar" data-controller="contained-dialog"
+<aside class="project-sidebar card" aria-label="Project sidebar" data-controller="contained-dialog"
        data-action="keydown.esc@window->contained-dialog#close turbo:before-cache@document->contained-dialog#close">
   <header class="project-sidebar-heading">
     <%= link_to search_path,
           class: "project-sidebar-search",
           aria: { label: "Search", current: ("page" if current_page?(search_path)) },
-          data: { intent: current_page?(search_path) ? "default" : "secondary", width: "full", radius: "full" } do %>
+          data: { intent: current_page?(search_path) ? "default" : "secondary", width: "full", circled: true } do %>
       <%= icon "search" %>
       <span>Search</span>
     <% end %>
@@ -20,7 +20,7 @@
         <%= project_sidebar_avatar joined_project %>
       <% end %>
     <% end %>
-    <%= link_to new_project_path, class: "task-action", aria: { label: "New project" } do %>
+    <%= link_to new_project_path, data: { intent: "tertiary", size: "sm", circled: true }, aria: { label: "New project" } do %>
       <%= icon "plus" %>
     <% end %>
   </nav>
@@ -54,13 +54,13 @@
 
     <nav aria-label="Project" data-layout="column" data-gapped="xs">
       <% dashboard_section = current_page?(project_path(project)) || current_page?(project_dashboard_path(project)) || controller_path == "projects/posts" || (controller_path == "projects/messages" && @record&.recordable_name == "post") %>
-      <% task_section = controller_path.in?(%w[ projects/tasks projects/tasks/subtasks ]) || (controller_path == "projects/lists" && @content_type == "task") || (controller_path == "projects/messages" && @record&.recordable_name == "task") %>
-      <% note_section = controller_path == "projects/notes" || (controller_path == "projects/lists" && @content_type == "note") || (controller_path == "projects/messages" && @record&.recordable_name == "note") %>
+      <% task_section = controller_path.in?(%w[ projects/tasks projects/tasks/subtasks projects/lists ]) || (controller_path == "projects/messages" && @record&.recordable_name == "task") %>
+      <% note_section = controller_path == "projects/notes" || (controller_path == "projects/messages" && @record&.recordable_name == "note") %>
       <% [["Dashboard", "dashboard", project_dashboard_path(project), dashboard_section],
           ["Tasks", "tasks", project_tasks_path(project), task_section],
           ["Notes", "notes", project_notes_path(project), note_section]].each do |label, icon_name, path, selected| %>
         <% next if label != "Dashboard" && !membership %>
-        <%= link_to path, data: { intent: selected ? "default" : "secondary", width: "full", radius: "sm" }, aria: { current: ("page" if selected) } do %>
+        <%= link_to path, data: { intent: selected ? "default" : "secondary", width: "full" }, aria: { current: ("page" if selected) } do %>
           <%= image_tag "icon-project-#{icon_name}.svg", size: "40x40", alt: "" %><%= label %>
         <% end %>
       <% end %>

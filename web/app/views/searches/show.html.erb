@@ -2,13 +2,13 @@
 
 <main data-controller="search" data-search-path-value="<%= search_path %>">
   <header class="page-header">
-    <%= link_to projects_path, class: "task-action", aria: { label: "Back to projects" } do %>
+    <%= link_to projects_path, data: { intent: "tertiary", circled: true }, aria: { label: "Back to projects" } do %>
       <%= icon "arrow-left" %>
     <% end %>
     <h1>Search</h1>
   </header>
 
-  <div data-container-size="sm" data-layout="column" data-gapped="md">
+  <div class="workspace">
     <%= form_with url: search_path, method: :get, class: "task-composer", data: { turbo_frame: "search_results" } do %>
       <span class="task-composer-icon" aria-hidden="true"><%= icon "search" %></span>
       <input
@@ -25,7 +25,9 @@
       >
       <button
         type="button"
-        class="task-action"
+        data-intent="tertiary"
+        data-size="sm"
+        data-circled="false"
         aria-label="Clear search"
         data-action="search#cleanup"
       >

@@ -1,0 +1,61 @@
+<% link_data = { turbo_frame: "_top", turbo_action: "replace" } %>
+
+<nav aria-label="Task lists" class="task-list-nav-group">
+  <div class="task-list-nav-inner">
+    <ul class="task-list-nav" role="list">
+      <li id="task_list_inbox" class="task-list-rail">
+        <%= link_to inbox_project_tasks_path(project),
+              class: "task-list-link",
+              aria: { current: ("page" if active_list == :inbox) },
+              data: link_data.merge(intent: active_list == :inbox ? "default" : "tertiary", width: "full") do %>
+          <%= icon "mail" %>
+          <span class="task-list-name">Inbox</span>
+          <span id="task_list_inbox_count" class="task-list-count"><%= @inbox_count %></span>
+        <% end %>
+      </li>
+      <li id="task_list_all" class="task-list-rail">
+        <%= link_to all_project_tasks_path(project),
+              class: "task-list-link",
+              aria: { current: ("page" if active_list == :all) },
+              data: link_data.merge(intent: active_list == :all ? "default" : "tertiary", width: "full") do %>
+          <%= icon "list" %>
+          <span class="task-list-name">All</span>
+          <span id="task_list_all_count" class="task-list-count"><%= @all_count %></span>
+        <% end %>
+      </li>
+      <li id="task_list_completed" class="task-list-rail">
+        <%= link_to completed_project_tasks_path(project),
+              class: "task-list-link",
+              aria: { current: ("page" if active_list == :completed) },
+              data: link_data.merge(intent: active_list == :completed ? "default" : "tertiary", width: "full") do %>
+          <%= icon "circle-check" %>
+          <span class="task-list-name">Completed</span>
+          <span id="task_list_completed_count" class="task-list-count"><%= @completed_count %></span>
+        <% end %>
+      </li>
+    </ul>
+
+    <hr class="task-list-divider">
+
+    <ul id="task_lists" class="task-list-nav" role="list">
+      <% lists.each do |custom_list| %>
+        <%= render "projects/lists/list_item",
+              project: project,
+              list: custom_list,
+              count: @open_counts_by_list.fetch(custom_list.id, 0),
+              active: active_list == custom_list %>
+      <% end %>
+    </ul>
+
+    <% if current_project_membership.allowed_update_project? %>
+      <div id="task_list_new_form" class="task-list-new-form" data-turbo-permanent>
+        <%= button_to project_task_lists_path(project),
+              params: { list: { name: "New list" } },
+              data: { intent: "tertiary", width: "full" } do %>
+          <%= icon "plus" %>
+          <span>New list</span>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</nav>

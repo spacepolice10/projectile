@@ -4,12 +4,12 @@
   <% content_for(:title, "Edit subtask · #{@project.name} · Projectile") %>
   <main>
     <header class="page-header">
-      <%= link_to project_task_path(@project, @record), class: "task-action", aria: { label: "Back to task" } do %>
+      <%= link_to project_task_path(@project, @record), data: { intent: "tertiary", circled: true }, aria: { label: "Back to task" } do %>
         <%= icon "arrow-left" %>
       <% end %>
       <h1>Edit subtask</h1>
     </header>
-    <div data-container-size="sm" data-layout="column" data-gapped="sm">
+    <div class="card" data-container-size="sm" data-layout="column" data-gapped="sm" data-surface="linen">
       <%= render "projects/tasks/subtasks/errors", subtask: @subtask %>
       <%= render "projects/tasks/subtasks/inline_edit", project: @project, record: @record, subtask: @subtask %>
     </div>

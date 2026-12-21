@@ -3,7 +3,7 @@
 
 <main>
   <header class="page-header">
-    <%= link_to back_path, class: "task-action", aria: { label: "Back" } do %>
+    <%= link_to back_path, data: { intent: "tertiary", circled: true }, aria: { label: "Back" } do %>
       <%= icon "arrow-left" %>
     <% end %>
     <h1>Discussion</h1>
@@ -11,7 +11,7 @@
 
   <%= turbo_stream_from @record %>
 
-  <div data-container-size="sm" data-layout="column" data-gapped="md">
+  <div class="workspace">
     <ul data-list role="list">
       <%= render "projects/tasks/task", project: @project, record: @record if @record.task? %>
       <%= render "projects/notes/note", project: @project, record: @record if @record.note? %>

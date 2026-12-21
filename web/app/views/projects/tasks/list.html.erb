@@ -1,0 +1,36 @@
+<% content_for(:title, "#{@heading} · Tasks · #{@project.name} · Projectile") %>
+<% content_for :head do %>
+  <%= turbo_refreshes_with method: :morph, scroll: :preserve %>
+<% end %>
+
+<%= turbo_stream_from @project, "tasks" %>
+
+<% active_param = @active_list.is_a?(List) ? @active_list.id : @active_list %>
+<main data-controller="workspace-sidebar"
+      data-workspace-sidebar-src-value="<%= project_task_lists_path(@project, active: active_param) %>"
+      data-action="turbo:before-cache@document->workspace-sidebar#close">
+  <%= render "projects/tasks/header", project: @project %>
+
+  <div class="workspace">
+    <%= render "projects/tasks/pane",
+          project: @project,
+          list: @list,
+          show_composer: @show_composer,
+          collection_id: @collection_id,
+          empty_id: @empty_id,
+          empty_message: @empty_message,
+          page: @page,
+          next_path: @next_path %>
+    <%= render "projects/tasks/list_sidebar", project: @project, lists: @lists, active_list: @active_list %>
+  </div>
+
+  <% if current_project_membership.allowed_create_record? %>
+    <nav class="collection-actions" aria-label="Task actions">
+      <%= link_to composer_task_path(project_id: @project.id),
+            class: "tabbar-action",
+            data: { intent: "accent", circled: true, size: "sm", turbo_frame: "composer_dialog_frame" } do %>
+        <%= icon "plus" %><span>Task</span>
+      <% end %>
+    </nav>
+  <% end %>
+</main>

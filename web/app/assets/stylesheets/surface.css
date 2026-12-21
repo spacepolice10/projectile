@@ -1,0 +1,9 @@
+@layer components {
+  :where([data-surface="linen"]) {
+    --card-bg: var(--background-linen-cloth);
+
+    padding-block: var(--space-v-3);
+    padding-inline: var(--space-h);
+    background: var(--background-linen-cloth);
+  }
+}

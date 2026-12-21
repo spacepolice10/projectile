@@ -2,28 +2,25 @@
 
 <main>
   <header class="page-header">
-    <%= link_to project_notes_path(@project), class: "task-action", aria: { label: "Back to notes" } do %>
+    <%= link_to project_notes_path(@project), data: { intent: "tertiary", circled: true }, aria: { label: "Back to notes" } do %>
       <%= icon "arrow-left" %>
     <% end %>
     <h1><%= @note.name %></h1>
   </header>
 
-  <article class="note-detail" data-container-size="sm" data-layout="column" data-gapped="md">
+  <article class="note-detail card" data-container-size="sm" data-layout="column" data-gapped="md" data-surface="linen">
     <div class="note-detail-body lexxy-content" data-controller="code-highlight">
       <%= @note.body %>
     </div>
 
-    <div class="note-detail-rows">
-      <% if @record.list %>
-        <%= link_to "List: #{@record.list.name}", project_note_list_path(@project, @record.list), class: "note-detail-row" %>
-      <% end %>
-      <%= link_to project_record_messages_path(@project, @record), class: "note-detail-row" do %>
+    <div class="note-detail-rails card">
+      <%= link_to project_record_messages_path(@project, @record), class: "note-detail-rail" do %>
         <%= icon "message" %>
         <span>Discussion</span>
         <span class="note-detail-chevron"><%= icon "chevron-right" %></span>
       <% end %>
       <% if current_project_membership.allowed_update_record?(@record) %>
-        <%= link_to edit_project_note_path(@project, @record), class: "note-detail-row" do %>
+        <%= link_to edit_project_note_path(@project, @record), class: "note-detail-rail" do %>
           <%= icon "pencil" %>
           <span>Edit note</span>
           <span class="note-detail-chevron"><%= icon "chevron-right" %></span>
@@ -41,7 +38,7 @@
           <%= button_to project_note_path(@project, @record),
                 method: :delete,
                 form: { class: "note-delete-form", data: { turbo_confirm: "Delete this note?" } },
-                class: "task-action",
+                data: { intent: "tertiary", size: "sm", circled: false },
                 aria: { label: "Delete note" } do %>
             <%= icon "trash" %>
           <% end %>

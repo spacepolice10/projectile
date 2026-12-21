@@ -3,13 +3,13 @@
 
 <main data-layout="column" data-gapped="lg">
   <header class="page-header">
-    <%= link_to webhooks_path, class: "task-action", aria: { label: "Back to webhooks" } do %>
+    <%= link_to webhooks_path, data: { intent: "tertiary", circled: true }, aria: { label: "Back to webhooks" } do %>
       <%= icon "arrow-left" %>
     <% end %>
     <h1>Your new webhook</h1>
   </header>
 
-  <div data-container-size="sm" data-layout="column" data-gapped="md">
+  <div class="card" data-container-size="sm" data-layout="column" data-gapped="md" data-surface="linen">
     <p>Copy this URL now. It is only shown once.</p>
     <p><code><%= webhook_intake_url(@webhook.code) %></code></p>
     <p>POST JSON with a type (task or note) and body.</p>

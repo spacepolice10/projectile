@@ -3,7 +3,7 @@
     <h1><%= @invitation.project.name %></h1>
   </header>
 
-  <section data-container-size="sm" data-layout="column" data-gapped="md">
+  <section class="card" data-container-size="sm" data-layout="column" data-gapped="md" data-surface="linen">
     <% if @invitation.accepted? %>
       <p>You already joined <%= @invitation.project.name %>.</p>
       <%= link_to "Open project", @invitation.project, data: { intent: "accent", width: "full" } %>

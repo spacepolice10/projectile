@@ -1,14 +1,15 @@
 @layer components {
   .dashboard-summary {
+    --card-bg: light-dark(oklch(0.985 0.003 80 / 0.72),
+        oklch(0.26 0.007 82 / 0.72));
+    --card-radius: var(--radius-sm);
+    --card-shadow: none;
+
     display: flex;
     flex-direction: column;
     gap: var(--space-v-half);
     padding-block: var(--space-v);
     padding-inline: var(--space-h);
-    border: var(--border-subtle);
-    border-radius: var(--radius-sm);
-    background-color: light-dark(oklch(0.985 0.003 80 / 0.72),
-        oklch(0.26 0.007 82 / 0.72));
   }
 
   .dashboard-summary-header {
@@ -172,8 +173,6 @@
 
   .post-discussion {
     position: relative;
-    color: var(--color-invert-3);
-    text-decoration: none;
   }
 
   .post-discussion-count {
@@ -193,14 +192,6 @@
 
   .post-delete-form {
     display: contents;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .post-discussion:hover {
-      background-color: light-dark(oklch(1 0 none / 0.45), oklch(1 0 none / 0.06));
-      box-shadow: none;
-      color: var(--color-invert-1);
-    }
   }
 }
 

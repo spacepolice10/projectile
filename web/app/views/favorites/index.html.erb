@@ -2,19 +2,19 @@
 
 <main>
   <header class="page-header">
-    <%= link_to projects_path, class: "task-action", aria: { label: "Back to projects" } do %>
+    <%= link_to projects_path, data: { intent: "tertiary", circled: true }, aria: { label: "Back to projects" } do %>
       <%= icon "arrow-left" %>
     <% end %>
     <h1>Favorites</h1>
   </header>
 
-  <div data-container-size="sm" data-layout="column" data-gapped="md">
+  <div class="workspace">
     <ul id="favorites" data-list role="list">
       <% @records.each do |record| %>
         <% project = record.project %>
         <% membership = @memberships.fetch(record.project_id) %>
-        <% case record.recordable_type
-           when "Task" %>
+        <% case record.recordable_type %>
+        <% when "Task" %>
           <%= render "projects/tasks/task", project: project, record: record, membership: membership %>
         <% when "Note" %>
           <%= render "projects/notes/note", project: project, record: record %>

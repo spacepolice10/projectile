@@ -3,13 +3,13 @@
 
 <main data-layout="column" data-gapped="lg">
   <header class="page-header">
-    <%= link_to access_codes_path, class: "task-action", aria: { label: "Back to access codes" } do %>
+    <%= link_to access_codes_path, data: { intent: "tertiary", circled: true }, aria: { label: "Back to access codes" } do %>
       <%= icon "arrow-left" %>
     <% end %>
     <h1>Your new access code</h1>
   </header>
 
-  <div data-container-size="sm" data-layout="column" data-gapped="md">
+  <div class="card" data-container-size="sm" data-layout="column" data-gapped="md" data-surface="linen">
     <p>Copy it now. Projectile only shows the full code once.</p>
     <p><code><%= @access_code.code %></code></p>
   </div>

@@ -1,0 +1,145 @@
+@layer components {
+  :where(.workspace) {
+    --workspace-main-size: var(--container-sm);
+    --workspace-sidebar-size: var(--sidebar-size);
+    --workspace-gap: var(--space-h);
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-v-2);
+    inline-size: min(100%, var(--workspace-main-size));
+    min-inline-size: 0;
+    margin-inline: auto;
+  }
+
+  :where(.workspace:has(> .workspace-sidebar)) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--workspace-sidebar-size);
+    align-items: start;
+    gap: var(--workspace-gap);
+    inline-size: 100%;
+  }
+
+  :where(.workspace:has(> .workspace-sidebar) > :not(.workspace-sidebar)) {
+    inline-size: min(100%, var(--workspace-main-size));
+    min-inline-size: 0;
+    margin-inline: auto;
+  }
+
+  :where(.workspace-sidebar) {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: var(--z-dialog);
+    display: block;
+    min-inline-size: 0;
+    block-size: calc(100dvh - var(--brand-bar-size) - var(--space-v-4));
+    max-block-size: calc(100dvh - var(--brand-bar-size) - var(--space-v-4));
+    overflow: auto;
+    overscroll-behavior: none;
+  }
+
+  :where(.workspace-sidebar-trigger) {
+    display: none;
+  }
+
+  dialog.workspace-dialog {
+    block-size: min(85dvh, 100dvb - var(--space-v-4) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    max-block-size: min(85dvh, 100dvb - var(--space-v-4) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  :where(.workspace-dialog) > turbo-frame {
+    display: block;
+
+    &[busy] {
+      min-block-size: 6rem;
+    }
+  }
+
+  @media (width > 40rem) {
+    dialog.workspace-dialog {
+      inset-block: 0;
+      inline-size: min(calc(100% - var(--space-h)), 52rem);
+      margin-block: auto;
+      padding-block: var(--space-v-2);
+      padding-inline: var(--space-h);
+      translate: 0 0.5rem;
+
+      &:modal,
+      &[open] {
+        translate: 0 0;
+
+        @starting-style {
+          translate: 0 0.5rem;
+        }
+      }
+    }
+  }
+
+  @media (width <= 80rem) {
+    :where(.workspace:has(> .workspace-sidebar)) {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-h-half);
+      inline-size: 100%;
+    }
+
+    :where(.workspace-sidebar) {
+      block-size: auto;
+      max-block-size: none;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+      overflow: visible;
+    }
+
+    :where(.workspace-sidebar-content) {
+      display: none;
+    }
+
+    :where(.workspace-sidebar-trigger) {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-v-half);
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      inline-size: fit-content;
+      min-inline-size: 0;
+      min-block-size: var(--control-height);
+      padding-block: var(--space-v-half);
+      padding-inline: var(--space-h);
+      border: var(--card-border, var(--border-subtle));
+      border-radius: var(--radius-lg);
+      background: var(--color-1);
+      background-image: none;
+      box-shadow: var(--shadow-sm);
+      color: var(--color-invert-1);
+      font-size: var(--font-size-sm);
+      font-weight: var(--font-weight-medium);
+      white-space: nowrap;
+    }
+  }
+
+  @media (width <= 80rem) and (pointer: coarse) {
+    :where(.workspace-sidebar-trigger) {
+      min-block-size: var(--coarse-target);
+    }
+  }
+
+  @media (width <= 40rem) {
+    :where(.workspace:has(> .workspace-sidebar)) {
+      display: flex;
+      gap: var(--space-v-2);
+    }
+
+    :where(.workspace-sidebar) {
+      display: contents;
+    }
+
+    :where(.workspace-sidebar-trigger) {
+      display: none;
+    }
+  }
+}
