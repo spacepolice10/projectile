@@ -1,4 +1,5 @@
 <% membership = local_assigns.fetch(:membership) { current_project_membership } %>
+
 <%= turbo_frame_tag dom_id(record, :rail) do %>
   <div class="<%= class_names("task-rail", "task-rail--completed": record.task.completed?) %>">
     <div class="task-actions">
@@ -7,15 +8,21 @@
               method: :patch,
               params: { task: { completed: !record.task.completed? } },
               form_class: "task-checkbox-form",
-              class: class_names("task-action task-checkbox", "task-checkbox--completed": record.task.completed?),
+              class: class_names("task-checkbox", "task-checkbox--completed": record.task.completed?),
+              data: { intent: "tertiary", size: "sm", circled: false },
               aria: { label: record.task.completed? ? "Mark incomplete" : "Mark complete" } do %>
           <%= icon record.task.completed? ? "square-check" : "square" %>
         <% end %>
       <% else %>
-        <button type="button"
-                class="<%= class_names("task-action task-checkbox", "task-checkbox--completed": record.task.completed?) %>"
-                disabled
-                aria-label="<%= record.task.completed? ? "Completed" : "Open" %>">
+        <button
+          type="button"
+          class="<%= class_names("task-checkbox", "task-checkbox--completed": record.task.completed?) %>"
+          data-intent="tertiary"
+          data-size="sm"
+          data-circled="false"
+          disabled
+          aria-label="<%= record.task.completed? ? "Completed" : "Open" %>"
+        >
           <%= icon record.task.completed? ? "square-check" : "square" %>
         </button>
       <% end %>
@@ -23,18 +30,46 @@
       <%= render "projects/favorites/button", project: project, record: record %>
     </div>
 
+    <% task = record.task %>
+    <% repeat = task.repeat %>
+    <% has_note = task.note.present? %>
     <%= link_to project_task_path(project, record),
           class: "task-link",
-          data: { turbo_frame: "_top" } do %>
-      <p class="task-body"><%= record.task.body.to_plain_text.presence || "Untitled task" %></p>
-    <% end %>
-
-    <% if membership.allowed_update_record?(record) %>
-      <%= link_to edit_project_task_path(project, record),
-            class: "task-action task-edit",
-            data: { turbo_frame: ("_top" if local_assigns[:full_edit]) },
-            aria: { label: "Edit task" } do %>
-        <%= icon "pencil" %>
+          data: { turbo_frame: "_top", turbo_prefetch: false, workspace_dialog: true, workspace_dialog_label: "Task" } do %>
+      <p class="task-body">
+        <%= task.body.to_plain_text.presence || "Untitled task" %>
+      </p>
+      <% if task.deadline || repeat || has_note %>
+        <ul class="task-pill-wrap" role="list">
+          <% if task.deadline %>
+            <% today = Date.current %>
+            <% deadline_label = if task.deadline == today
+                 "Today"
+               elsif task.deadline == today.tomorrow
+                 "Tomorrow"
+               elsif task.deadline.year == today.year
+                 task.deadline.strftime("%b %-d")
+               else
+                 task.deadline.strftime("%b %-d, %Y")
+               end %>
+            <li class="<%= class_names("task-pill", "task-pill--overdue": !task.completed? && task.deadline < today, "task-pill--today": !task.completed? && task.deadline == today) %>">
+              <%= icon "calendar" %>
+              <time datetime="<%= task.deadline.iso8601 %>"><%= deadline_label %></time>
+            </li>
+          <% end %>
+          <% if repeat %>
+            <li class="task-pill">
+              <%= icon "calendar-repeat" %>
+              <span><%= repeat.short_label %></span>
+            </li>
+          <% end %>
+          <% if has_note %>
+            <li class="task-pill">
+              <%= icon "note" %>
+              <span>Note</span>
+            </li>
+          <% end %>
+        </ul>
       <% end %>
     <% end %>
   </div>

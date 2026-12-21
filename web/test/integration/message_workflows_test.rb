@@ -10,7 +10,7 @@ class MessageWorkflowsTest < ActionDispatch::IntegrationTest
 
     sign_in_as owner
     get project_task_path(project, record)
-    assert_select "a[href=?]", discussion_path, text: "Discussion"
+    assert_select "nav[data-tabs] a[href=?]", project_task_path(project, record, tab: "discussion"), text: "Discussion"
     post discussion_path, params: { message: { body: "<p>Owner message</p>" } }
     owner_message = record.messages.sole
     assert_equal owner, owner_message.user
@@ -72,7 +72,7 @@ class MessageWorkflowsTest < ActionDispatch::IntegrationTest
     assert_redirected_to discussion_path
     assert_not Message.exists?(reply.id)
     delete project_task_path(project, record)
-    assert_redirected_to project_tasks_path(project)
+    assert_redirected_to inbox_project_tasks_path(project)
     assert_not Message.exists?(owner_message.id)
   end
 

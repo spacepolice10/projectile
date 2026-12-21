@@ -1,0 +1,84 @@
+<% anchor = task.deadline || Date.current %>
+<% repeat = task.repeat %>
+<% wday_code = Task::RepeatRule::WEEKDAYS[anchor.wday] %>
+<% wday_label = Task::RepeatRule::WEEKDAY_LABELS[anchor.wday] %>
+<% presets = [
+  [ "Daily", "daily", "Every day" ],
+  [ "Weekdays", "weekdays", "Mon–Fri" ],
+  [ "Weekly", "weekly:#{wday_code}", "Every #{wday_label}" ],
+  [ "Monthly", "monthly:#{anchor.day}", "On the #{anchor.day.ordinalize}" ],
+  [ "Yearly", format("yearly:%02d-%02d", anchor.month, anchor.day), anchor.strftime("%b %-d") ]
+] %>
+
+<%= turbo_frame_tag dom_id(record, :repeat) do %>
+  <% if editable %>
+    <details class="deadline-picker repeat-picker card"
+             data-controller="repeat-picker"
+             data-repeat-picker-anchor-value="<%= anchor.iso8601 %>"
+             data-action="toggle->repeat-picker#toggle">
+      <summary data-repeat-picker-target="summary">
+        <%= icon "calendar-repeat" %>
+        <% if repeat %>
+          <span><%= repeat.label %></span>
+        <% else %>
+          <span class="deadline-picker-placeholder">Add repeat</span>
+        <% end %>
+        <span class="deadline-picker-chevron"><%= icon "chevron-down" %></span>
+      </summary>
+
+      <div class="deadline-picker-body">
+        <%= form_with model: task, url: project_task_path(project, record), method: :patch,
+              class: "picker--form",
+              data: { action: "keydown->repeat-picker#navigate" } do %>
+          <input type="text"
+                 autocomplete="off"
+                 class="picker--request"
+                 placeholder="Type a repeat… (daily, every 2 weeks, fri)"
+                 aria-label="Repeat"
+                 data-repeat-picker-target="textfield"
+                 data-action="input->repeat-picker#search">
+
+          <ul class="picker--list" role="list" data-repeat-picker-target="defaults">
+            <% presets.each do |label, value, meta| %>
+              <li>
+                <button type="submit" name="task[repeat_rule]" value="<%= value %>" class="picker--item">
+                  <%= icon "calendar-repeat" %>
+                  <span><%= label %></span>
+                  <span class="picker--item-meta"><%= meta %></span>
+                </button>
+              </li>
+            <% end %>
+            <% if repeat %>
+              <li>
+                <button type="submit" name="task[repeat_rule]" value="" class="picker--item picker--item--danger">
+                  <%= icon "x" %>
+                  <span>Remove repeat</span>
+                </button>
+              </li>
+            <% end %>
+          </ul>
+
+          <ul class="picker--list" role="list" hidden data-repeat-picker-target="results"></ul>
+
+          <p class="picker--hint" hidden data-repeat-picker-target="hint">
+            Try daily, weekdays, every 2 weeks, fri, monthly, 15th, or yearly.
+          </p>
+
+          <template data-repeat-picker-target="template">
+            <li>
+              <button type="submit" name="task[repeat_rule]" class="picker--item">
+                <%= icon "calendar-repeat" %>
+                <span data-repeat-label></span>
+              </button>
+            </li>
+          </template>
+        <% end %>
+      </div>
+    </details>
+  <% elsif repeat %>
+    <p data-layout="flex">
+      <%= icon "calendar-repeat" %>
+      <span><%= repeat.label %></span>
+    </p>
+  <% end %>
+<% end %>

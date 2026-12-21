@@ -1,0 +1,80 @@
+<% today = Date.current %>
+<% presets = [
+  [ "Today", today ],
+  [ "Tomorrow", today.tomorrow ],
+  [ "Next week", today.next_occurring(:monday) ],
+  [ "Next month", today.next_month.beginning_of_month ]
+] %>
+
+<%= turbo_frame_tag dom_id(record, :deadline) do %>
+  <% if editable %>
+    <details class="deadline-picker card"
+             data-controller="deadline-picker"
+             data-deadline-picker-today-value="<%= today.iso8601 %>"
+             data-action="toggle->deadline-picker#toggle">
+      <summary data-deadline-picker-target="summary">
+        <%= icon "calendar" %>
+        <% if task.deadline %>
+          <time datetime="<%= task.deadline.iso8601 %>" aria-label="Deadline: <%= l(task.deadline, format: :long) %>"><%= task.deadline.strftime("%a, %B %-d, %Y") %></time>
+        <% else %>
+          <span class="deadline-picker-placeholder">Add deadline</span>
+        <% end %>
+        <span class="deadline-picker-chevron"><%= icon "chevron-down" %></span>
+      </summary>
+
+      <div class="deadline-picker-body">
+        <%= form_with model: task, url: project_task_path(project, record), method: :patch,
+              class: "picker--form",
+              data: { action: "keydown->deadline-picker#navigate" } do %>
+          <input type="text"
+                 autocomplete="off"
+                 class="picker--request"
+                 placeholder="Type a date… (Fri, Feb 18, 2027-02-18)"
+                 aria-label="Deadline"
+                 data-deadline-picker-target="textfield"
+                 data-action="input->deadline-picker#search">
+
+          <ul class="picker--list" role="list" data-deadline-picker-target="defaults">
+            <% presets.each do |label, date| %>
+              <li>
+                <button type="submit" name="task[deadline]" value="<%= date.iso8601 %>" class="picker--item">
+                  <%= icon "calendar" %>
+                  <span><%= label %></span>
+                  <span class="picker--item-meta"><%= date.strftime("%a, %b %-d") %></span>
+                </button>
+              </li>
+            <% end %>
+            <% if task.deadline %>
+              <li>
+                <button type="submit" name="task[deadline]" value="" class="picker--item picker--item--danger">
+                  <%= icon "x" %>
+                  <span>Remove deadline</span>
+                </button>
+              </li>
+            <% end %>
+          </ul>
+
+          <ul class="picker--list" role="list" hidden data-deadline-picker-target="results"></ul>
+
+          <p class="picker--hint" hidden data-deadline-picker-target="hint">
+            Try a day (15), weekday (Fri), month (Feb 18), or YYYY-MM-DD.
+          </p>
+
+          <template data-deadline-picker-target="template">
+            <li>
+              <button type="submit" name="task[deadline]" class="picker--item">
+                <%= icon "calendar" %>
+                <span data-date-label></span>
+              </button>
+            </li>
+          </template>
+        <% end %>
+      </div>
+    </details>
+  <% elsif task.deadline %>
+    <p data-layout="flex">
+      <%= icon "calendar" %>
+      <time datetime="<%= task.deadline.iso8601 %>" aria-label="Deadline: <%= l(task.deadline, format: :long) %>"><%= task.deadline.strftime("%a, %B %-d, %Y") %></time>
+    </p>
+  <% end %>
+<% end %>

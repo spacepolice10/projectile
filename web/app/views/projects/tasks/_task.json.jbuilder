@@ -6,6 +6,8 @@ json.body task.body.to_plain_text
 json.body_html task.body.to_s
 json.completed task.completed
 json.deadline task.deadline
+json.repeat_rule task.repeat_rule
+json.repeat_label task.repeat&.label
 json.user do
   json.partial! "users/user", user: record.user
 end

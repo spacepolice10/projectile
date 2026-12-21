@@ -74,4 +74,38 @@ class TaskChecklistWorkflowTest < ActionDispatch::IntegrationTest
     assert_response :no_content
     assert_not Subtask.exists?(second_id)
   end
+
+  test "completing a repeating task spawns the next occurrence anchored to its deadline" do
+    owner = users(:one)
+    project = owner.projects.create!(name: "Ops")
+    headers = { "Accept" => "application/json", "Authorization" => "Bearer #{owner.access_codes.create!.code}" }
+
+    post project_tasks_path(project), headers: headers, as: :json,
+      params: { task: { body: "Weekly review", deadline: "2027-02-18", repeat_rule: "every:2:weeks:thu" } }
+    assert_response :created
+    original = project.records.tasks.find(response.parsed_body.fetch("id"))
+    assert_equal "every:2:weeks:thu", response.parsed_body["repeat_rule"]
+    assert_equal "Every 2 weeks on Thu", response.parsed_body["repeat_label"]
+
+    post project_task_subtasks_path(project, original), headers: headers, as: :json,
+      params: { subtask: { name: "Check metrics" } }
+    assert_response :created
+    patch response.headers["Location"], headers: headers, as: :json, params: { subtask: { completed: true } }
+    assert_response :ok
+
+    assert_difference -> { project.records.tasks.count }, 1 do
+      patch project_task_path(project, original), headers: headers, as: :json,
+        params: { task: { completed: true } }
+      assert_response :ok
+    end
+
+    assert original.task.reload.completed?
+    assert_nil original.task.repeat_rule
+
+    spawned = project.records.open_tasks.sole
+    assert_equal "Weekly review", spawned.task.body.to_plain_text
+    assert_equal Date.new(2027, 3, 4), spawned.task.deadline
+    assert_equal "every:2:weeks:thu", spawned.task.repeat_rule
+    assert_equal [ [ "Check metrics", false ] ], spawned.task.subtasks.pluck(:name, :completed)
+  end
 end

@@ -1,0 +1,181 @@
+@layer components {
+  .picker {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-v);
+  }
+
+  .picker--form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-v);
+    min-inline-size: 0;
+  }
+
+  .picker--list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .picker--item {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--space-h-half);
+    box-sizing: border-box;
+    inline-size: 100%;
+    margin: 0;
+    padding: var(--space-v-half) var(--space-h-half);
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    background-image: none;
+    box-shadow: none;
+    color: var(--color-invert-2);
+    font: inherit;
+    font-size: var(--font-size-base-reading);
+    font-weight: var(--font-weight-regular);
+    line-height: inherit;
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+
+    &:disabled {
+      opacity: var(--opacity-half);
+      cursor: not-allowed;
+    }
+
+    & > .icon-wrap {
+      flex: none;
+      color: var(--color-invert-3);
+    }
+
+    &:focus-visible {
+      background: var(--color-2);
+      color: var(--color-invert-1);
+      outline: var(--ring);
+      outline-offset: -2px;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled) {
+        background: var(--color-2);
+        color: var(--color-invert-1);
+      }
+    }
+
+    @media (pointer: coarse) {
+      min-block-size: var(--coarse-target);
+    }
+  }
+
+  .picker--item-meta {
+    margin-inline-start: auto;
+    color: var(--color-invert-3);
+    font-size: var(--font-size-xs);
+  }
+
+  .picker--item--danger {
+    color: var(--color-invert-negative);
+  }
+
+  .picker--request {
+    box-sizing: border-box;
+    min-inline-size: 0;
+    inline-size: 100%;
+  }
+
+  .picker--hint {
+    margin: 0;
+    padding-inline: var(--space-h-half);
+    color: var(--color-invert-3);
+    font-size: var(--font-size-sm);
+  }
+
+  .deadline-picker {
+    --card-radius: var(--radius-sm);
+
+    overflow: clip;
+
+    & > summary {
+      display: flex;
+      align-items: center;
+      gap: var(--space-h-half);
+      min-block-size: var(--control-height);
+      padding-block: var(--space-v-half);
+      padding-inline: var(--space-h);
+      color: var(--color-invert-1);
+      font-size: var(--font-size-base-reading);
+      list-style: none;
+      cursor: pointer;
+      user-select: none;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+
+      & > .icon-wrap {
+        flex: none;
+        color: var(--color-invert-3);
+      }
+
+      &:focus-visible {
+        outline: var(--ring);
+        outline-offset: -2px;
+        border-radius: inherit;
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        &:hover {
+          background-color: var(--color-2);
+        }
+      }
+
+      @media (pointer: coarse) {
+        min-block-size: var(--coarse-target);
+      }
+    }
+  }
+
+  .deadline-picker-placeholder {
+    color: var(--color-invert-3);
+  }
+
+  .deadline-picker-chevron {
+    margin-inline-start: auto;
+    color: var(--color-invert-4);
+  }
+
+  .deadline-picker[open] .deadline-picker-chevron {
+    rotate: 180deg;
+  }
+
+  .deadline-picker-body {
+    padding: var(--space-v) var(--space-h-half);
+    border-block-start: var(--border-subtle);
+  }
+
+  .task-schedule-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: var(--space-v) var(--space-h-half);
+
+    &:has(details[open]) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    & > turbo-frame {
+      display: block;
+      min-inline-size: 0;
+    }
+
+    @media (width <= 40rem) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

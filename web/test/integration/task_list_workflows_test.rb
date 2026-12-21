@@ -1,7 +1,7 @@
 require "test_helper"
 
 class TaskListWorkflowsTest < ActionDispatch::IntegrationTest
-  test "tasks stay unlisted unless filed, and deleting a list only deletes its own tasks" do
+  test "manages inbox, all, completed, and custom lists with live counts, pagination, and mobile navigation" do
     owner = users(:one)
     project = owner.projects.create!(name: "Release")
     sign_in_as owner
@@ -12,118 +12,140 @@ class TaskListWorkflowsTest < ActionDispatch::IntegrationTest
     assert_nil plan.list_id
 
     get project_tasks_path(project)
-    assert_select "##{dom_id(project, :tasks)} li", text: /Plan release/
-    assert_select "h2", text: "Unlisted tasks", count: 0
-
-    post project_task_lists_path(project), params: { list: { name: "Launch" } }
-    assert_response :see_other
-    launch = project.lists.task.sole
-    follow_redirect!
-    assert_select "h1", "Launch"
-    assert_select "form.task-composer input[name='task[list_id]'][value=?]", launch.id.to_s
-
-    post project_tasks_path(project), params: { task: { body: "Publish release", list_id: launch.id } },
-      headers: { "Accept" => "text/vnd.turbo-stream.html" }
     assert_response :success
-    assert_select "turbo-stream[action='prepend'][target=?]", "tasks_list_#{launch.id}", text: /Publish release/
+    assert_select "turbo-frame#task_list_sidebar" do
+      assert_select "#task_list_inbox a[aria-current='page'][data-turbo-action='replace']"
+      assert_select "#task_list_inbox_count", text: "1"
+      assert_select "#task_list_all_count", text: "1"
+      assert_select "#task_list_completed_count", text: "0"
+    end
+    assert_select "turbo-frame#task_pane ##{dom_id(project, :inbox_tasks)} li", text: /Plan release/
+
+    post project_task_lists_path(project), params: { list: { name: "Launch" } }, as: :turbo_stream
+    assert_response :success
+    launch = project.lists.sole
+    assert_select "turbo-stream[action='append'][target='task_lists'] li##{dom_id(launch)}", text: /Launch/
+
+    post project_tasks_path(project), params: { task: { body: "Publish release", list_id: launch.id } }, as: :turbo_stream
+    assert_response :success
     publish = launch.records.sole
+    assert_select "turbo-stream[action='prepend'][target=?]", dom_id(launch, :tasks), text: /Publish release/
+    assert_select "turbo-stream[action='update'][target=?]", dom_id(launch, :count), text: "1"
+    assert_select "turbo-stream[action='update'][target='task_list_all_count']", text: "2"
 
-    get project_tasks_path(project)
-    assert_select "h2 a[href=?]", project_task_list_path(project, launch), text: "Launch"
-    assert_select "##{dom_id(project, :tasks)} li", text: /Plan release/, count: 1
-    assert_select "#tasks_list_#{launch.id} li", text: /Publish release/, count: 1
+    get project_task_list_path(project, launch)
+    assert_response :success
+    assert_select "turbo-frame#task_list_sidebar ##{dom_id(launch)} a[aria-current='page']"
+    assert_select "turbo-frame#task_pane ##{dom_id(launch, :tasks)} li", text: /Publish release/, count: 1
+    assert_select "turbo-frame#task_pane li", text: /Plan release/, count: 0
 
-    get edit_project_task_path(project, plan)
-    assert_select "select[name='task[list_id]'] option[value=?]", launch.id.to_s, text: "Launch"
-    patch project_task_path(project, plan), params: { task: { list_id: launch.id } }
-    assert_redirected_to project_task_path(project, plan)
-    assert_equal launch.id, plan.reload.list_id
-    patch project_task_path(project, plan), params: { task: { list_id: "" } }
-    assert_redirected_to project_task_path(project, plan)
+    patch project_task_list_path(project, launch), params: { list: { name: "Launch Day" } }, as: :turbo_stream
+    assert_response :success
+    assert_select "turbo-stream[action='replace'][target=?]", dom_id(launch), text: /Launch Day/
+
+    patch project_task_path(project, publish),
+      params: { task: { completed: "1" } },
+      headers: { "Accept" => "text/vnd.turbo-stream.html", "Turbo-Frame" => dom_id(publish, :rail) }
+    assert_response :success
+    assert_select "turbo-stream[action='replace'][targets=?]", "##{dom_id(publish, :rail)}"
+    assert_select "turbo-stream[action='update'][target='task_list_all_count']", text: "1"
+    assert_select "turbo-stream[action='update'][target='task_list_completed_count']", text: "1"
+    assert_select "turbo-stream[action='update'][target=?]", dom_id(launch, :count), text: "0"
+
+    get all_project_tasks_path(project)
+    assert_response :success
+    assert_select "turbo-frame#task_pane ##{dom_id(project, :all_tasks)} li", text: /Plan release/, count: 1
+    assert_select "turbo-frame#task_pane li", text: /Publish release/, count: 0
+
+    get completed_project_tasks_path(project)
+    assert_response :success
+    assert_select "turbo-frame#task_pane form.task-composer", count: 0
+    assert_select "turbo-frame#task_pane ##{dom_id(project, :completed_tasks)} li", text: /Publish release/, count: 1
+
+    mobile_headers = { "User-Agent" => "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile/15E148" }
+    get project_tasks_path(project), headers: mobile_headers
+    assert_response :success
+    assert_select "header.page-header button[aria-label='Task lists'][aria-controls='workspace_sidebar_dialog']"
+    assert_select "turbo-frame#task_list_sidebar button.workspace-sidebar-trigger", text: "Task lists"
+    assert_select "turbo-frame#task_list_sidebar dialog#workspace_sidebar_dialog turbo-frame#workspace_sidebar_dialog_frame"
+    assert_select "turbo-frame#task_pane ##{dom_id(project, :inbox_tasks)} li", text: /Plan release/, count: 1
+
+    get project_task_lists_path(project, active: "inbox"), headers: { "Turbo-Frame" => "workspace_sidebar_dialog_frame" }
+    assert_response :success
+    assert_select "turbo-frame#workspace_sidebar_dialog_frame" do
+      assert_select "#task_list_inbox a[aria-current='page']"
+      assert_select "##{dom_id(launch)} a", text: /Launch Day/
+    end
 
     delete project_task_list_path(project, launch)
     assert_redirected_to project_tasks_path(project)
-    follow_redirect!
-    assert_select "##{dom_id(project, :tasks)} li", text: /Plan release/, count: 1
     refute Record.exists?(publish.id)
-    assert_nil plan.reload.list_id
+    assert Record.exists?(plan.id)
   end
 
-  test "notes and tasks have separate lists and contributors cannot file items across types or projects" do
+  test "enforces tasks-only lists, cross-project boundaries, and JSON endpoints" do
     owner = users(:one)
     contributor = users(:two)
     project = owner.projects.create!(name: "Release")
     other_project = owner.projects.create!(name: "Private plans")
-    other_list = other_project.lists.create!(name: "Private list", content_type: :task)
+    other_list = other_project.lists.create!(name: "Private list")
     project.project_memberships.create!(user: contributor, role: :contributor)
     sign_in_as owner
 
     post project_task_lists_path(project), params: { list: { name: "Launch" } }, as: :json
     assert_response :created
-    tasks = response.parsed_body
-    assert_equal project_task_list_url(project, tasks["id"]), response.headers["Location"]
-    post project_note_lists_path(project), params: { list: { name: "Launch" } }, as: :json
-    assert_response :created
-    notes = response.parsed_body
-    assert_equal project_note_list_url(project, notes["id"]), response.headers["Location"]
-    assert_equal "note", notes["content_type"]
-    assert_equal [], notes["notes"]
+    launch_json = response.parsed_body
+    assert_equal project_task_list_url(project, launch_json["id"]), response.headers["Location"]
+    assert_equal 0, launch_json["task_number"]
+    assert_equal [], launch_json["tasks"]
 
     sign_in_as contributor
     get project_task_lists_path(project), as: :json
     assert_response :ok
-    assert_equal [ tasks["id"] ], response.parsed_body.pluck("id")
-    get project_note_lists_path(project), as: :json
-    assert_response :ok
-    assert_equal [ notes["id"] ], response.parsed_body.pluck("id")
-    get project_note_list_path(project, tasks["id"]), as: :json
-    assert_response :not_found
-    patch project_note_list_path(project, notes["id"]), params: { list: { name: "Renamed" } }, as: :json
+    assert_equal [ launch_json["id"] ], response.parsed_body.pluck("id")
+
+    patch project_task_list_path(project, launch_json["id"]), params: { list: { name: "Renamed" } }, as: :json
     assert_response :forbidden
 
     post project_tasks_path(project), params: { task: { body: "Blocked", list_id: other_list.id } }, as: :json
     assert_response :unprocessable_entity
     assert_predicate response.parsed_body.dig("errors", "list_id"), :present?
-    post project_tasks_path(project), params: { task: { body: "Blocked", list_id: notes["id"] } }, as: :json
-    assert_response :unprocessable_entity
-    assert_predicate response.parsed_body.dig("errors", "list_id"), :present?
 
-    get new_project_note_path(project, list_id: notes["id"])
-    assert_select "select[name='note[list_id]'] option[selected][value=?]", notes["id"].to_s, text: "Launch"
-    post project_notes_path(project), params: { note: { body: "Draft release notes", list_id: notes["id"] } }, as: :json
+    post project_tasks_path(project), params: { task: { body: "Inbox task" } }, as: :json
     assert_response :created
-    note = response.parsed_body
-    post project_record_messages_path(project, note["id"]), params: { message: { body: "Ready to review" } }, as: :json
+    inbox_task = response.parsed_body
+
+    post project_tasks_path(project), params: { task: { body: "Launch task", list_id: launch_json["id"] } }, as: :json
     assert_response :created
+    launch_task = response.parsed_body
 
-    get project_notes_path(project)
-    assert_select "h2 a[href=?]", project_note_list_path(project, notes["id"]), text: "Launch"
-    assert_select "section[aria-labelledby=?] a[href=?]", "heading_list_#{notes['id']}", project_note_path(project, note["id"])
-    patch project_note_path(project, note["id"]), params: { note: { list_id: tasks["id"] } }, as: :json
-    assert_response :unprocessable_entity
-    assert_predicate response.parsed_body.dig("errors", "list_id"), :present?
-    get project_note_list_path(project, notes["id"]), as: :json
-    assert_equal [ note["id"] ], response.parsed_body["notes"].pluck("id")
-
-    patch project_note_path(project, note["id"]), params: { note: { list_id: nil } }, as: :json
+    get inbox_project_tasks_path(project), as: :json
     assert_response :ok
-    assert_nil response.parsed_body["list_id"]
-    assert_equal note["url"], response.parsed_body["url"]
-    get project_record_messages_path(project, note["id"]), as: :json
-    assert_equal [ "Ready to review" ], response.parsed_body.pluck("body")
+    assert_equal [ inbox_task["id"] ], response.parsed_body.pluck("id")
 
-    post project_notes_path(project), params: { note: { body: "Superseded draft", list_id: notes["id"] } }, as: :json
-    assert_response :created
-    filed_note = response.parsed_body
-
-    sign_in_as owner
-    delete project_note_list_path(project, notes["id"]), as: :json
-    assert_response :no_content
-    get project_note_path(project, filed_note["id"]), as: :json
-    assert_response :not_found
-    get project_notes_path(project), as: :json
-    assert_equal [ note["id"] ], response.parsed_body.pluck("id")
-    get project_task_list_path(project, tasks["id"]), as: :json
+    get all_project_tasks_path(project), as: :json
     assert_response :ok
+    assert_equal [ launch_task["id"], inbox_task["id"] ], response.parsed_body.pluck("id")
+
+    get project_task_list_path(project, launch_json["id"]), as: :json
+    assert_response :ok
+    assert_equal 1, response.parsed_body["task_number"]
+    assert_equal [ launch_task["id"] ], response.parsed_body["tasks"].pluck("id")
+
+    patch project_task_path(project, launch_task["id"]), params: { task: { completed: true } }, as: :json
+    assert_response :ok
+
+    get completed_project_tasks_path(project), as: :json
+    assert_response :ok
+    assert_equal [ launch_task["id"] ], response.parsed_body.pluck("id")
+
+    get project_task_list_path(project, launch_json["id"]), as: :json
+    assert_response :ok
+    assert_equal 0, response.parsed_body["task_number"]
+    assert_equal [], response.parsed_body["tasks"]
+
+    note_record = project.records.build(user: contributor, list_id: launch_json["id"], recordable: Note.new(body: "Note"))
+    assert_not note_record.valid?
+    assert_predicate note_record.errors[:list_id], :present?
   end
 end

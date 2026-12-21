@@ -1,5 +1,5 @@
 class Projects::TasksController < ApplicationController
-  include ProjectScoped, ProjectRecordPagination
+  include ProjectScoped, ProjectRecordPagination, Projects::TaskWorkspace
 
   before_action :require_project_member
   require_project_permission :allowed_create_record?, only: %i[ new create ]
@@ -8,30 +8,59 @@ class Projects::TasksController < ApplicationController
   before_action -> { require_permission(:allowed_destroy_record?, @record) }, only: :destroy
 
   def index
-    if request.format.json? || (request.format.turbo_stream? && params[:page].present?)
+    if request.format.json?
       set_record_page @project.records.tasks
+      render :index
     else
-      set_lists
-      if @lists.any?
-        @records = @project.records.tasks
-          .includes(:favorites, user: :avatar_attachment, recordable: :rich_text_body)
-          .order(created_at: :desc, id: :desc)
-        @records_by_list = @records.group_by(&:list_id)
-      else
-        set_record_page @project.records.tasks
-        @records_by_list = { nil => @page.records.to_a }
-      end
+      render_task_list_view(
+        scope: @project.records.open_tasks.unlisted,
+        active_list: :inbox,
+        heading: "Inbox",
+        next_path: ->(page) { inbox_project_tasks_path(@project, page: page) },
+        empty_message: "No tasks in Inbox."
+      )
     end
+  end
 
-    respond_to do |format|
-      format.turbo_stream if params[:page].present?
-      format.html
-      format.json
-    end
+  def inbox
+    render_task_list_view(
+      scope: @project.records.open_tasks.unlisted,
+      active_list: :inbox,
+      heading: "Inbox",
+      next_path: ->(page) { inbox_project_tasks_path(@project, page: page) },
+      empty_message: "No tasks in Inbox."
+    )
+  end
+
+  def all
+    render_task_list_view(
+      scope: @project.records.open_tasks,
+      active_list: :all,
+      heading: "All tasks",
+      next_path: ->(page) { all_project_tasks_path(@project, page: page) },
+      empty_message: "No open tasks."
+    )
+  end
+
+  def completed
+    render_task_list_view(
+      scope: @project.records.completed_tasks,
+      active_list: :completed,
+      heading: "Completed",
+      show_composer: false,
+      next_path: ->(page) { completed_project_tasks_path(@project, page: page) },
+      empty_message: "No completed tasks."
+    )
   end
 
   def show
     set_lists
+    @tab = params[:tab] == "discussion" ? :discussion : :details
+    @messages_count = @record.messages.count
+    if @tab == :discussion
+      @message = @record.messages.build
+      @messages = @record.messages.includes({ user: :avatar_attachment }, :rich_text_body).order(:created_at, :id)
+    end
   end
 
   def new
@@ -54,7 +83,7 @@ class Projects::TasksController < ApplicationController
     if @record.save
       @record.record_activity(:created)
       respond_to do |format|
-        format.turbo_stream
+        format.turbo_stream { set_task_counts }
         format.html do
           destination = params[:composer] == "1" ? project_tasks_path(@project) : project_task_path(@project, @record)
           redirect_to destination, notice: "Task created.", status: :see_other
@@ -82,24 +111,30 @@ class Projects::TasksController < ApplicationController
   end
 
   def edit
-    set_lists unless turbo_frame_request?
+    set_lists
   end
 
   def update
     attributes = task_params.to_h.symbolize_keys
+    @previous_list_id = @record.list_id
     saved = Record.transaction do
       if attributes.key?(:list_id)
         @record.list_id = attributes.delete(:list_id)
         raise ActiveRecord::Rollback unless @record.save
       end
       raise ActiveRecord::Rollback unless @task.update(attributes)
+      if @task.saved_change_to_completed? && @task.completed? && @task.repeat.present?
+        @spawned_record = @task.spawn_next_occurrence!
+      end
       true
     end
 
     if saved
       record_task_update
       respond_to do |format|
-        format.turbo_stream if turbo_frame_request?
+        format.turbo_stream do
+          set_task_counts
+        end if turbo_frame_request?
         format.html { redirect_to project_task_path(@project, @record), notice: "Task updated.", status: :see_other }
         format.json do
           if request.headers["Prefer"] == "return=minimal"
@@ -122,16 +157,20 @@ class Projects::TasksController < ApplicationController
   end
 
   def destroy
+    @destroyed_list = @record.list
+    @destroyed_completed = @task.completed?
+    back_path = task_list_fallback_path(@record)
     @record.destroy!
     respond_to do |format|
-      format.html { redirect_to project_tasks_path(@project), notice: "Task deleted.", status: :see_other }
+      format.turbo_stream { set_task_counts }
+      format.html { redirect_to back_path, notice: "Task deleted.", status: :see_other }
       format.json { head :no_content }
     end
   end
 
   private
     def set_lists
-      @lists = @project.lists.task.order(:id)
+      @lists = @project.lists.order(:id)
     end
 
     def set_record
@@ -140,7 +179,17 @@ class Projects::TasksController < ApplicationController
     end
 
     def task_params
-      params.expect(task: %i[ body completed deadline note list_id ])
+      params.expect(task: %i[ body completed deadline note list_id repeat_rule ])
+    end
+
+    def task_list_fallback_path(record)
+      if record.task.completed?
+        completed_project_tasks_path(@project)
+      elsif record.list
+        project_task_list_path(@project, record.list)
+      else
+        inbox_project_tasks_path(@project)
+      end
     end
 
     def record_task_update
@@ -152,6 +201,7 @@ class Projects::TasksController < ApplicationController
       fields << "body" if @task.rich_text_body&.saved_change_to_body?
       fields << "note" if @task.rich_text_note&.saved_change_to_body?
       fields << "deadline" if @task.saved_change_to_deadline?
+      fields << "repeat_rule" if @task.saved_change_to_repeat_rule?
       fields << "list" if @record.saved_change_to_list_id?
       @record.record_activity(:updated, fields: fields) if fields.any?
     end

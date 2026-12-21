@@ -17,10 +17,10 @@ class Projects::FavoritesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_equal Mime[:turbo_stream].to_s, response.media_type
     assert @record.favorited_by?(@owner)
-    assert_select "turbo-stream[action='replace'][target=?]", dom_id(@record, :favorite) do
+    assert_select "turbo-stream[action='replace'][targets=?]", "##{dom_id(@record, :favorite)}" do
       assert_select "turbo-frame##{dom_id(@record, :favorite)} button.task-favorite--active[aria-pressed='true']"
     end
-    assert_select "turbo-stream[target=?]", dom_id(@record, :rail), count: 0
+    assert_select "turbo-stream[targets=?]", "##{dom_id(@record, :rail)}", count: 0
 
     assert_no_difference "Favorite.count" do
       post project_record_favorite_path(@project, @record), as: :turbo_stream
@@ -33,7 +33,7 @@ class Projects::FavoritesControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_not @record.favorited_by?(@owner)
-    assert_select "turbo-stream[action='replace'][target=?]", dom_id(@record, :favorite) do
+    assert_select "turbo-stream[action='replace'][targets=?]", "##{dom_id(@record, :favorite)}" do
       assert_select "turbo-frame##{dom_id(@record, :favorite)} button.task-favorite[aria-pressed='false']"
     end
 

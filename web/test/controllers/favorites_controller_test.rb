@@ -60,7 +60,7 @@ class FavoritesControllerTest < ActionDispatch::IntegrationTest
 
     delete project_record_favorite_path(@project, @task), as: :turbo_stream
     assert_response :success
-    assert_select "turbo-stream[action='replace'][target=?]", dom_id(@task, :favorite)
+    assert_select "turbo-stream[action='replace'][targets=?]", "##{dom_id(@task, :favorite)}"
     assert_select "turbo-stream[action='remove'][target=?]", dom_id(@task), count: 0
 
     get favorites_path

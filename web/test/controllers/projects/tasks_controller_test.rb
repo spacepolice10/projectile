@@ -15,7 +15,7 @@ class Projects::TasksControllerTest < ActionDispatch::IntegrationTest
     get project_tasks_path(@project)
     assert_response :success
     assert_select "form.task-composer[action=?]", tasks_path
-    assert_select "##{dom_id(@project, :tasks_empty)}", text: "No tasks yet."
+    assert_select "##{dom_id(@project, :inbox_tasks)}-empty", text: "No tasks in Inbox."
 
     get new_project_task_path(@project)
     assert_response :success
@@ -36,8 +36,7 @@ class Projects::TasksControllerTest < ActionDispatch::IntegrationTest
     get project_tasks_path(@project)
     assert_response :success
     assert_select "a.task-link[href=?][data-turbo-frame='_top']", project_task_path(@project, record), text: "First task"
-    assert_select "a.task-edit[href=?]", edit_project_task_path(@project, record)
-    assert_select "a.task-edit[data-turbo-frame='_top']", count: 0
+    assert_select "a.task-edit", count: 0
 
     get edit_project_task_path(@project, record)
     assert_response :success
@@ -58,7 +57,7 @@ class Projects::TasksControllerTest < ActionDispatch::IntegrationTest
     assert_difference [ "Record.count", "Task.count" ], -1 do
       delete project_task_path(@project, record)
     end
-    assert_redirected_to project_tasks_path(@project)
+    assert_redirected_to inbox_project_tasks_path(@project)
   end
 
   test "nonmembers cannot access tasks even in a public project" do
@@ -142,14 +141,14 @@ class Projects::TasksControllerTest < ActionDispatch::IntegrationTest
     assert Record.exists?(shared_record.id)
 
     delete project_task_path(@project, record)
-    assert_redirected_to project_tasks_path(@project)
+    assert_redirected_to inbox_project_tasks_path(@project)
     assert_not Record.exists?(record.id)
 
     post project_tasks_path(@project), params: { task: { body: "Another contributor task" } }
     record = @project.records.tasks.find_by!(user: users(:two))
     sign_in_as @user
     delete project_task_path(@project, record)
-    assert_redirected_to project_tasks_path(@project)
+    assert_redirected_to inbox_project_tasks_path(@project)
     assert_not Record.exists?(record.id)
     assert Record.exists?(shared_record.id)
   end
@@ -183,23 +182,17 @@ class Projects::TasksControllerTest < ActionDispatch::IntegrationTest
     record = @project.records.tasks.sole
     assert_response :success
     assert_equal Mime[:turbo_stream].to_s, response.media_type
-    assert_select "turbo-stream[action='prepend'][target='#{dom_id(@project, :tasks)}']" do
+    assert_select "turbo-stream[action='prepend'][target='#{dom_id(@project, :inbox_tasks)}']" do
       assert_select "li##{dom_id(record)}[data-list-item]" do
         assert_select "turbo-frame##{dom_id(record, :rail)}" do
           assert_select "form.task-checkbox-form[action=?] button.task-checkbox:not([disabled])", project_task_path(@project, record)
           assert_select "turbo-frame##{dom_id(record, :favorite)} button.task-favorite[aria-pressed='false']"
           assert_select "a.task-link[href=?][data-turbo-frame='_top']", project_task_path(@project, record), text: "Buy milk"
-          assert_select "a.task-edit[href=?]", edit_project_task_path(@project, record)
-          assert_select "a.task-edit[data-turbo-frame='_top']", count: 0
+          assert_select "a.task-edit", count: 0
         end
       end
     end
-    assert_select "turbo-stream[action='remove'][target='#{dom_id(@project, :tasks_empty)}']"
-
-    get edit_project_task_path(@project, record),
-        headers: { "Turbo-Frame" => dom_id(record, :rail) }
-    assert_response :success
-    assert_select "turbo-frame##{dom_id(record, :rail)} form.task-inline-edit input[type='submit'][value='Save']"
+    assert_select "turbo-stream[action='remove'][target='#{dom_id(@project, :inbox_tasks)}-empty']"
 
     patch project_task_path(@project, record),
           params: { task: { completed: "1" } },
@@ -208,7 +201,7 @@ class Projects::TasksControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_equal Mime[:turbo_stream].to_s, response.media_type
     assert record.task.reload.completed?
-    assert_select "turbo-stream[action='replace'][target=?]", dom_id(record, :rail) do
+    assert_select "turbo-stream[action='replace'][targets=?]", "##{dom_id(record, :rail)}" do
       assert_select "turbo-frame##{dom_id(record, :rail)} .task-rail--completed button.task-checkbox--completed"
     end
   end
