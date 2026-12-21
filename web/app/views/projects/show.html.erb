@@ -55,7 +55,7 @@
     <nav class="collection-actions" aria-label="Post actions">
       <%= link_to composer_post_path(project_id: @project.id),
             class: "tabbar-action",
-            data: { intent: "accent", circled: true, size: "sm", turbo_frame: "composer_dialog_frame" } do %>
+            data: { intent: "accent", circled: true, size: "sm", turbo_frame: "composer_dialog_frame", turbo_prefetch: false, composer_open: "post", composer_project_id: @project.id } do %>
         <%= icon "plus" %><span>Post</span>
       <% end %>
     </nav>

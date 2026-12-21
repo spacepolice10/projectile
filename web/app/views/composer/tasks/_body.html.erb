@@ -1,0 +1,34 @@
+<div class="composer-dialog-body composer-dialog-body--task" data-composer-kind="task">
+  <% if projects.any? %>
+    <%= form_with model: task,
+          url: tasks_path,
+          class: "composer-task-form",
+          data: {
+            controller: "task-composer",
+            action: "turbo:submit-end->task-composer#reset",
+            composer_close_on_submit: "true"
+          } do |form| %>
+      <%= hidden_field_tag :composer, "1" %>
+      <div class="task-composer">
+        <span class="task-composer-icon" aria-hidden="true"><%= icon "plus" %></span>
+        <%= form.rich_text_area :body,
+              toolbar: false,
+              attachments: false,
+              "single-line": true,
+              autofocus: true,
+              placeholder: "Add a task...",
+              aria: { label: "Add a task" },
+              data: {
+                task_composer_target: "editor",
+                action: "keydown->task-composer#submitOnEnter"
+              } %>
+      </div>
+      <footer class="composer-footer">
+        <%= render "composer/project_picker", projects: projects, selected_project: selected_project, id: "composer_task_project_id" %>
+        <%= form.submit "Create task", data: { intent: "accent", size: "sm", circled: true } %>
+      </footer>
+    <% end %>
+  <% else %>
+    <p class="composer-dialog-empty">No projects available.</p>
+  <% end %>
+</div>

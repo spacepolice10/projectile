@@ -52,11 +52,11 @@
       <%= icon "folder" %>New project
     <% end %>
 
-    <%= link_to composer_task_path, data: { intent: "secondary", width: "full", turbo_frame: "composer_dialog_frame" } do %>
+    <%= link_to composer_task_path, data: { intent: "secondary", width: "full", turbo_frame: "composer_dialog_frame", turbo_prefetch: false, composer_open: "task" } do %>
       <%= icon "circle-check" %>New task
     <% end %>
 
-    <%= link_to composer_note_path, data: { intent: "secondary", width: "full", turbo_frame: "composer_dialog_frame" } do %>
+    <%= link_to composer_note_path, data: { intent: "secondary", width: "full", turbo_frame: "composer_dialog_frame", turbo_prefetch: false, composer_open: "note" } do %>
       <%= icon "note" %>New note
     <% end %>
   </nav>

@@ -1,7 +1,11 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = [ "dialog", "backdrop", "frame" ]
+  static targets = [ "dialog", "backdrop", "frame", "template" ]
+
+  connect() {
+    document.addEventListener("click", this.#interceptClick, { capture: true })
+  }
 
   open() {
     this.#cancelClear()
@@ -20,6 +24,30 @@ export default class extends Controller {
     }
 
     this.#focusEditor()
+  }
+
+  openKind(kind, projectId = null) {
+    const template = this.templateTargets.find((el) => el.dataset.composerKind === kind)
+    if (!template) return false
+
+    this.#cancelClear()
+    this.frameTarget.removeAttribute("src")
+    this.frameTarget.replaceChildren(template.content.cloneNode(true))
+
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content
+    const tokenInput = this.frameTarget.querySelector('input[name="authenticity_token"]')
+    if (csrfToken && tokenInput) {
+      tokenInput.value = csrfToken
+    }
+
+    if (projectId) {
+      const select = this.frameTarget.querySelector('select[name="project_id"]')
+      const option = select?.querySelector(`option[value="${CSS.escape(projectId)}"]`)
+      if (option) select.value = projectId
+    }
+
+    this.open()
+    return true
   }
 
   close(event) {
@@ -50,8 +78,23 @@ export default class extends Controller {
   }
 
   disconnect() {
+    document.removeEventListener("click", this.#interceptClick, { capture: true })
     this.#cancelClear()
     if (this.dialogTarget.open) this.dialogTarget.close()
+  }
+
+  #interceptClick = (event) => {
+    if (event.defaultPrevented || event.button !== 0) return
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+
+    const trigger = event.target.closest("[data-composer-open]")
+    if (!trigger) return
+
+    const kind = trigger.dataset.composerOpen
+    const projectId = trigger.dataset.composerProjectId || null
+    if (!this.openKind(kind, projectId)) return
+
+    event.preventDefault()
   }
 
   #cancelClear() {

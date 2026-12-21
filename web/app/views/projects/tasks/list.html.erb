@@ -28,7 +28,7 @@
     <nav class="collection-actions" aria-label="Task actions">
       <%= link_to composer_task_path(project_id: @project.id),
             class: "tabbar-action",
-            data: { intent: "accent", circled: true, size: "sm", turbo_frame: "composer_dialog_frame" } do %>
+            data: { intent: "accent", circled: true, size: "sm", turbo_frame: "composer_dialog_frame", turbo_prefetch: false, composer_open: "task", composer_project_id: @project.id } do %>
         <%= icon "plus" %><span>Task</span>
       <% end %>
     </nav>
