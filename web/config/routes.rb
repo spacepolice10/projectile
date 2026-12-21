@@ -24,10 +24,12 @@ Rails.application.routes.draw do
 
   resources :tasks, only: :create, controller: "projects/tasks"
   resources :notes, only: :create, controller: "projects/notes"
+  resources :posts, only: :create, controller: "projects/posts"
 
   namespace :composer do
     resource :task, only: :show
     resource :note, only: :show
+    resource :post, only: :show
   end
 
   resources :projects do
@@ -37,14 +39,13 @@ Rails.application.routes.draw do
       resources :tasks do
         resources :subtasks, module: :tasks
         collection do
-          resources :lists, as: :task_lists, defaults: { content_type: "task" }
+          get :inbox
+          get :all
+          get :completed
+          resources :lists, as: :task_lists
         end
       end
-      resources :notes do
-        collection do
-          resources :lists, as: :note_lists, defaults: { content_type: "note" }
-        end
-      end
+      resources :notes
       resources :posts, only: %i[ index show create edit update destroy ]
       resources :people, only: :index
       resources :records, only: [] do

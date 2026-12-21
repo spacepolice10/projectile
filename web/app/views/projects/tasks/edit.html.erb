@@ -1,9 +1,5 @@
-<% if turbo_frame_request? %>
-  <%= render "projects/tasks/inline_edit", project: @project, record: @record, task: @task %>
-<% else %>
-  <% content_for(:title, "Edit task · #{@project.name} · Projectile") %>
+<% content_for(:title, "Edit task · #{@project.name} · Projectile") %>
 
-  <main>
-    <%= render "form", project: @project, record: @record, task: @task %>
-  </main>
-<% end %>
+<main>
+  <%= render "form", project: @project, record: @record, task: @task %>
+</main>

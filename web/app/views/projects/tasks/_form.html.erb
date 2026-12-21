@@ -3,7 +3,7 @@
 <% submit_label = record.persisted? ? "Save task" : "Create task" %>
 
 <header class="page-header">
-  <%= link_to close_path, class: "task-action", aria: { label: record.persisted? ? "Back to task" : (local_assigns[:composer] ? "Back to projects" : "Back to tasks") } do %>
+  <%= link_to close_path, data: { intent: "tertiary", circled: true }, aria: { label: record.persisted? ? "Back to task" : (local_assigns[:composer] ? "Back to projects" : "Back to tasks") } do %>
     <%= icon "arrow-left" %>
   <% end %>
   <h1><%= heading %></h1>
@@ -12,7 +12,7 @@
 <%= form_with model: task,
       url: record.persisted? ? project_task_path(project, record) : tasks_path,
       method: record.persisted? ? :patch : :post,
-      data: { container_size: "sm", layout: "column", gapped: "md", turbo: (false unless record.persisted?) } do |form| %>
+      data: { container_size: "sm", layout: "column", gapped: "md", surface: "linen", turbo: (false unless record.persisted?) } do |form| %>
   <% errors = (record.errors.full_messages + task.errors.full_messages).uniq %>
   <% if errors.any? %>
     <ul role="alert">

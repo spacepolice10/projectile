@@ -1,13 +1,15 @@
 @layer base {
   html {
-    background: var(--background-linen-cloth);
+    background: var(--background-blueprint);
     color: var(--color-invert-1);
+    overscroll-behavior: none;
   }
 
   body {
     font-family: var(--font-family-sans);
     font-size: var(--font-size-base-reading);
     line-height: var(--line-height-body);
+    overscroll-behavior: none;
   }
 
   h1,

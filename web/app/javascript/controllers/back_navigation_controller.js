@@ -100,7 +100,7 @@ export default class extends Controller {
     if (event.defaultPrevented || event.button !== 0) return
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
 
-    const link = event.target.closest('header.page-header > a.task-action:has([data-icon="arrow-left"])')
+    const link = event.target.closest('header.page-header > a:has([data-icon="arrow-left"])')
     if (!link) return
     if (!canNavigateBack()) return
 

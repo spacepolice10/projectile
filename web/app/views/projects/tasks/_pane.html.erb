@@ -1,0 +1,17 @@
+<turbo-frame id="task_pane" class="task-pane">
+  <div class="task-pane-body" data-layout="column" data-gapped="md">
+    <% if show_composer && current_project_membership.allowed_create_record? %>
+      <%= render "projects/tasks/composer", project: project, list: list %>
+    <% end %>
+
+    <ul id="<%= collection_id %>" data-list role="list">
+      <%= render partial: "projects/tasks/task", collection: page.records, as: :record, locals: { project: project } %>
+    </ul>
+
+    <%= render "shared/next_page", list_id: collection_id, page: page, next_path: next_path %>
+
+    <% if page.records.empty? %>
+      <p id="<%= empty_id %>" data-list-empty><%= empty_message %></p>
+    <% end %>
+  </div>
+</turbo-frame>

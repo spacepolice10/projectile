@@ -1,0 +1,3 @@
+<%= turbo_stream.append "task_lists",
+      partial: "projects/lists/list_item",
+      locals: { project: @project, list: @list, count: 0, active: false } %>

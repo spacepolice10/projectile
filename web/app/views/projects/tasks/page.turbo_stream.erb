@@ -1,0 +1,3 @@
+<%= render layout: "shared/append_page", locals: { list_id: @collection_id, page: @page, next_path: @next_path } do %>
+  <%= render partial: "projects/tasks/task", collection: @page.records, as: :record, locals: { project: @project } %>
+<% end %>

@@ -14,14 +14,15 @@
   :where([data-list-empty]) {
     margin: 0;
     padding-block: var(--space-v-3);
-    color: var(--color-invert-3);
+    color: oklch(0.97 0.01 232 / 0.9);
     text-align: center;
+    text-shadow: 0 1px 1px oklch(0 0 none / 0.25);
   }
 
   :where([data-list-item]) {
     --list-item-padding: var(--space-v-half);
     --list-item-radius: var(--radius-sm);
-    --_item-surface: light-dark(oklch(0.985 0.003 80 / 0.72), oklch(0.26 0.007 82 / 0.72));
+    --_item-surface: var(--color-1);
 
     overflow: clip;
     border: var(--border-subtle);

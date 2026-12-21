@@ -172,7 +172,7 @@
   }
 
   @media (width <= 40rem) {
-    .page-header > :last-child:not(h1, :first-child) {
+    .page-header > :last-child:not(h1, :first-child, [aria-label]) {
       position: fixed;
       inset-block-end: calc(var(--mobile-tabbar-offset) + var(--space-v));
       inset-inline-end: var(--space-h);

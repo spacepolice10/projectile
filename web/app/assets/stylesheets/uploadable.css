@@ -107,6 +107,35 @@
     }
   }
 
+  .uploadable {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    inline-size: 100%;
+  }
+
+  .uploadable-tip {
+    color: var(--color-invert-3);
+    font-size: var(--font-size-xs);
+    line-height: var(--line-height-body);
+
+    & kbd {
+      padding-block: 0.05rem;
+      padding-inline: 0.3rem;
+      border: var(--border-subtle);
+      border-radius: 4px;
+      background-color: var(--color-1);
+      color: var(--color-invert-2);
+      font-size: 0.9em;
+    }
+  }
+
+  @media (pointer: coarse) {
+    .uploadable-tip {
+      display: none;
+    }
+  }
+
   @media (hover: hover) and (pointer: fine) {
     :where([data-upload]):hover:not(:has(> a:hover)) {
       background-color: var(--color-4);

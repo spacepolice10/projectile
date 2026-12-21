@@ -2,7 +2,7 @@
 
 <main>
   <header class="page-header">
-    <%= link_to project_record_messages_path(@project, @record), class: "task-action", aria: { label: "Back to discussion" } do %>
+    <%= link_to project_record_messages_path(@project, @record), data: { intent: "tertiary", circled: true }, aria: { label: "Back to discussion" } do %>
       <%= icon "arrow-left" %>
     <% end %>
     <h1>Edit message</h1>
@@ -10,7 +10,7 @@
 
   <%= form_with model: @message,
         url: project_record_message_path(@project, @record, @message),
-        data: { container_size: "sm", layout: "column", gapped: "md" } do |form| %>
+        data: { container_size: "sm", layout: "column", gapped: "md", surface: "linen" } do |form| %>
     <% if @message.errors.any? %>
       <ul role="alert">
         <% @message.errors.full_messages.each do |error| %>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_050000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_070500) do
   create_table "access_codes", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "code_digest", null: false
@@ -103,7 +103,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_050000) do
     t.string "name", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "content_type", default: "task", null: false
     t.index ["project_id"], name: "index_lists_on_project_id"
   end
 
@@ -162,6 +161,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_050000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "personal", default: false, null: false
+    t.text "description"
     t.index ["user_id"], name: "index_projects_on_personal_owner", unique: true, where: "personal = 1"
     t.index ["user_id"], name: "index_projects_on_user_id"
     t.index ["visibility"], name: "index_projects_on_visibility"
@@ -239,6 +239,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_050000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.date "deadline"
+    t.string "repeat_rule"
   end
 
   create_table "users", force: :cascade do |t|

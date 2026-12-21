@@ -2,13 +2,13 @@
 
 <main data-layout="column" data-gapped="lg">
   <header class="page-header">
-    <%= link_to access_codes_path, class: "task-action", aria: { label: "Back to access codes" } do %>
+    <%= link_to access_codes_path, data: { intent: "tertiary", circled: true }, aria: { label: "Back to access codes" } do %>
       <%= icon "arrow-left" %>
     <% end %>
     <h1>Create an access code</h1>
   </header>
 
-  <%= form_with model: @access_code, data: { container_size: "sm", layout: "column", gapped: "md" } do |form| %>
+  <%= form_with model: @access_code, data: { container_size: "sm", layout: "column", gapped: "md", surface: "linen" } do |form| %>
     <%= form.label :description, "Description" %>
     <%= form.text_field :description, maxlength: 255 %>
     <% @access_code.errors.full_messages.each do |error| %>

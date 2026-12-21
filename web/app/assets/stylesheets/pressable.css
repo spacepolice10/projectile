@@ -143,20 +143,12 @@
       inline-size: 100%;
     }
 
-    &[data-radius="none"] {
-      border-radius: var(--radius-none);
-    }
-
-    &[data-radius="sm"] {
-      border-radius: var(--radius-sm);
-    }
-
-    &[data-radius="lg"] {
-      border-radius: var(--radius-lg);
-    }
-
-    &[data-radius="full"] {
+    &[data-circled="true"] {
       border-radius: var(--radius-full);
+    }
+
+    &[data-circled="false"] {
+      border-radius: var(--radius-sm);
     }
   }
 

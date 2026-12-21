@@ -1,11 +1,11 @@
 <header class="page-header">
-  <%= link_to project_people_path(project), class: "task-action", aria: { label: "Back to people" } do %>
+  <%= link_to project_people_path(project), data: { intent: "tertiary", circled: true }, aria: { label: "Back to people" } do %>
     <%= icon "arrow-left" %>
   <% end %>
   <h1>Invite someone</h1>
 </header>
 
-<%= form_with model: invitation, url: project_invitations_path(project), data: { container_size: "sm", layout: "column", gapped: "md" } do |form| %>
+<%= form_with model: invitation, url: project_invitations_path(project), data: { container_size: "sm", layout: "column", gapped: "md", surface: "linen" } do |form| %>
   <% if invitation.errors.any? %>
     <ul role="alert">
       <% invitation.errors.full_messages.each do |message| %>

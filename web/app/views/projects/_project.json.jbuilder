@@ -1,7 +1,6 @@
 json.id project.id
 json.name project.name
-json.description project.description.to_plain_text
-json.description_html project.description.to_s
+json.description project.description
 json.visibility project.visibility
 json.personal project.personal?
 json.avatar_url project_avatar_url(project)

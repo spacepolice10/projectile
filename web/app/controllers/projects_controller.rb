@@ -7,8 +7,8 @@ class ProjectsController < ApplicationController
 
   def index
     @projects = Project.visible_to(Current.user)
-      .includes(:rich_text_description, :avatar_attachment)
-      .order(created_at: :desc)
+      .includes(:avatar_attachment)
+      .order(created_at: :desc) if request.format.json?
   end
 
   def show

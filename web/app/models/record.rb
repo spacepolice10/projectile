@@ -10,6 +10,10 @@ class Record < ApplicationRecord
 
   delegated_type :recordable, types: %w[ Task Note Post ], dependent: :destroy, inverse_of: :record
 
+  scope :open_tasks, -> { tasks.joins("INNER JOIN tasks ON tasks.id = records.recordable_id").where(tasks: { completed: false }) }
+  scope :completed_tasks, -> { tasks.joins("INNER JOIN tasks ON tasks.id = records.recordable_id").where(tasks: { completed: true }) }
+  scope :unlisted, -> { where(list_id: nil) }
+
   validates_associated :recordable, if: -> { task? || note? }
   validate :list_matches_record, if: :list_id?
 
@@ -21,8 +25,8 @@ class Record < ApplicationRecord
     end
 
     def list_matches_record
-      unless list && list.project_id == project_id && list.content_type == recordable_name
-        errors.add(:list_id, "must be a #{recordable_name} list in this project")
+      unless task? && list && list.project_id == project_id
+        errors.add(:list_id, "must be a task list in this project")
       end
     end
 

@@ -40,7 +40,14 @@ class Projects::PostsController < ApplicationController
     else
       respond_to do |format|
         format.turbo_stream { head :unprocessable_entity }
-        format.html { redirect_to project_path(@project), alert: @record.errors.full_messages.to_sentence, status: :see_other }
+        format.html do
+          if params[:composer] == "1"
+            @projects = Project.creatable_records_by(Current.user).order(:name)
+            render "composer/posts/show", status: :unprocessable_entity
+          else
+            redirect_to project_path(@project), alert: @record.errors.full_messages.to_sentence, status: :see_other
+          end
+        end
         format.json { render json: @record.errors, status: :unprocessable_entity }
       end
     end

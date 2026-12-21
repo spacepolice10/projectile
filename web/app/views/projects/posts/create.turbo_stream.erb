@@ -1,2 +1,5 @@
 <%= turbo_stream.prepend "posts", partial: "projects/posts/post", locals: { project: @project, record: @record, messages_count: 0 } %>
 <%= turbo_stream.remove "posts-empty" %>
+<% if params[:composer] == "1" %>
+  <%= turbo_stream.append "toasts", partial: "shared/toasts", locals: { type: "notify", messages: [ "Post published." ] } %>
+<% end %>

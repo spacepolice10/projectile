@@ -21,7 +21,7 @@
           placeholder: "Write a message…",
           aria: { label: "Write a message" },
           data: { post_composer_target: "editor", action: "keydown->post-composer#submitOnEnter" } %>
-    <%= form.button type: :submit, class: "composer-submit", data: { intent: "accent" }, aria: { label: "Send message" } do %>
+    <%= form.button type: :submit, data: { intent: "accent", size: "sm", circled: false }, aria: { label: "Send message" } do %>
       <%= icon "arrow-right" %>
     <% end %>
   <% end %>

@@ -4,8 +4,6 @@ class Project < ApplicationRecord
 
   belongs_to :user
 
-  has_rich_text :description
-
   has_many :records, dependent: :destroy
   has_many :activities, dependent: :delete_all
   has_many :lists, dependent: :destroy

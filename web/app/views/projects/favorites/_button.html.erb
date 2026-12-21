@@ -3,7 +3,8 @@
   <%= button_to project_record_favorite_path(project, record),
         method: favorited ? :delete : :post,
         form_class: "task-favorite-form",
-        class: class_names("task-action task-favorite", "task-favorite--active": favorited),
+        class: class_names("task-favorite", "task-favorite--active": favorited),
+        data: { intent: "tertiary", size: "sm", circled: false },
         aria: { label: favorited ? "Remove from favorites" : "Add to favorites", pressed: favorited } do %>
     <%= icon favorited ? "heart-filled" : "heart" %>
   <% end %>

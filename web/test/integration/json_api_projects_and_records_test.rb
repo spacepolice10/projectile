@@ -10,7 +10,7 @@ class JsonApiProjectsAndRecordsTest < ActionDispatch::IntegrationTest
 
   test "full project, task, note, and message lifecycle over JSON with authorization boundaries" do
     post projects_path,
-      params: { project: { name: "Rocket", description: "<p>Build it</p>", visibility: "private" } },
+      params: { project: { name: "Rocket", description: "Build it", visibility: "private" } },
       headers: @creator_headers,
       as: :json
 
@@ -19,7 +19,7 @@ class JsonApiProjectsAndRecordsTest < ActionDispatch::IntegrationTest
     assert_equal project_url(project["id"]), response.headers["Location"]
     assert_equal "Rocket", project["name"]
     assert_equal "Build it", project["description"]
-    assert_includes project["description_html"], "Build it"
+    assert_not_includes project, "description_html"
     assert_equal "private", project["visibility"]
     assert_equal 1, project["members_count"]
 

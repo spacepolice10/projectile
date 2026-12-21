@@ -1,37 +1,40 @@
 <% field = local_assigns.fetch(:field, :avatar) %>
-<% label_text = local_assigns.fetch(:label, "Upload image") %>
-<% hint_text = local_assigns.fetch(:hint, "JPEG, PNG, GIF or WebP, up to 5 MB.") %>
 <% attached = record.persisted? && record.avatar_attachment&.persisted? %>
 <% prefix = dom_id(record, field) %>
-<% label_id = "#{prefix}-label" %>
-<% hint_id = "#{prefix}-hint" %>
 <% remove_path = local_assigns[:remove_path] if attached %>
-<% remove_label = local_assigns.fetch(:remove_label, "Remove image") %>
 
-<div data-upload>
-  <label>
-    <span>
-      <% if attached %>
-        <%= avatar record, size: 64, fresh: true %>
-      <% else %>
-        <%= icon "file" %>
+<div class="uploadable"
+     data-controller="uploadable"
+     data-uploadable-max-bytes-value="<%= Avatarable::MAXIMUM_SIZE %>"
+     data-action="paste@window->uploadable#paste keydown@window->uploadable#pasteShortcut">
+  <div data-upload>
+    <label>
+      <span data-uploadable-target="preview">
+        <% if attached %>
+          <%= avatar record, size: 64, fresh: true %>
+        <% else %>
+          <%= icon "file" %>
+        <% end %>
+      </span>
+      <span>
+        <span id="<%= "#{prefix}-label" %>">Upload image</span>
+        <small id="<%= "#{prefix}-hint" %>" data-uploadable-target="hint">JPEG, PNG, GIF or WebP, up to 5 MB.</small>
+      </span>
+      <%= form.file_field field,
+            accept: Avatarable::CONTENT_TYPE_LIST.join(","),
+            aria: { labelledby: "#{prefix}-label", describedby: "#{prefix}-hint" },
+            data: { uploadable_target: "input", action: "change->uploadable#preview" } %>
+    </label>
+
+    <% if remove_path.present? %>
+      <%= link_to remove_path,
+            data: { turbo_method: :delete, intent: "tertiary", size: "sm", circled: false },
+            aria: { label: "Remove image" } do %>
+        <%= icon "trash" %>
       <% end %>
-    </span>
-    <span>
-      <span id="<%= label_id %>"><%= label_text %></span>
-      <small id="<%= hint_id %>"><%= hint_text %></small>
-    </span>
-    <%= form.file_field field,
-          accept: Avatarable::CONTENT_TYPE_LIST.join(","),
-          aria: { labelledby: label_id, describedby: hint_id } %>
-  </label>
-
-  <% if remove_path.present? %>
-    <%= link_to remove_path,
-          class: "task-action",
-          data: { turbo_method: :delete },
-          aria: { label: remove_label } do %>
-      <%= icon "trash" %>
     <% end %>
-  <% end %>
+  </div>
+  <small class="uploadable-tip">
+    Tip: Press <span data-uploadable-target="shortcut"><kbd>⌘</kbd><kbd>V</kbd></span> to paste a copied image.
+  </small>
 </div>

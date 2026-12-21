@@ -1,6 +1,6 @@
 <%= form_with model: Task.new,
               url: tasks_path,
-              class: "task-composer",
+              class: "task-composer inline-composer",
               data: {
                 controller: "task-composer",
                 action: "turbo:submit-end->task-composer#reset"
@@ -18,7 +18,7 @@
           task_composer_target: "editor",
           action: "keydown->task-composer#submitOnEnter"
         } %>
-  <%= form.button type: :submit, class: "composer-submit", data: { intent: "accent" }, aria: { label: "Add task" } do %>
+  <%= form.button type: :submit, data: { intent: "accent", size: "sm", circled: false }, aria: { label: "Add task" } do %>
     <%= icon "arrow-right" %>
   <% end %>
 <% end %>

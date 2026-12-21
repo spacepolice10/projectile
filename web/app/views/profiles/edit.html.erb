@@ -2,13 +2,13 @@
 
 <main data-layout="column" data-gapped="lg">
   <header class="page-header">
-    <%= link_to root_path, class: "task-action", aria: { label: "Back to projects" } do %>
+    <%= link_to root_path, data: { intent: "tertiary", circled: true }, aria: { label: "Back to projects" } do %>
       <%= icon "arrow-left" %>
     <% end %>
     <h1>Edit profile</h1>
   </header>
 
-  <%= form_with model: @user, url: profile_path, data: { container_size: "sm", layout: "column", gapped: "md" } do |form| %>
+  <%= form_with model: @user, url: profile_path, data: { container_size: "sm", layout: "column", gapped: "md", surface: "linen" } do |form| %>
     <% if @user.errors.any? %>
       <ul role="alert">
         <% @user.errors.full_messages.each do |message| %>
@@ -18,7 +18,7 @@
     <% end %>
 
     <div data-layout="column" data-gapped="sm">
-      <%= render "shared/uploadable", form: form, record: @user, remove_path: user_avatar_path(@user), remove_label: "Remove avatar" %>
+      <%= render "shared/uploadable", form: form, record: @user, remove_path: user_avatar_path(@user) %>
 
       <%= form.label :name, "Your name" %>
       <%= form.text_field :name, required: true, autofocus: true, autocomplete: "name", maxlength: 240, placeholder: "Your name" %>

@@ -1,7 +1,20 @@
-<% collection_id = @record.list ? dom_id(@record.list, :tasks) : dom_id(@project, :tasks) %>
-<% empty_id = @record.list ? "#{dom_id(@record.list, :tasks)}-empty" : dom_id(@project, :tasks_empty) %>
-<%= turbo_stream.prepend collection_id, partial: "projects/tasks/task", locals: { project: @project, record: @record } %>
-<%= turbo_stream.remove empty_id %>
+<% if @record.list %>
+  <% list_collection_id = dom_id(@record.list, :tasks) %>
+  <%= turbo_stream.prepend list_collection_id, partial: "projects/tasks/task", locals: { project: @project, record: @record } %>
+  <%= turbo_stream.remove "#{list_collection_id}-empty" %>
+  <%= turbo_stream.update dom_id(@record.list, :count), @open_counts_by_list.fetch(@record.list_id, 0) %>
+<% else %>
+  <% inbox_collection_id = dom_id(@project, :inbox_tasks) %>
+  <%= turbo_stream.prepend inbox_collection_id, partial: "projects/tasks/task", locals: { project: @project, record: @record } %>
+  <%= turbo_stream.remove "#{inbox_collection_id}-empty" %>
+  <%= turbo_stream.update "task_list_inbox_count", @inbox_count %>
+<% end %>
+
+<% all_collection_id = dom_id(@project, :all_tasks) %>
+<%= turbo_stream.prepend all_collection_id, partial: "projects/tasks/task", locals: { project: @project, record: @record } %>
+<%= turbo_stream.remove "#{all_collection_id}-empty" %>
+<%= turbo_stream.update "task_list_all_count", @all_count %>
+
 <% if params[:composer] == "1" %>
   <%= turbo_stream.append "toasts", partial: "shared/toasts", locals: { type: "notify", messages: [ "Task added." ] } %>
 <% end %>

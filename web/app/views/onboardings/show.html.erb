@@ -5,7 +5,7 @@
     <h1>What should we call you?</h1>
   </header>
 
-  <%= form_with model: @user, url: onboarding_path, method: :patch, data: { container_size: "sm", layout: "column", gapped: "md" } do |form| %>
+  <%= form_with model: @user, url: onboarding_path, method: :patch, data: { container_size: "sm", layout: "column", gapped: "md", surface: "linen" } do |form| %>
     <p>Welcome to Projectile. Add your name and, if you like, a photo. You can change these in your profile anytime.</p>
 
     <% if @user.errors.any? %>
@@ -17,7 +17,7 @@
     <% end %>
 
     <div data-layout="column" data-gapped="sm">
-      <%= render "shared/uploadable", form: form, record: @user, label: "Photo (optional)" %>
+      <%= render "shared/uploadable", form: form, record: @user %>
 
       <%= form.label :name, "Your name" %>
       <%= form.text_field :name, required: true, autofocus: true, autocomplete: "name", maxlength: 240, placeholder: "Your name" %>

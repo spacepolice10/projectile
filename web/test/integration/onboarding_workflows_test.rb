@@ -71,14 +71,14 @@ class OnboardingWorkflowsTest < ActionDispatch::IntegrationTest
     patch project_path(project), params: { project: { name: "My space", description: "My desk" } }
     assert_redirected_to project_path(project)
     assert_equal "Alex", project.reload.name
-    assert_equal "My desk", project.description.to_plain_text
+    assert_equal "My desk", project.description
     get edit_profile_path
     assert_response :success
     assert_select "form[action=?]", profile_path do
       assert_select "input[name='user[name]'][value='Alex']"
       assert_select "input[name='user[avatar]']"
       assert_select "input[name='user[email_address]'][disabled][value='new@example.com']"
-      assert_select "[data-upload] a[href=?][data-turbo-method='delete'][aria-label='Remove avatar']", user_avatar_path(user)
+      assert_select "[data-upload] a[href=?][data-turbo-method='delete'][aria-label='Remove image']", user_avatar_path(user)
     end
 
     patch profile_path, params: { user: { name: "Alexandra" } }

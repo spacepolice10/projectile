@@ -2,7 +2,7 @@
 
 <main data-layout="column" data-gapped="lg">
   <header class="page-header">
-    <%= link_to root_path, class: "task-action", aria: { label: "Back to Projectile" } do %>
+    <%= link_to root_path, data: { intent: "tertiary", circled: true }, aria: { label: "Back to Projectile" } do %>
       <%= icon "arrow-left" %>
     <% end %>
     <h1>Webhooks</h1>

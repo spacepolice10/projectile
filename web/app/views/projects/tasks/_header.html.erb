@@ -1,6 +1,16 @@
 <header class="page-header page-header--mobile-only">
-  <%= link_to project_path(project), class: "task-action", aria: { label: "Back to #{project.name}" } do %>
+  <%= link_to project_path(project), data: { intent: "tertiary", circled: true }, aria: { label: "Back to #{project.name}" } do %>
     <%= icon "arrow-left" %>
   <% end %>
   <h1>Tasks</h1>
+  <button type="button"
+          data-intent="tertiary"
+          data-circled="true"
+          aria-label="Task lists"
+          aria-controls="workspace_sidebar_dialog"
+          aria-expanded="false"
+          data-workspace-sidebar-target="trigger"
+          data-action="workspace-sidebar#open">
+    <%= icon "list" %>
+  </button>
 </header>

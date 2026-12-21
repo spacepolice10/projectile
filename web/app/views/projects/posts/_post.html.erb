@@ -15,7 +15,8 @@
   </div>
   <footer class="post-footer">
     <%= link_to project_record_messages_path(project, record),
-          class: "task-action post-discussion",
+          class: "post-discussion",
+          data: { intent: "tertiary", size: "sm", circled: false },
           aria: { label: messages_count.positive? ? "Discussion, #{messages_count}" : "Discussion" } do %>
       <%= icon "message" %>
       <% if messages_count.positive? %>
@@ -27,7 +28,8 @@
       <%= button_to project_post_path(project, record),
             method: :delete,
             form: { class: "post-delete-form", data: { turbo_confirm: "Delete this post?" } },
-            class: "task-action post-delete",
+            class: "post-delete",
+            data: { intent: "tertiary", size: "sm", circled: false },
             aria: { label: "Delete post" } do %>
         <%= icon "trash" %>
       <% end %>

@@ -57,10 +57,6 @@
   }
 
   .tabbar-dialog-actions {
-    padding-block: var(--space-v);
-    padding-inline: var(--space-h);
-    padding-block-end: calc(var(--space-v) + env(safe-area-inset-bottom, 0px));
-
     & > a {
       justify-content: start;
       white-space: normal;
@@ -74,6 +70,13 @@
 
     :is(.tabbar, .collection-actions) > .tabbar-action {
       min-block-size: var(--coarse-target);
+    }
+  }
+
+  @media (pointer: fine) {
+    .collection-actions:has(> .tabbar-action),
+    .tabbar-action {
+      display: none;
     }
   }
 
@@ -92,6 +95,14 @@
 
     :root:not(:has(.tabbar:not([data-mobile-hidden]) > *, .collection-actions > *)) {
       --mobile-tabbar-offset: env(safe-area-inset-bottom, 0px);
+    }
+  }
+}
+
+@layer utilities {
+  @media (width <= 40rem), (pointer: coarse) {
+    .inline-composer {
+      display: none;
     }
   }
 }

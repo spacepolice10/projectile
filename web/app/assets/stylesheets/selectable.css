@@ -1,5 +1,5 @@
 @layer base {
-  :where(select) {
+  :where(select:not(.pressable)) {
     display: inline-flex;
     align-items: center;
     gap: var(--space-h-half);
@@ -93,14 +93,14 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
-    :where(select):hover:not(:disabled, :focus-visible) {
+    :where(select:not(.pressable)):hover:not(:disabled, :focus-visible) {
       border-color: color-mix(in oklch, var(--color-invert-3) 50%, transparent);
       background-color: var(--color-2);
     }
   }
 
   @media (pointer: coarse) {
-    :where(select) {
+    :where(select:not(.pressable)) {
       min-block-size: var(--coarse-target);
     }
   }

@@ -1,13 +1,24 @@
-<% content_for(:title, "Edit list · #{@project.name} · Projectile") %>
-
-<main>
-  <%= render "form", project: @project, list: @list %>
-
-  <div data-container-size="sm">
-    <% items = @content_type.pluralize %>
-    <p>Deleting this list permanently deletes all of its <%= items %>.</p>
-    <%= button_to "Delete list and #{items}", polymorphic_path(content_list_route(@project, @content_type, @list)), method: :delete,
-          form: { data: { turbo_confirm: "Permanently delete this list and all of its #{items}? This cannot be undone." } },
-          data: { intent: "secondary" } %>
-  </div>
-</main>
+<turbo-frame id="<%= dom_id(@list, :frame) %>" class="task-list-section">
+  <%= form_with model: @list,
+        url: project_task_list_path(@project, @list),
+        class: "task-list-inline-form task-list-inline-form--edit" do |form| %>
+    <%= form.text_field :name,
+          required: true,
+          autofocus: true,
+          autocomplete: "off",
+          aria: { label: "List name" } %>
+    <%= form.button type: :submit, data: { intent: "tertiary", size: "sm", circled: false }, aria: { label: "Save list" } do %>
+      <%= icon "check" %>
+    <% end %>
+  <% end %>
+  <%= button_to project_task_list_path(@project, @list),
+        method: :delete,
+        form: { class: "task-delete-form", data: { turbo_frame: "_top", turbo_confirm: "Delete #{@list.name} and its tasks?" } },
+        data: { intent: "tertiary", size: "sm", circled: false },
+        aria: { label: "Remove #{@list.name}" } do %>
+    <%= icon "trash" %>
+  <% end %>
+  <% if @list.errors.any? %>
+    <p class="task-list-inline-error" role="alert"><%= @list.errors.full_messages.to_sentence %></p>
+  <% end %>
+</turbo-frame>

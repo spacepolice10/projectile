@@ -74,13 +74,12 @@ class ProjectNavigationTest < ActionDispatch::IntegrationTest
       if path == project_tasks_path(project)
         assert_select ".project-content nav.collection-actions", count: 1 do
           assert_select "a[href=?][data-intent='accent']", composer_task_path(project_id: project.id), text: "Task"
-          assert_select "a[href=?][data-intent='tertiary']", new_project_task_list_path(project), text: "List"
         end
+        assert_select ".project-content turbo-frame#task_list_sidebar #task_list_new_form form[action=?]", project_task_lists_path(project)
         assert_select ".project-content header.page-header.page-header--mobile-only", count: 1
       elsif path == project_notes_path(project)
         assert_select ".project-content nav.collection-actions", count: 1 do
           assert_select "a[href=?][data-intent='accent']", composer_note_path(project_id: project.id), text: "Note"
-          assert_select "a[href=?][data-intent='tertiary']", new_project_note_list_path(project), text: "List"
         end
         assert_select ".project-content form.task-composer[action=?]", notes_path
         assert_select ".project-content header.page-header.page-header--mobile-only", count: 1
@@ -91,7 +90,6 @@ class ProjectNavigationTest < ActionDispatch::IntegrationTest
 
     [
       new_project_task_list_path(project),
-      new_project_note_list_path(project),
       edit_project_path(project)
     ].each do |path|
       get path
