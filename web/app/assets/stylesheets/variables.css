@@ -105,10 +105,12 @@
     --opacity-quarter: 0.25;
     --opacity-half: 0.5;
 
-    /* Z-index — backdrop < dialog < dropdown < toast */
+    /* Z-index — backdrop < dialog < dropdown < composer-backdrop < composer-dialog < toast */
     --z-dialog-backdrop: 1;
     --z-dialog: 2;
     --z-dropdown: 3;
+    --z-composer-dialog-backdrop: 4;
+    --z-composer-dialog: 5;
     --z-toasts: 6;
 
     /* Typography */

@@ -141,36 +141,6 @@
     min-inline-size: 0;
   }
 
-  .task-composer {
-    --_composer-padding: var(--space-v-half);
-    --_composer-radius: var(--radius-sm);
-    --_composer-surface: light-dark(
-      oklch(0.99 0.002 80 / 0.88),
-      oklch(0.22 0.007 82 / 0.92)
-    );
-
-    display: flex;
-    align-items: center;
-    gap: var(--space-h-half);
-    min-block-size: var(--control-height);
-    padding-block: var(--_composer-padding);
-    padding-inline: var(--space-h-half);
-    border: 1px solid light-dark(
-      oklch(0.18 0.012 80 / 0.2),
-      oklch(0 0 none / 0.6)
-    );
-    border-radius: var(--_composer-radius);
-    background-color: var(--_composer-surface);
-    box-shadow: var(--shadow-inset);
-
-    &:focus-within {
-      outline: var(--ring);
-      outline-offset: var(--ring-offset);
-      border-color: var(--color-accent-1);
-      background-color: var(--color-1);
-    }
-  }
-
   .task-composer-icon {
     display: inline-grid;
     place-items: center;
@@ -378,48 +348,6 @@
     }
   }
 
-  .task-detail-links {
-    --card-radius: var(--radius-sm);
-
-    display: flex;
-    flex-direction: column;
-    overflow: clip;
-  }
-
-  .task-detail-link {
-    display: flex;
-    align-items: center;
-    gap: var(--space-h-half);
-    min-block-size: var(--control-height);
-    padding-block: var(--space-v-half);
-    padding-inline: var(--space-h);
-    color: var(--color-invert-1);
-    font-size: var(--font-size-base-reading);
-    text-decoration: none;
-
-    & > .icon-wrap {
-      color: var(--color-invert-3);
-    }
-
-    &:focus-visible {
-      outline: var(--ring);
-      outline-offset: -2px;
-    }
-
-    &:active {
-      background-color: light-dark(oklch(0 0 none / 0.04), oklch(1 0 none / 0.06));
-    }
-  }
-
-  .task-detail-link + .task-detail-link {
-    border-block-start: var(--border-subtle);
-  }
-
-  .task-detail-chevron {
-    margin-inline-start: auto;
-    color: var(--color-invert-4);
-  }
-
   .subtask-errors:not(:has(*)) {
     display: none;
   }
@@ -474,12 +402,6 @@
     display: contents;
   }
 
-  @media (hover: hover) and (pointer: fine) {
-    .task-detail-link:hover {
-      background-color: var(--color-2);
-    }
-  }
-
   @media (pointer: coarse) {
     .task-list-inline-form,
     .task-composer,
@@ -491,26 +413,6 @@
 }
 
 /* Unlayered override matching inputable.css: Lexxy ships unlayered borders and a single-line height. */
-.task-composer lexxy-editor {
-  --lexxy-editor-rows: 1lh;
-  --lexxy-editor-padding: 0;
-  --lexxy-content-margin: 0;
-  --lexxy-color-canvas: transparent;
-
-  flex: 1;
-  min-inline-size: 0;
-  min-block-size: 0;
-  border: 0;
-  border-radius: 0;
-  background-color: transparent;
-  box-shadow: none;
-
-  &:focus-within {
-    outline: 0;
-    border-color: transparent;
-  }
-}
-
 .task-inline-edit lexxy-editor {
   --lexxy-editor-rows: 1lh;
   --lexxy-editor-padding: 0.25rem;
@@ -531,15 +433,6 @@
   border-radius: var(--radius-sm);
   background-color: transparent;
   box-shadow: none;
-}
-
-.task-composer lexxy-editor .lexxy-editor__content {
-  font-size: var(--font-size-base-typing);
-  line-height: var(--line-height-body);
-
-  & > p {
-    margin: 0;
-  }
 }
 
 .task-inline-edit :is(.lexxy-editor__content, input[type="text"]) {

@@ -78,43 +78,6 @@
     }
   }
 
-  .note-detail-rails {
-    --card-radius: var(--radius-sm);
-
-    display: flex;
-    flex-direction: column;
-    overflow: clip;
-  }
-
-  .note-detail-rail {
-    display: flex;
-    align-items: center;
-    gap: var(--space-h-half);
-    min-block-size: var(--control-height);
-    padding-block: var(--space-v-half);
-    padding-inline: var(--space-h);
-    color: var(--color-invert-1);
-    font-size: var(--font-size-base-reading);
-    text-decoration: none;
-
-    & > .icon-wrap {
-      color: var(--color-invert-3);
-    }
-
-    &:focus-visible {
-      outline: var(--ring);
-      outline-offset: -2px;
-    }
-
-    &:active {
-      background-color: light-dark(oklch(0 0 none / 0.04), oklch(1 0 none / 0.06));
-    }
-  }
-
-  .note-detail-rail + .note-detail-rail {
-    border-block-start: var(--border-subtle);
-  }
-
   .note-detail-chevron {
     margin-inline-start: auto;
     color: var(--color-invert-4);
@@ -144,12 +107,6 @@
 
   .note-delete-form {
     display: contents;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .note-detail-rail:hover {
-      background-color: var(--color-2);
-    }
   }
 }
 
