@@ -15,6 +15,7 @@ Rails.application.routes.draw do
   resource :profile, only: %i[ show edit update ]
   resources :favorites, only: :index
   resources :activities, only: :index
+  resource :upcoming, only: :show, controller: "upcoming"
   resource :search, only: :show, controller: "searches" do
     resource :selection, only: :create, module: :searches
   end

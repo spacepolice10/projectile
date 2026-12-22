@@ -18,6 +18,17 @@
     <%= icon "heart" %>
   <% end %>
 
+  <%= link_to upcoming_path,
+        aria: { label: "Upcoming", current: ("page" if current_page?(upcoming_path)) },
+        data: {
+          intent: current_page?(upcoming_path) ? "default" : "secondary",
+          circled: true,
+          workspace_dialog: true,
+          workspace_dialog_label: "Upcoming"
+        } do %>
+    <%= icon "calendar" %>
+  <% end %>
+
   <%= link_to activities_path,
         aria: { label: "Activity", current: ("page" if current_page?(activities_path)) },
         data: { intent: current_page?(activities_path) ? "default" : "secondary", circled: true } do %>
