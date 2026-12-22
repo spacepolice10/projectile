@@ -1,7 +1,6 @@
 @layer components {
   .note-item {
     --_item-surface: light-dark(#f8f6ea, oklch(0.28 0.01 85));
-    --_note-dot: light-dark(oklch(0.45 0.01 85 / 0.16), oklch(0.88 0.01 85 / 0.12));
 
     display: flex;
     align-items: flex-start;
@@ -10,7 +9,11 @@
       oklch(0.82 0.02 85 / 0.14)
     );
     background-color: var(--_item-surface);
-    background-image: radial-gradient(circle, var(--_note-dot) 1px, transparent 1px);
+    background-image: radial-gradient(
+      circle,
+      light-dark(oklch(0.45 0.01 85 / 0.16), oklch(0.88 0.01 85 / 0.12)) 1px,
+      transparent 1px
+    );
     background-size: 1.25rem 1.25rem;
   }
 
