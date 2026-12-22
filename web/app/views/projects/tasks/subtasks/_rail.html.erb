@@ -5,7 +5,7 @@
     <div class="task-actions">
       <% if editable %>
         <%= button_to path, method: :patch, params: { subtask: { completed: !subtask.completed? } },
-              form_class: "task-checkbox-form",
+              form_class: "contents-form",
               class: class_names("task-checkbox", "task-checkbox--completed": subtask.completed?),
               data: { intent: "tertiary", size: "sm", circled: true },
               aria: { label: subtask.completed? ? "Reopen #{subtask.name}" : "Complete #{subtask.name}" } do %>

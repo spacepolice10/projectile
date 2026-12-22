@@ -37,7 +37,7 @@
         <% if current_project_membership.allowed_destroy_record?(@record) %>
           <%= button_to project_note_path(@project, @record),
                 method: :delete,
-                form: { class: "note-delete-form", data: { turbo_confirm: "Delete this note?" } },
+                form: { class: "contents-form", data: { turbo_confirm: "Delete this note?" } },
                 data: { intent: "tertiary", size: "sm", circled: false },
                 aria: { label: "Delete note" } do %>
             <%= icon "trash" %>
