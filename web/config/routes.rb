@@ -12,7 +12,10 @@ Rails.application.routes.draw do
     constraints: { code: /wh_[A-Za-z0-9]+/ }, defaults: { format: :json }
 
   resource :onboarding, only: %i[ show update ]
-  resource :profile, only: %i[ show edit update ]
+  resource :profile, only: %i[ show edit update ] do
+    resource :wallpaper, only: :update, module: :profiles
+  end
+  resources :wallpapers, only: :index
   resources :favorites, only: :index
   resources :activities, only: :index
   resource :search, only: :show, controller: "searches" do

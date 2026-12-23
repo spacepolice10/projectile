@@ -13,7 +13,8 @@ without a session cookie do not need a CSRF token.
 | Access codes | `GET/POST /access_codes`, `DELETE /access_codes/:id`, `GET /access_codes/current` | List, one-time secret (`Cache-Control: no-store`), `204`, or current metadata |
 | Webhooks | `GET/POST /webhooks`, `DELETE /webhooks/:id` | Webhook list, one-time `intake_url` (`Cache-Control: no-store`), or `204` |
 | Incoming webhooks | `POST /webhooks/:code` | Created task or note summary (`201` + `Location`), authenticated by webhook code |
-| Profile | `GET/PATCH /profile` | Current user profile |
+| Profile | `GET/PATCH /profile` | Current user profile, including `wallpaper` and `wallpaper_url` |
+| Wallpapers | `GET /wallpapers`, `PATCH /profile/wallpaper` | Catalog of served background images, or the updated profile after choosing one |
 | Favorites | `GET /favorites` | Current user's favorited tasks, notes, and posts across joined projects, newest favorite first |
 | Activities | `GET /activities` | Reverse-chronological activity feed across joined projects (`action`, `particulars`, `description`, `creator`, `activityable`) |
 | Search | `GET /search?search_term=...`, `POST /search/selection` | Matching tasks, notes, and posts across joined projects (or recent selections when `search_term` is blank), and `204` when recording a selection |
@@ -44,6 +45,11 @@ without a session cookie do not need a CSRF token.
   `body_html` / `note_html`.
 - **Embedded users** expose only `{ id, name, avatar_url }`. `email_address` is
   only included on `GET /profile` and invitation endpoints.
+- **Wallpapers** are served by this app. Catalog items include `id`, `name`,
+  `url`, `thumbnail_url`, `photographer`, `photographer_url`, and `photo_url`.
+  Choose one with `PATCH /profile` `{ "user": { "wallpaper": "spalted-wood" } }`
+  or `PATCH /profile/wallpaper` `{ "wallpaper": "spalted-wood" }`. Unknown ids
+  return `422`.
 - **Errors**:
   - `401 Unauthorized` with `WWW-Authenticate: Bearer` when unauthenticated.
   - `403 Forbidden` when lacking project permission or when onboarding is incomplete.

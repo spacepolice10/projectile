@@ -12,7 +12,7 @@ class ProfilesController < ApplicationController
   end
 
   def update
-    @user.assign_attributes(params.expect(user: [ :name, :avatar ]))
+    @user.assign_attributes(params.expect(user: [ :name, :avatar, :wallpaper ]))
     if @user.save(context: :profile)
       respond_to do |format|
         format.html { redirect_to edit_profile_path, notice: "Profile updated.", status: :see_other }

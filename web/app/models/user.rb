@@ -17,9 +17,15 @@ class User < ApplicationRecord
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
   normalizes :name, with: ->(name) { name.strip }
+  normalizes :wallpaper, with: ->(wallpaper) { wallpaper.presence }
   validates :email_address, format: { with: URI::MailTo::EMAIL_REGEXP }, uniqueness: true, length: { maximum: 254 }
   validates :name, length: { maximum: 240 }
   validates :name, presence: true, on: :profile
+  validates :wallpaper, inclusion: { in: Wallpaper.ids }, allow_nil: true
+
+  def wallpaper_choice
+    Wallpaper.resolve(wallpaper)
+  end
 
   def self.authenticate_by_code(challenge:, code:)
     transaction do

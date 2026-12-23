@@ -1,0 +1,21 @@
+<%= form_with url: profile_wallpaper_path, method: :patch, class: "wallpaper-picker", data: { controller: "wallpaper", surface: "linen", container_size: "sm" } do %>
+  <fieldset>
+    <legend>Background</legend>
+    <div class="wallpaper-picker-options" data-layout="grid">
+      <% Wallpaper.all.each do |wallpaper| %>
+        <div class="wallpaper-option">
+          <label>
+            <%= radio_button_tag :wallpaper, wallpaper.id, current_wallpaper.id == wallpaper.id, data: { action: "change->wallpaper#submit" } %>
+            <%= image_tag wallpaper.thumbnail, alt: "", width: 640, height: 400, loading: "lazy", decoding: "async" %>
+            <span><%= wallpaper.name %></span>
+          </label>
+          <small>
+            Photo by <%= link_to wallpaper.photographer, wallpaper.photographer_url, target: "_blank", rel: "noopener noreferrer" %>
+            on <%= link_to "Unsplash", wallpaper.photo_url, target: "_blank", rel: "noopener noreferrer" %>
+          </small>
+        </div>
+      <% end %>
+    </div>
+    <%= submit_tag "Use selected background", data: { intent: "accent" } %>
+  </fieldset>
+<% end %>
