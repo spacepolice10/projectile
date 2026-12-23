@@ -40,6 +40,11 @@ class WallpaperWorkflowsTest < ActionDispatch::IntegrationTest
     assert_select "link[rel=preload][href*='cutting-mat']", count: 0
     assert_select "link[rel=preload][href*='spalted-wood']", count: 0
 
+    get new_authentication_path
+    assert_response :success
+    assert_select "body[data-wallpaper=?]", "green-blur"
+    assert_select "link[rel=preload][as=image][href*='green-blur']"
+
     patch profile_wallpaper_path, params: { wallpaper: "not-a-wallpaper" }
     assert_response :unprocessable_entity
     assert_equal "green-blur", @user.reload.wallpaper
