@@ -2,19 +2,41 @@
   <fieldset>
     <legend>Background</legend>
     <div class="wallpaper-picker-options" data-layout="grid">
-      <% Wallpaper.all.each do |wallpaper| %>
-        <div class="wallpaper-option">
-          <label>
-            <%= radio_button_tag :wallpaper, wallpaper.id, current_wallpaper.id == wallpaper.id, data: { action: "change->wallpaper#submit" } %>
-            <%= image_tag wallpaper.thumbnail, alt: "", width: 640, height: 400, loading: "lazy", decoding: "async" %>
-            <span><%= wallpaper.name %></span>
-          </label>
-          <small>
-            Photo by <%= link_to wallpaper.photographer, wallpaper.photographer_url, target: "_blank", rel: "noopener noreferrer" %>
-            on <%= link_to "Unsplash", wallpaper.photo_url, target: "_blank", rel: "noopener noreferrer" %>
-          </small>
-        </div>
-      <% end %>
+      <div class="wallpaper-option">
+        <label>
+          <%= radio_button_tag :wallpaper, "cutting-mat", current_wallpaper == "cutting-mat", data: { action: "change->wallpaper#submit" } %>
+          <%= image_tag "wallpapers/cutting-mat-thumb.webp", alt: "", width: 640, height: 400, loading: "lazy", decoding: "async" %>
+          <span>Cutting mat</span>
+        </label>
+        <small>
+          Photo by <%= link_to "Claudio Guglieri", "https://unsplash.com/@claudioguglieri", target: "_blank", rel: "noopener noreferrer" %>
+          on <%= link_to "Unsplash", "https://unsplash.com/photos/dark-blue-abstract-background-with-grid-lines-gb37v81_Ni4", target: "_blank", rel: "noopener noreferrer" %>
+        </small>
+      </div>
+
+      <div class="wallpaper-option">
+        <label>
+          <%= radio_button_tag :wallpaper, "spalted-wood", current_wallpaper == "spalted-wood", data: { action: "change->wallpaper#submit" } %>
+          <%= image_tag "wallpapers/spalted-wood-thumb.webp", alt: "", width: 640, height: 400, loading: "lazy", decoding: "async" %>
+          <span>Spalted wood</span>
+        </label>
+        <small>
+          Photo by <%= link_to "Marina Reich", "https://unsplash.com/@marinareich", target: "_blank", rel: "noopener noreferrer" %>
+          on <%= link_to "Unsplash", "https://unsplash.com/photos/brown-and-black-wooden-surface-HYZLZYJfkIk", target: "_blank", rel: "noopener noreferrer" %>
+        </small>
+      </div>
+
+      <div class="wallpaper-option">
+        <label>
+          <%= radio_button_tag :wallpaper, "green-blur", current_wallpaper == "green-blur", data: { action: "change->wallpaper#submit" } %>
+          <%= image_tag "wallpapers/green-blur-thumb.webp", alt: "", width: 640, height: 400, loading: "lazy", decoding: "async" %>
+          <span>Green blur</span>
+        </label>
+        <small>
+          Photo by <%= link_to "Kunal Patil", "https://unsplash.com/@kunalptll", target: "_blank", rel: "noopener noreferrer" %>
+          on <%= link_to "Unsplash", "https://unsplash.com/photos/a-blurry-photo-of-a-green-background-2hB-jhXLd3c", target: "_blank", rel: "noopener noreferrer" %>
+        </small>
+      </div>
     </div>
     <%= submit_tag "Use selected background", data: { intent: "accent" } %>
   </fieldset>

@@ -15,16 +15,19 @@ class User < ApplicationRecord
   has_many :sent_project_invitations, class_name: "ProjectInvitation", foreign_key: :inviter_id, dependent: :destroy, inverse_of: :inviter
   has_many :joined_projects, through: :project_memberships, source: :project
 
+  WALLPAPERS = %w[ cutting-mat spalted-wood green-blur ].freeze
+  DEFAULT_WALLPAPER = "cutting-mat"
+
   normalizes :email_address, with: ->(e) { e.strip.downcase }
   normalizes :name, with: ->(name) { name.strip }
   normalizes :wallpaper, with: ->(wallpaper) { wallpaper.presence }
   validates :email_address, format: { with: URI::MailTo::EMAIL_REGEXP }, uniqueness: true, length: { maximum: 254 }
   validates :name, length: { maximum: 240 }
   validates :name, presence: true, on: :profile
-  validates :wallpaper, inclusion: { in: Wallpaper.ids }, allow_nil: true
+  validates :wallpaper, inclusion: { in: WALLPAPERS }, allow_nil: true
 
-  def wallpaper_choice
-    Wallpaper.resolve(wallpaper)
+  def wallpaper_id
+    WALLPAPERS.include?(wallpaper) ? wallpaper : DEFAULT_WALLPAPER
   end
 
   def self.authenticate_by_code(challenge:, code:)

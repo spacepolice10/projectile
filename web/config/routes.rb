@@ -15,7 +15,6 @@ Rails.application.routes.draw do
   resource :profile, only: %i[ show edit update ] do
     resource :wallpaper, only: :update, module: :profiles
   end
-  resources :wallpapers, only: :index
   resources :favorites, only: :index
   resources :activities, only: :index
   resource :search, only: :show, controller: "searches" do

@@ -8,6 +8,11 @@
     background-image: url("wallpapers/spalted-wood.webp");
     background-color: light-dark(oklch(0.72 0.06 70), oklch(0.32 0.04 70));
   }
+
+  html:has(> body[data-wallpaper="green-blur"]) {
+    background-image: url("wallpapers/green-blur.webp");
+    background-color: light-dark(oklch(0.42 0.06 170), oklch(0.24 0.04 170));
+  }
 }
 
 @layer components {
