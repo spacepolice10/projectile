@@ -92,6 +92,12 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
+    @keyframes next-page-spin {
+      to {
+        rotate: 1turn;
+      }
+    }
+
     @keyframes slide-from-bottom {
       from {
         opacity: 0;

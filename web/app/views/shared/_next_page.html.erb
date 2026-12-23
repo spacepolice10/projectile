@@ -1,7 +1,10 @@
 <% if page.before_last? %>
-  <div id="<%= list_id %>-next-page">
-    <%= link_to "Load more…", next_path.call(page.next_param), rel: "next",
+  <div id="<%= list_id %>-next-page" class="next-page">
+    <%= link_to next_path.call(page.next_param), rel: "next",
           data: { controller: "pagination", action: "click->pagination#stopObserving",
-                  turbo_stream: true, intent: "secondary", size: "sm" } %>
+                  turbo_stream: true } do %>
+      <%= icon "loader-2" %>
+      <span class="visually-hidden">Load more…</span>
+    <% end %>
   </div>
 <% end %>
