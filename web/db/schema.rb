@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_070500) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_181500) do
   create_table "access_codes", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "code_digest", null: false
@@ -248,6 +248,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_070500) do
     t.datetime "updated_at", null: false
     t.string "name"
     t.datetime "onboarding_finished_at"
+    t.string "wallpaper"
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 

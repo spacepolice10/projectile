@@ -1,0 +1,113 @@
+@layer base {
+  html:has(> body[data-wallpaper="cutting-mat"]) {
+    background-image: url("wallpapers/cutting-mat.webp");
+    background-color: light-dark(oklch(0.28 0.06 250), oklch(0.22 0.05 250));
+  }
+
+  html:has(> body[data-wallpaper="spalted-wood"]) {
+    background-image: url("wallpapers/spalted-wood.webp");
+    background-color: light-dark(oklch(0.72 0.06 70), oklch(0.32 0.04 70));
+  }
+
+  html:has(> body[data-wallpaper="green-blur"]) {
+    background-image: url("wallpapers/green-blur.webp");
+    background-color: light-dark(oklch(0.42 0.06 170), oklch(0.24 0.04 170));
+  }
+}
+
+@layer components {
+  .wallpaper-picker,
+  .wallpaper-picker fieldset {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-v);
+    min-inline-size: 0;
+  }
+
+  .wallpaper-picker fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .wallpaper-picker legend {
+    padding: 0;
+    font-weight: var(--font-weight-medium);
+    color: var(--color-invert-2);
+  }
+
+  .wallpaper-picker-options {
+    --grid-min-inline: 12rem;
+  }
+
+  .wallpaper-option {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-v-half);
+    min-inline-size: 0;
+  }
+
+  .wallpaper-option label {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-v-half);
+    overflow: clip;
+    border: var(--border-subtle);
+    border-radius: var(--radius-lg);
+    background: var(--color-1);
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    color: var(--color-invert-1);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .wallpaper-option img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    background-color: var(--color-2);
+  }
+
+  .wallpaper-option label span {
+    padding-inline: var(--space-h-half);
+    padding-block-end: var(--space-v-half);
+  }
+
+  .wallpaper-option input[type="radio"] {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .wallpaper-option:has(input:checked) label {
+    border-color: var(--color-accent-1);
+    box-shadow: 0 0 0 2px var(--color-accent-1);
+  }
+
+  .wallpaper-option label:focus-within {
+    outline: var(--ring);
+    outline-offset: var(--ring-offset);
+  }
+
+  .wallpaper-option:active label {
+    opacity: var(--opacity-half);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .wallpaper-option label:hover {
+      border-color: color-mix(in oklch, var(--color-accent-1) 55%, var(--color-invert-4));
+    }
+  }
+
+  .wallpaper-option small,
+  .wallpaper-option small a {
+    color: var(--color-invert-3);
+    font-weight: var(--font-weight-regular);
+  }
+}

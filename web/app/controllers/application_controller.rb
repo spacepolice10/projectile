@@ -10,5 +10,6 @@ class ApplicationController < ActionController::Base
   stale_when_importmap_changes
 
   etag { Current.user&.id }
+  etag { Current.user&.wallpaper_id }
   etag { request.variant.to_a }
 end

@@ -112,5 +112,6 @@ permission to create records is revoked.
 | `/authentication`, `/authentication/confirmation`, `/onboarding` | Registration and onboarding are web-only; generate an access code in the web UI for CLI/TUI/agent use. |
 | `/composer/task`, `/composer/note`, `/composer/post` | HTML quick-add forms. Submit to `POST /tasks`, `POST /notes`, or `POST /posts` from JSON clients instead. |
 | `*/new`, `*/edit` | HTML form screens. Use the corresponding JSON read or write route. |
+| `PATCH /profile/wallpaper` | Browser wallpaper picker. |
 | `/users/:id/avatar`, `/projects/:id/avatar` | Image/SVG assets referenced by `avatar_url` in JSON payloads. |
 | `/up` | Health check endpoint. |

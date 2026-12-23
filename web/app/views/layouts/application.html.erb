@@ -9,6 +9,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
+    <%= tag.link rel: "preload", as: "image", href: image_path("wallpapers/#{current_wallpaper}.webp"), type: "image/webp" %>
 
     <%= yield :head %>
 
@@ -28,7 +29,7 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body data-controller="timezone-cookie back-navigation" data-action="click->back-navigation#go">
+  <body data-wallpaper="<%= current_wallpaper %>" data-controller="timezone-cookie back-navigation" data-action="click->back-navigation#go">
     <%= render "shared/toasts_host" %>
     <%= render "shared/composer_dialog" if authenticated? %>
     <% if authenticated? && (controller_path.in?(%w[ projects favorites activities searches ]) || controller_path.start_with?("projects/")) %>
