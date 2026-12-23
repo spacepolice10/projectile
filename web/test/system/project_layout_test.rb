@@ -85,6 +85,47 @@ class ProjectLayoutTest < ActionDispatch::SystemTestCase
     page.current_window.resize_to(1200, 900)
   end
 
+  test "project rail links stay mounted while sidebar navigation updates the current page" do
+    owner = users(:one)
+    project = owner.projects.create!(name: "Workspace")
+    other_project = owner.projects.create!(name: "Harbor")
+    page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [ { name: "prefers-reduced-motion", value: "reduce" } ])
+    visit new_authentication_path
+    cookie_jar = ActionDispatch::TestRequest.create.cookie_jar
+    cookie_jar.signed[:session_id] = owner.sessions.create!.id
+    page.driver.browser.manage.add_cookie(name: "session_id", value: cookie_jar[:session_id])
+    visit project_dashboard_path(project)
+
+    page.execute_script("window.__navMarker = 'same-document'")
+    page.execute_script(<<~JS)
+      document.querySelector(".project-rail a[aria-label='Workspace']").morphProbe = "workspace"
+      document.querySelector(".project-rail a[aria-label='Harbor']").morphProbe = "harbor"
+    JS
+
+    within(".project-navigation") { click_link "Tasks" }
+    assert_selector ".project-content", text: "No tasks in Inbox."
+    assert_selector "nav[aria-label='Project'] a[aria-current='page']", text: "Tasks"
+    assert_equal "same-document", page.evaluate_script("window.__navMarker")
+    assert_equal "workspace", page.evaluate_script("document.querySelector(\".project-rail a[aria-label='Workspace']\").morphProbe")
+    assert_equal "harbor", page.evaluate_script("document.querySelector(\".project-rail a[aria-label='Harbor']\").morphProbe")
+
+    within(".project-rail") { find("a[aria-label='Harbor']").click }
+    assert_selector ".project-navigation strong", text: "Harbor"
+    assert_selector ".project-rail a[aria-label='Harbor'][aria-current='true']"
+    assert_selector ".project-rail a[aria-label='Workspace']:not([aria-current])"
+    assert_equal "same-document", page.evaluate_script("window.__navMarker")
+    assert_equal "workspace", page.evaluate_script("document.querySelector(\".project-rail a[aria-label='Workspace']\").morphProbe")
+    assert_equal "harbor", page.evaluate_script("document.querySelector(\".project-rail a[aria-label='Harbor']\").morphProbe")
+
+    page.go_back
+    assert_selector ".project-navigation strong", text: "Workspace"
+    assert_selector ".project-content", text: "No tasks in Inbox."
+    assert_selector ".project-rail a[aria-label='Workspace'][aria-current='true']"
+    assert_equal "same-document", page.evaluate_script("window.__navMarker")
+    assert_equal "workspace", page.evaluate_script("document.querySelector(\".project-rail a[aria-label='Workspace']\").morphProbe")
+    assert_equal "harbor", page.evaluate_script("document.querySelector(\".project-rail a[aria-label='Harbor']\").morphProbe")
+  end
+
   private
     def assert_contained_dialog
       bounds = page.evaluate_script(<<~JS)

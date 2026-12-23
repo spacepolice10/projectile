@@ -124,7 +124,7 @@ class Projects::TasksController < ApplicationController
       end
       raise ActiveRecord::Rollback unless @task.update(attributes)
       if @task.saved_change_to_completed? && @task.completed? && @task.repeat.present?
-        @spawned_record = @task.spawn_next_occurrence!
+        @spawned_record = @task.create_next_occurrence!
       end
       true
     end

@@ -18,6 +18,7 @@
   .project-layout {
     display: grid;
     grid-template-columns: var(--sidebar-size) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
     align-items: stretch;
     gap: var(--space-h);
     flex: 1;
@@ -35,6 +36,7 @@
     display: grid;
     grid-template-columns: max-content minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr) auto;
+    min-block-size: 0;
     block-size: calc(100% - var(--space-v-4));
   }
 
@@ -66,6 +68,7 @@
     padding-inline: var(--space-h-half);
     background-color: var(--color-2);
     border-inline-end: var(--border-subtle);
+    min-block-size: 0;
     overflow: auto;
     overscroll-behavior: none;
 
@@ -126,6 +129,7 @@
     grid-column: 2;
     grid-row: 2 / -1;
     min-inline-size: 0;
+    min-block-size: 0;
     padding-block-end: calc(var(--control-height) + var(--space-v-4));
     overflow: auto;
     overscroll-behavior: none;

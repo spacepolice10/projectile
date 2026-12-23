@@ -14,7 +14,7 @@ class Task < ApplicationRecord
     Task::RepeatRule.parse(repeat_rule)
   end
 
-  def spawn_next_occurrence!
+  def create_next_occurrence!
     rule = repeat
     return nil unless rule
 

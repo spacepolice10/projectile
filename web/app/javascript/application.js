@@ -3,13 +3,15 @@ import "@hotwired/turbo-rails"
 import "controllers"
 import "lexxy"
 
-const appendStream = Turbo.StreamActions.append
-Turbo.StreamActions.append = function() {
-  const incoming = this.templateContent.firstElementChild
-  if (incoming?.id && document.getElementById(incoming.id)) return
-
-  appendStream.call(this)
-}
+document.addEventListener("turbo:before-render", (event) => {
+  event.detail.render = (currentBody, newBody) =>
+    new Promise((resolve) => {
+      setTimeout(() => {
+        Turbo.morphBodyElements(currentBody, newBody)
+        resolve()
+      }, 0)
+    })
+})
 
 customElements.whenDefined("lexxy-toolbar").then((Toolbar) => {
   Toolbar.prototype.requestOverflowRefresh = () => {}
