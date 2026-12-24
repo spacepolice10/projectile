@@ -9,47 +9,49 @@
   <h1><%= heading %></h1>
 </header>
 
-<%= form_with model: project, data: { container_size: "sm", layout: "column", gapped: "md", surface: "linen" } do |form| %>
-  <% if project.errors.any? %>
-    <ul role="alert">
-      <% project.errors.full_messages.each do |message| %>
-        <li><%= message %></li>
-      <% end %>
-    </ul>
-  <% end %>
-
-  <div data-layout="column" data-gapped="sm">
-    <% if project.personal? %>
-      <div data-layout="flex" data-gapped="sm">
-        <%= avatar project, size: 64, fresh: true %>
-
-        <div data-layout="column" data-gapped="none">
-          <strong><%= project.name %></strong>
-          <small>Name and photo come from your <%= link_to "profile", edit_profile_path %>.</small>
-        </div>
-      </div>
-    <% else %>
-      <%= render "shared/uploadable",
-            form: form,
-            record: project,
-            remove_path: (project_avatar_path(project) if project.persisted?) %>
-
-      <%= form.label :name, "Project name" %>
-      <%= form.text_field :name, required: true, autofocus: true, placeholder: "Project name" %>
+<div class="workspace">
+  <%= form_with model: project, data: { layout: "column", gapped: "md", surface: "linen" } do |form| %>
+    <% if project.errors.any? %>
+      <ul role="alert">
+        <% project.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
     <% end %>
 
-    <%= form.label :description, "Short description" %>
-    <%= form.text_area :description, rows: 2, placeholder: "What this project is for" %>
-  </div>
+    <div data-layout="column" data-gapped="sm">
+      <% if project.personal? %>
+        <div data-layout="flex" data-gapped="sm">
+          <%= avatar project, size: 64, fresh: true %>
 
-  <div data-layout="column" data-gapped="sm">
-    <label>
-      Make this project private
-      <%= form.check_box :visibility, { role: "switch", aria: { describedby: "project-visibility-hint" } }, "private", "public" %>
-    </label>
+          <div data-layout="column" data-gapped="none">
+            <strong><%= project.name %></strong>
+            <small>Name and photo come from your <%= link_to "profile", edit_profile_path, data: { turbo_frame: "_top", turbo_prefetch: false, workspace_dialog: true, workspace_dialog_label: "Profile" } %>.</small>
+          </div>
+        </div>
+      <% else %>
+        <%= render "shared/uploadable",
+              form: form,
+              record: project,
+              remove_path: (project_avatar_path(project) if project.persisted?) %>
 
-    <small id="project-visibility-hint">Only members can find and open it. Someone who already follows it keeps access until they leave.</small>
-  </div>
+        <%= form.label :name, "Project name" %>
+        <%= form.text_field :name, required: true, autofocus: true, placeholder: "Project name" %>
+      <% end %>
 
-  <%= form.submit submit_text, data: { intent: "accent", width: "full" } %>
-<% end %>
+      <%= form.label :description, "Short description" %>
+      <%= form.text_area :description, rows: 2, placeholder: "What this project is for" %>
+    </div>
+
+    <div data-layout="column" data-gapped="sm">
+      <label>
+        Make this project private
+        <%= form.check_box :visibility, { role: "switch", aria: { describedby: "project-visibility-hint" } }, "private", "public" %>
+      </label>
+
+      <small id="project-visibility-hint">Only members can find and open it. Someone who already follows it keeps access until they leave.</small>
+    </div>
+
+    <%= form.submit submit_text, data: { intent: "accent", width: "full" } %>
+  <% end %>
+</div>

@@ -1,22 +1,37 @@
-<%= form_with model: Post.new,
-              url: project_posts_path(project),
-              class: "post-composer inline-composer",
-              data: {
-                controller: "post-composer",
-                action: "turbo:submit-end->post-composer#reset"
-              } do |form| %>
-  <span class="task-composer-icon" aria-hidden="true"><%= icon "message" %></span>
-  <%= form.rich_text_area :body,
-        toolbar: false,
-        attachments: false,
-        "single-line": true,
-        placeholder: "Share an update…",
-        aria: { label: "Write a post" },
-        data: {
-          post_composer_target: "editor",
-          action: "keydown->post-composer#submitOnEnter"
-        } %>
-  <%= form.button type: :submit, data: { intent: "accent", size: "sm", circled: false }, aria: { label: "Send post" } do %>
-    <%= icon "arrow-right" %>
+<% composer = local_assigns.fetch(:composer, false) %>
+<%= form_with model: local_assigns.fetch(:post) { Post.new },
+      url: composer ? posts_path : project_posts_path(project),
+      class: composer ? "composer-task-form" : "post-composer inline-composer",
+      data: {
+        controller: "post-composer",
+        action: "turbo:submit-end->post-composer#reset",
+        composer_close_on_submit: ("true" if composer)
+      } do |form| %>
+  <%= hidden_field_tag :composer, "1" if composer %>
+  <% input = capture do %>
+    <span class="task-composer-icon" aria-hidden="true"><%= icon "message" %></span>
+    <%= form.rich_text_area :body,
+          toolbar: false,
+          attachments: false,
+          "single-line": true,
+          autofocus: composer,
+          placeholder: "Share an update…",
+          aria: { label: "Write a post" },
+          data: {
+            post_composer_target: "editor",
+            action: "keydown->post-composer#submitOnEnter"
+          } %>
+  <% end %>
+  <% if composer %>
+    <div class="post-composer"><%= input %></div>
+    <footer class="composer-footer">
+      <%= render "composer/project_picker", projects: projects, selected_project: selected_project, id: "composer_post_project_id" %>
+      <%= form.submit "Create post", data: { intent: "accent", size: "sm", circled: true } %>
+    </footer>
+  <% else %>
+    <%= input %>
+    <%= form.button type: :submit, data: { intent: "accent", size: "sm", circled: false }, aria: { label: "Send post" } do %>
+      <%= icon "arrow-right" %>
+    <% end %>
   <% end %>
 <% end %>

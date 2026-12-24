@@ -1,5 +1,9 @@
-<% content_for(:title, "Edit task · #{@project.name} · Projectile") %>
+<% if turbo_frame_request_id == dom_id(@record, :detail_rail) %>
+  <%= render "projects/tasks/detail_header", project: @project, record: @record, editing: true %>
+<% else %>
+  <% content_for(:title, "Edit task · #{@project.name} · Projectile") %>
 
-<main>
-  <%= render "form", project: @project, record: @record, task: @task %>
-</main>
+  <main>
+    <%= render "form", project: @project, record: @record, task: @task %>
+  </main>
+<% end %>

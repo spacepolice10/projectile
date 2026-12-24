@@ -41,10 +41,8 @@
     --ring-offset: 2px;
 
     /* Backgrounds */
-    --background-linen-cloth:
-      url("linen-cloth.webp") 0 0 / 128px 128px repeat,
-      light-dark(oklch(0.965 0.005 80), oklch(0.24 0.007 82));
-    --background-surface-gradient: linear-gradient(180deg, oklch(1 0 none / 0.12), transparent);
+    --background-linen-cloth: light-dark(oklch(0.965 0.005 80), oklch(0.24 0.007 82));
+    --background-surface-gradient: linear-gradient(180deg, oklch(1 0 none / 0.06), transparent);
 
     /* Spacing — derived from vertical (block) and horizontal (inline) base units */
     --space-v: 1ch;
@@ -74,16 +72,16 @@
 
     /* Controls */
     --coarse-target: 2.75rem;
-    --control-height: 2.5rem;
+    --control-height: 2.125rem;
     --mobile-tabbar-offset: calc(var(--control-height) + var(--space-v-3) + env(safe-area-inset-bottom, 0px));
 
     /* Borders */
-    --border-subtle: 1px solid color-mix(in oklch, var(--color-invert-4) 18%, transparent);
-    --border-strong: 1px solid color-mix(in oklch, var(--color-invert-2) 45%, transparent);
+    --border-subtle: 1px solid color-mix(in oklch, var(--color-invert-4) 16%, transparent);
+    --border-strong: 1px solid color-mix(in oklch, var(--color-invert-2) 38%, transparent);
 
     /* Shadows */
-    --shadow-sm: 0 1px 2px 0 light-dark(oklch(0.18 0.012 280 / 0.025), oklch(0 0 none / 0.07));
-    --shadow-inset: inset 0 1px 2px light-dark(oklch(0.18 0.012 280 / 0.075), oklch(0 0 none / 0.1875));
+    --shadow-sm: 0 1px 2px 0 light-dark(oklch(0.18 0.012 280 / 0.02), oklch(0 0 none / 0.06));
+    --shadow-inset: inset 0 1px 1px light-dark(oklch(0.18 0.012 280 / 0.035), oklch(0 0 none / 0.1));
     --shadow-lg:
       0 4px 6px -2px light-dark(oklch(0.18 0.012 280 / 0.05), oklch(0 0 none / 0.125)),
       0 10px 15px -3px light-dark(oklch(0.18 0.012 280 / 0.08), oklch(0 0 none / 0.2));

@@ -1,14 +1,8 @@
 <% content_for(:title, "Edit profile · Projectile") %>
+<% in_dialog = turbo_frame_request_id == "workspace_dialog_frame" %>
 
-<main data-layout="column" data-gapped="lg">
-  <header class="page-header">
-    <%= link_to root_path, data: { intent: "tertiary", circled: true }, aria: { label: "Back to projects" } do %>
-      <%= icon "arrow-left" %>
-    <% end %>
-    <h1>Edit profile</h1>
-  </header>
-
-  <%= form_with model: @user, url: profile_path, data: { container_size: "sm", layout: "column", gapped: "md", surface: "linen" } do |form| %>
+<% profile_body = capture do %>
+  <%= form_with model: @user, url: profile_path, data: { container_size: ("sm" unless in_dialog), layout: "column", gapped: "md", surface: "linen" } do |form| %>
     <% if @user.errors.any? %>
       <ul role="alert">
         <% @user.errors.full_messages.each do |message| %>
@@ -30,5 +24,28 @@
     <%= form.submit "Save profile", data: { intent: "accent", width: "full" } %>
   <% end %>
 
-  <%= render "wallpapers/picker" %>
-</main>
+  <%= render "wallpapers/picker", in_dialog: in_dialog %>
+<% end %>
+
+<% if in_dialog %>
+  <%= turbo_frame_tag "workspace_dialog_frame" do %>
+    <article data-layout="column" data-gapped="md">
+      <header class="workspace-dialog-header">
+        <h2>Edit profile</h2>
+      </header>
+
+      <%= profile_body %>
+    </article>
+  <% end %>
+<% else %>
+  <main data-layout="column" data-gapped="lg">
+    <header class="page-header">
+      <%= link_to root_path, data: { intent: "tertiary", circled: true }, aria: { label: "Back to projects" } do %>
+        <%= icon "arrow-left" %>
+      <% end %>
+      <h1>Edit profile</h1>
+    </header>
+
+    <%= profile_body %>
+  </main>
+<% end %>

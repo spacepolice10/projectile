@@ -9,45 +9,47 @@
   <h1><%= heading %></h1>
 </header>
 
-<%= form_with model: task,
-      url: record.persisted? ? project_task_path(project, record) : tasks_path,
-      method: record.persisted? ? :patch : :post,
-      data: { container_size: "sm", layout: "column", gapped: "md", surface: "linen", turbo: (false unless record.persisted?) } do |form| %>
-  <% errors = (record.errors.full_messages + task.errors.full_messages).uniq %>
-  <% if errors.any? %>
-    <ul role="alert">
-      <% errors.each do |message| %>
-        <li><%= message %></li>
+<div class="workspace">
+  <%= form_with model: task,
+        url: record.persisted? ? project_task_path(project, record) : tasks_path,
+        method: record.persisted? ? :patch : :post,
+        data: { layout: "column", gapped: "md", surface: "linen", turbo: (false unless record.persisted?) } do |form| %>
+    <% errors = (record.errors.full_messages + task.errors.full_messages).uniq %>
+    <% if errors.any? %>
+      <ul role="alert">
+        <% errors.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    <% end %>
+
+    <div data-layout="column" data-gapped="sm">
+      <% unless record.persisted? %>
+        <% if local_assigns[:composer] %>
+          <%= hidden_field_tag :composer, "1" %>
+          <%= label_tag :project_id, "Project" %>
+          <%= select_tag :project_id, options_from_collection_for_select(projects, :id, :name, project&.id), required: true %>
+        <% else %>
+          <%= hidden_field_tag :project_id, project.id %>
+        <% end %>
       <% end %>
-    </ul>
+
+      <%= form.label :body, "Task" %>
+      <%= form.rich_text_area :body, toolbar: false, attachments: false %>
+
+      <%= render "projects/tasks/details_fields", form: form %>
+
+      <% if @lists&.any? %>
+        <%= label_tag :task_list_id, "List" %>
+        <%= select_tag "task[list_id]", options_from_collection_for_select(@lists, :id, :name, record.list_id), include_blank: "No list", id: "task_list_id" %>
+      <% end %>
+
+      <label>
+        <%= form.check_box :completed %>
+        Completed
+      </label>
+    </div>
+
+    <%= form.submit submit_label, data: { intent: "accent", width: "full" } %>
   <% end %>
-
-  <div data-layout="column" data-gapped="sm">
-    <% unless record.persisted? %>
-      <% if local_assigns[:composer] %>
-        <%= hidden_field_tag :composer, "1" %>
-        <%= label_tag :project_id, "Project" %>
-        <%= select_tag :project_id, options_from_collection_for_select(projects, :id, :name, project&.id), required: true %>
-      <% else %>
-        <%= hidden_field_tag :project_id, project.id %>
-      <% end %>
-    <% end %>
-
-    <%= form.label :body, "Task" %>
-    <%= form.rich_text_area :body, toolbar: false, attachments: false %>
-
-    <%= render "projects/tasks/details_fields", form: form %>
-
-    <% if @lists&.any? %>
-      <%= label_tag :task_list_id, "List" %>
-      <%= select_tag "task[list_id]", options_from_collection_for_select(@lists, :id, :name, record.list_id), include_blank: "No list", id: "task_list_id" %>
-    <% end %>
-
-    <label>
-      <%= form.check_box :completed %>
-      Completed
-    </label>
-  </div>
-
-  <%= form.submit submit_label, data: { intent: "accent", width: "full" } %>
-<% end %>
+</div>

@@ -45,5 +45,11 @@
   <% end %>
 
   <%= render "projects/notes/editor", form: form, field: :body %>
-  <%= render "shared/auto_save_status" if record.persisted? %>
+  <% if record.persisted? %>
+    <%= render "shared/auto_save_status" %>
+  <% else %>
+    <div class="note-form-footer">
+      <%= form.submit submit_label, data: { intent: "accent", size: "sm" } %>
+    </div>
+  <% end %>
 <% end %>

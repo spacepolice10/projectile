@@ -5,21 +5,23 @@
   <h1>Invite someone</h1>
 </header>
 
-<%= form_with model: invitation, url: project_invitations_path(project), data: { container_size: "sm", layout: "column", gapped: "md", surface: "linen" } do |form| %>
-  <% if invitation.errors.any? %>
-    <ul role="alert">
-      <% invitation.errors.full_messages.each do |message| %>
-        <li><%= message %></li>
-      <% end %>
-    </ul>
+<div class="workspace">
+  <%= form_with model: invitation, url: project_invitations_path(project), data: { layout: "column", gapped: "md", surface: "linen" } do |form| %>
+    <% if invitation.errors.any? %>
+      <ul role="alert">
+        <% invitation.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    <% end %>
+
+    <div data-layout="column" data-gapped="sm">
+      <%= form.label :email_address, "Email" %>
+      <%= form.email_field :email_address, required: true, autofocus: true, placeholder: "name@example.com" %>
+      <%= form.label :role, "Role" %>
+      <%= form.select :role, ProjectMembership::ASSIGNABLE_ROLE_LIST.map { |role| [ role.humanize, role ] } %>
+    </div>
+
+    <%= form.submit "Send invitation", data: { intent: "accent", width: "full" } %>
   <% end %>
-
-  <div data-layout="column" data-gapped="sm">
-    <%= form.label :email_address, "Email" %>
-    <%= form.email_field :email_address, required: true, autofocus: true, placeholder: "name@example.com" %>
-    <%= form.label :role, "Role" %>
-    <%= form.select :role, ProjectMembership::ASSIGNABLE_ROLE_LIST.map { |role| [ role.humanize, role ] } %>
-  </div>
-
-  <%= form.submit "Send invitation", data: { intent: "accent", width: "full" } %>
-<% end %>
+</div>

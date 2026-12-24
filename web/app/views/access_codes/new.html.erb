@@ -1,19 +1,49 @@
 <% content_for(:title, "Create an access code · Projectile") %>
+<% in_dialog = turbo_frame_request_id == "workspace_dialog_frame" %>
 
-<main data-layout="column" data-gapped="lg">
-  <header class="page-header">
-    <%= link_to access_codes_path, data: { intent: "tertiary", circled: true }, aria: { label: "Back to access codes" } do %>
-      <%= icon "arrow-left" %>
+<% form_markup = capture do %>
+  <%= form_with model: @access_code, data: { container_size: ("sm" unless in_dialog), layout: "column", gapped: "md", surface: "linen", turbo_frame: ("workspace_dialog_frame" if in_dialog) } do |form| %>
+    <% if @access_code.errors.any? %>
+      <ul role="alert">
+        <% @access_code.errors.full_messages.each do |error| %>
+          <li><%= error %></li>
+        <% end %>
+      </ul>
     <% end %>
-    <h1>Create an access code</h1>
-  </header>
 
-  <%= form_with model: @access_code, data: { container_size: "sm", layout: "column", gapped: "md", surface: "linen" } do |form| %>
-    <%= form.label :description, "Description" %>
-    <%= form.text_field :description, maxlength: 255 %>
-    <% @access_code.errors.full_messages.each do |error| %>
-      <p role="alert"><%= error %></p>
-    <% end %>
-    <%= form.submit "Create access code" %>
+    <div data-layout="column" data-gapped="sm">
+      <%= form.label :description, "Description" %>
+      <%= form.text_field :description, maxlength: 255, autofocus: true, placeholder: "e.g. CLI on laptop" %>
+    </div>
+
+    <%= form.submit "Create access code", data: { intent: "accent", width: "full" } %>
   <% end %>
-</main>
+<% end %>
+
+<% if in_dialog %>
+  <%= turbo_frame_tag "workspace_dialog_frame" do %>
+    <article data-layout="column" data-gapped="md">
+      <header class="workspace-dialog-header">
+        <div class="workspace-dialog-header-leading">
+          <%= link_to access_codes_path, data: { intent: "tertiary", size: "sm", circled: true, turbo_frame: "workspace_dialog_frame" }, aria: { label: "Back to access codes" } do %>
+            <%= icon "arrow-left" %>
+          <% end %>
+          <h2>Create an access code</h2>
+        </div>
+      </header>
+
+      <%= form_markup %>
+    </article>
+  <% end %>
+<% else %>
+  <main data-layout="column" data-gapped="lg">
+    <header class="page-header">
+      <%= link_to access_codes_path, data: { intent: "tertiary", circled: true }, aria: { label: "Back to access codes" } do %>
+        <%= icon "arrow-left" %>
+      <% end %>
+      <h1>Create an access code</h1>
+    </header>
+
+    <%= form_markup %>
+  </main>
+<% end %>

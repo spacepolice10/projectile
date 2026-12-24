@@ -20,11 +20,11 @@
   .note-card {
     display: flex;
     flex-direction: column;
-    gap: var(--space-v-half);
+    gap: 0.25rem;
     flex: 1;
     min-inline-size: 0;
-    padding-block: var(--space-v-2);
-    padding-inline: var(--space-h);
+    padding-block: var(--space-v);
+    padding-inline: 0.5rem 0.75rem;
     color: var(--color-invert-1);
     text-decoration: none;
 
@@ -62,43 +62,21 @@
   .note-card-favorite {
     display: inline-flex;
     flex: none;
-    padding-block-start: calc(var(--space-v-2) - 0.25rem);
-    padding-inline-end: var(--space-h-half);
+    padding-block-start: 0.35rem;
+    padding-inline-start: 0.375rem;
 
     & > turbo-frame {
       display: inline-flex;
     }
   }
 
-  .note-detail-chevron {
-    margin-inline-start: auto;
-    color: var(--color-invert-4);
-  }
-
-  .note-detail-footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-h-half);
-
-    & > small {
-      color: var(--color-invert-3);
-      font-size: var(--font-size-xs);
-    }
-  }
-
-  .note-detail-footer-actions {
+  .note-card-discussion {
     display: inline-flex;
-    align-items: center;
-    gap: var(--space-h-half);
-
-    & > turbo-frame {
-      display: inline-flex;
-    }
+    flex: none;
+    padding-block-start: 0.35rem;
+    padding-inline-end: 0.375rem;
   }
-}
-
-:is(#note-form, #composer-note-form, .task-note-form, .note-detail-body) {
+  :is(#note-form, .note-composer, .task-note-form, .note-detail-body) {
   --_note-paper: light-dark(#f8f6ea, oklch(0.28 0.01 85));
   --_note-paper-border: light-dark(
     oklch(0.48 0.02 85 / 0.2),
@@ -138,15 +116,14 @@
   border-radius: var(--radius-lg);
   background-color: var(--_note-paper);
   box-shadow:
-    inset 0 1px 0 0 light-dark(oklch(1 0 none / 0.85), oklch(1 0 none / 0.08)),
-    inset 0 -1px 0 0 light-dark(oklch(0.45 0.01 85 / 0.08), oklch(0 0 none / 0.3)),
-    0 1px 2px 0 light-dark(oklch(0.28 0.01 85 / 0.06), oklch(0 0 none / 0.25)),
-    0 12px 28px -12px light-dark(oklch(0.28 0.01 85 / 0.14), oklch(0 0 none / 0.45));
+    inset 0 1px 0 0 light-dark(oklch(1 0 none / 0.4), oklch(1 0 none / 0.04)),
+    0 1px 2px 0 light-dark(oklch(0.28 0.01 85 / 0.04), oklch(0 0 none / 0.18)),
+    0 8px 20px -12px light-dark(oklch(0.28 0.01 85 / 0.1), oklch(0 0 none / 0.35));
 }
 
 .note-detail-body {
-  padding-block: var(--space-v-3);
-  padding-inline: var(--space-h-2);
+  padding-block: var(--space-v);
+  padding-inline: 0.875rem;
   line-height: var(--line-height-body);
   overflow-wrap: anywhere;
 
@@ -155,57 +132,54 @@
   }
 }
 
-#composer-note-form {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-block-size: 0;
-  max-block-size: 100%;
-  inline-size: 100%;
-
-  & .composer-note-footer {
+  .note-detail #note-form {
     flex: none;
+    inline-size: 100%;
+    margin-inline: 0;
+  }
+
+  .note-composer {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-block-size: 0;
+    max-block-size: 100%;
+    inline-size: 100%;
+
+    & .composer-note-footer {
+      flex: none;
+      padding-block: var(--space-v-half);
+      padding-inline: var(--space-h);
+      border-block-start: 1px solid var(--_note-paper-divider);
+      background-color: var(--_note-paper-bar);
+
+      & > input[type="submit"] {
+        margin-inline-start: auto;
+      }
+    }
+
+    & select.composer-project-select {
+      border-color: var(--_note-paper-border);
+      background-color: light-dark(oklch(1 0 none / 0.55), oklch(0 0 none / 0.16));
+    }
+  }
+
+  .auto-save-status {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-h-half);
     padding-block: var(--space-v-half);
     padding-inline: var(--space-h);
     border-block-start: 1px solid var(--_note-paper-divider);
     background-color: var(--_note-paper-bar);
-  }
 
-  & select.composer-project-select {
-    border-color: var(--_note-paper-border);
-    background-color: light-dark(oklch(1 0 none / 0.55), oklch(0 0 none / 0.16));
+    & > small {
+      color: var(--color-invert-3);
+      font-size: var(--font-size-2xs);
+      line-height: 1;
+    }
   }
-
-  & lexxy-editor.note-editor {
-    --lexxy-editor-rows: 8lh;
-    min-block-size: 0;
-    overflow: hidden;
-  }
-}
-
-.auto-save-status {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--space-h-half);
-  padding-block: var(--space-v-half);
-  padding-inline: var(--space-h);
-  border-block-start: 1px solid var(--_note-paper-divider);
-  background-color: var(--_note-paper-bar);
-
-  & > small {
-    color: var(--color-invert-3);
-    font-size: var(--font-size-2xs);
-    line-height: 1;
-  }
-}
-
-.task-note-form {
-  & lexxy-editor.note-editor {
-    --lexxy-editor-rows: 5lh;
-    --lexxy-editor-padding: var(--space-v) var(--space-h-half);
-  }
-}
 
 #note-form {
   flex: 1;
@@ -233,6 +207,17 @@
     background-color: var(--_note-paper-bar);
   }
 
+  .note-form-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-h-half);
+    padding-block: var(--space-v-half);
+    padding-inline: var(--space-h);
+    border-block-start: 1px solid var(--_note-paper-divider);
+    background-color: var(--_note-paper-bar);
+  }
+
   & .note-form-field {
     display: flex;
     flex-direction: column;
@@ -251,12 +236,13 @@
     }
   }
 }
+}
 
 /* Unlayered override matching inputable.css: Lexxy ships unlayered toolbar and editor rules. */
 lexxy-editor.note-editor {
   --lexxy-text-size: var(--font-size-base-typing);
   --lexxy-editor-rows: 10lh;
-  --lexxy-editor-padding: var(--space-v-2) var(--space-h);
+  --lexxy-editor-padding: var(--space-v) 0.875rem;
   --lexxy-toolbar-button-size: 2rem;
 
   display: flex;
@@ -284,6 +270,26 @@ lexxy-editor.note-editor {
       outline: 0;
     }
   }
+}
+
+.note-detail #note-form lexxy-editor.note-editor {
+  --lexxy-editor-rows: 10lh;
+  max-block-size: 55dvh;
+}
+
+.note-composer lexxy-editor.note-editor {
+  --lexxy-editor-rows: 8lh;
+  min-block-size: 0;
+  overflow: hidden;
+}
+
+.note-composer.inline-composer lexxy-editor.note-editor {
+  --lexxy-editor-rows: 5lh;
+}
+
+.task-note-form lexxy-editor.note-editor {
+  --lexxy-editor-rows: 5lh;
+  --lexxy-editor-padding: var(--space-v) var(--space-h-half);
 }
 
 lexxy-editor.note-editor lexxy-toolbar {
@@ -325,9 +331,16 @@ lexxy-editor.note-editor lexxy-toolbar {
 }
 
 @media (width <= 40rem) {
+  .note-card-discussion {
+    display: inline-flex;
+    flex: none;
+    padding-block-start: 0.35rem;
+    padding-inline-end: 0.375rem;
+  }
+
   .note-detail-body {
-    padding-block: var(--space-v-2);
-    padding-inline: var(--space-h);
+    padding-block: var(--space-v);
+    padding-inline: var(--space-h-half);
   }
 
   lexxy-editor.note-editor {

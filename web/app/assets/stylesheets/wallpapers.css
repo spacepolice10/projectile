@@ -1,17 +1,38 @@
 @layer base {
+  html::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    min-block-size: 100lvh;
+    z-index: -1;
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    pointer-events: none;
+  }
+
   html:has(> body[data-wallpaper="cutting-mat"]) {
-    background-image: url("wallpapers/cutting-mat.webp");
     background-color: light-dark(oklch(0.28 0.06 250), oklch(0.22 0.05 250));
   }
 
+  html:has(> body[data-wallpaper="cutting-mat"])::before {
+    background-image: url("wallpapers/cutting-mat.webp");
+  }
+
   html:has(> body[data-wallpaper="spalted-wood"]) {
-    background-image: url("wallpapers/spalted-wood.webp");
     background-color: light-dark(oklch(0.72 0.06 70), oklch(0.32 0.04 70));
   }
 
+  html:has(> body[data-wallpaper="spalted-wood"])::before {
+    background-image: url("wallpapers/spalted-wood.webp");
+  }
+
   html:has(> body[data-wallpaper="green-blur"]) {
-    background-image: url("wallpapers/green-blur.webp");
     background-color: light-dark(oklch(0.42 0.06 170), oklch(0.24 0.04 170));
+  }
+
+  html:has(> body[data-wallpaper="green-blur"])::before {
+    background-image: url("wallpapers/green-blur.webp");
   }
 }
 

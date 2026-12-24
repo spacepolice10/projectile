@@ -7,28 +7,25 @@
     .pressable) {
     --pressable-bg: var(--color-2);
     --pressable-fg: var(--color-invert-1);
-    --pressable-border: 1px solid light-dark(color-mix(in oklch, var(--color-2), oklch(0 0 none) 12%),
-        color-mix(in oklch, var(--color-2), oklch(1 0 none) 12%));
+    --pressable-border: 1px solid light-dark(color-mix(in oklch, var(--color-2), oklch(0 0 none) 8%),
+        color-mix(in oklch, var(--color-2), oklch(1 0 none) 9%));
     --pressable-gradient: var(--background-surface-gradient);
-    --pressable-shadow:
-      inset 0 1px 0 0 color-mix(in oklch, var(--pressable-bg), oklch(1 0 none) 18%),
-      inset 0 -1px 0 0 color-mix(in oklch, var(--pressable-bg), oklch(0 0 none) 4%),
-      var(--shadow-sm);
+    --pressable-shadow: var(--shadow-sm);
 
     --pressable-hovered-bg: var(--color-3);
     --pressable-active-bg: var(--color-4);
     --pressable-active-gradient: none;
-    --pressable-active-shadow: inset 0 1px 2px light-dark(oklch(0.18 0.012 280 / 0.075), oklch(0 0 none / 0.1875));
+    --pressable-active-shadow: var(--shadow-inset);
 
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: var(--space-h-half);
+    gap: 0.4rem;
     inline-size: fit-content;
     max-inline-size: 100%;
     min-block-size: var(--control-height);
-    padding-block: var(--space-v-half);
-    padding-inline: var(--space-h-half);
+    padding-block: 0.25rem;
+    padding-inline: 0.65rem;
     flex-shrink: 0;
     border: var(--pressable-border);
     border-radius: var(--radius-sm);
@@ -126,16 +123,16 @@
     }
 
     &[data-size="sm"] {
-      min-block-size: calc(var(--space-v-2) + var(--space-v-half));
-      padding-block: var(--space-v-half);
-      padding-inline: var(--space-h-half);
+      min-block-size: 1.75rem;
+      padding-block: 0.2rem;
+      padding-inline: 0.5rem;
       font-size: var(--font-size-sm);
     }
 
     &[data-size="lg"] {
-      min-block-size: var(--space-v-5);
-      padding-block: var(--space-v);
-      padding-inline: var(--space-h-2);
+      min-block-size: 2.5rem;
+      padding-block: 0.45rem;
+      padding-inline: 1rem;
       font-size: var(--font-size-lg);
     }
 

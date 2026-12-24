@@ -1,10 +1,20 @@
 @layer components {
+  .people-toolbar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-h-half);
+
+    & > nav[data-tabs] {
+      flex: 1;
+      min-inline-size: 0;
+    }
+  }
+
   .person-rail {
     display: flex;
     align-items: center;
-    gap: var(--space-h);
-    padding: var(--list-item-padding, var(--space-v-half));
-    padding-inline-end: var(--space-h);
+    gap: 0.625rem;
+    padding: 0.375rem 0.75rem 0.375rem 0.375rem;
   }
 
   .person-avatar {
@@ -77,10 +87,7 @@
       color-mix(in oklch, var(--color-2) 70%, var(--color-3)),
       oklch(0.22 0.007 82)
     );
-    border-block-start: 1px solid light-dark(
-      oklch(0.18 0.012 80 / 0.12),
-      oklch(0 0 none / 0.45)
-    );
+    border-block-start: var(--border-subtle);
     box-shadow: var(--shadow-inset);
   }
 

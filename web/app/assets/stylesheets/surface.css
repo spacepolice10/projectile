@@ -1,9 +1,17 @@
 @layer components {
   :where([data-surface="linen"]) {
     --card-bg: var(--background-linen-cloth);
+    --card-fg: var(--color-invert-1);
+    --card-border: var(--border-subtle);
+    --card-radius: var(--radius-lg);
+    --card-shadow: var(--shadow-sm);
 
-    padding-block: var(--space-v-3);
+    border: var(--card-border);
+    border-radius: var(--card-radius);
+    padding-block: var(--space-v-2);
     padding-inline: var(--space-h);
     background: var(--background-linen-cloth);
+    color: var(--card-fg);
+    box-shadow: var(--card-shadow);
   }
 }

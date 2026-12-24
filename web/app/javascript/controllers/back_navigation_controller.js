@@ -10,10 +10,16 @@ function restorationId() {
   return window.history.state?.turbo?.restorationIdentifier ?? null
 }
 
+function isScrollableContainer(element) {
+  if (!element) return false
+  const { overflowY } = window.getComputedStyle(element)
+  return overflowY === "auto" || overflowY === "scroll"
+}
+
 function saveScroll() {
   const id = currentRestorationId ?? restorationId()
   const container = document.querySelector(".project-content")
-  if (!id || !container) return
+  if (!id || !isScrollableContainer(container)) return
 
   scrollPositions.delete(id)
   scrollPositions.set(id, { top: container.scrollTop, left: container.scrollLeft })
@@ -27,7 +33,7 @@ function restoreScroll() {
 
   const saved = scrollPositions.get(restorationId())
   const container = document.querySelector(".project-content")
-  if (!saved || !container) return
+  if (!saved || !isScrollableContainer(container)) return
 
   container.scrollTo(saved.left, saved.top)
 }

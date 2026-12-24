@@ -1,6 +1,8 @@
 @layer components {
   #favorites:not(:has(> li)),
-  #favorites:has(> li) + #favorites-empty {
+  #favorites:has(> li) + #favorites-empty,
+  #upcoming:not(:has(> li)),
+  #upcoming:has(> li) + #upcoming-empty {
     display: none;
   }
 }

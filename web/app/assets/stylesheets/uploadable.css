@@ -16,10 +16,7 @@
     );
     border-radius: calc(var(--_upload-radius) + var(--_upload-padding));
     background-color: var(--_upload-surface);
-    box-shadow:
-      inset 0 1px 0 0 color-mix(in oklch, var(--_upload-surface), oklch(1 0 none) 18%),
-      inset 0 -1px 0 0 color-mix(in oklch, var(--_upload-surface), oklch(0 0 none) 4%),
-      var(--shadow-sm);
+    box-shadow: var(--shadow-sm);
     color: var(--color-invert-1);
     font-weight: var(--font-weight-medium);
     line-height: var(--line-height-heading);
@@ -102,7 +99,7 @@
     }
 
     &:has(> label:active) {
-      box-shadow: inset 0 1px 2px light-dark(oklch(0.18 0.012 280 / 0.075), oklch(0 0 none / 0.1875));
+      box-shadow: var(--shadow-inset);
       transform: scale(0.985);
     }
   }

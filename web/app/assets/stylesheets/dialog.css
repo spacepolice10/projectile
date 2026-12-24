@@ -21,7 +21,8 @@
     transition-behavior: allow-discrete;
 
     &:modal,
-    &[open] {
+    &[open],
+    &:popover-open {
       display: block;
       opacity: 1;
       translate: 0 0;
@@ -44,6 +45,7 @@
   dialog.dialog {
     position: fixed;
     z-index: var(--z-dialog);
+    inset-block-start: auto;
     inset-block-end: calc(var(--space-v) + env(safe-area-inset-bottom, 0px));
     inset-inline: var(--space-h-half);
     inline-size: min(calc(100% - var(--space-h)), var(--container-sm));
@@ -63,7 +65,8 @@
     }
 
     &:modal::backdrop,
-    &[open]::backdrop {
+    &[open]::backdrop,
+    &:popover-open::backdrop {
       background-color: oklch(0% 0 0 / 0.35);
 
       @starting-style {

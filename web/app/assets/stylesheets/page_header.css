@@ -172,6 +172,11 @@
   }
 
   @media (width <= 40rem) {
+    .project-layout[data-mobile-view="content"] > .project-content > main > .page-header {
+      inset-block-start: 0;
+      margin-block-start: 0;
+    }
+
     .page-header > :last-child:not(h1, :first-child, [aria-label]) {
       position: fixed;
       inset-block-end: calc(var(--mobile-tabbar-offset) + var(--space-v));

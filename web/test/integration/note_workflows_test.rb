@@ -17,7 +17,11 @@ class NoteWorkflowsTest < ActionDispatch::IntegrationTest
     assert_redirected_to project_note_path(project, record)
     follow_redirect!
     assert_select "header.page-header h1", text: "Plan"
-    assert_select ".note-detail-body p", text: "Initial plan details"
+    assert_select "form#note-form[data-controller='auto-save'][action=?]", project_note_path(project, record) do
+      assert_select "lexxy-editor.note-editor"
+    end
+    assert_select "footer.record-detail-footer"
+    assert_select "a[href=?]", edit_project_note_path(project, record), count: 0
 
     sign_in_as member
     get project_notes_path(project)
@@ -29,13 +33,15 @@ class NoteWorkflowsTest < ActionDispatch::IntegrationTest
     membership = project.project_memberships.find_by!(user: member)
 
     get project_notes_path(project)
-    assert_select "a.note-card[href=?]", project_note_path(project, record) do
+    assert_select "a.note-card[href=?][data-workspace-dialog='true']", project_note_path(project, record) do
       assert_select ".note-card-title", text: "Plan"
       assert_select ".note-card-excerpt", text: "Initial plan details Next steps"
     end
     assert_select "a[href=?]", new_project_note_path(project), count: 0
     get project_note_path(project, record)
     assert_response :success
+    assert_select "form#note-form", count: 0
+    assert_select ".note-detail-body p", text: "Initial plan details"
     get new_project_note_path(project)
     assert_response :forbidden
     get edit_project_note_path(project, record)

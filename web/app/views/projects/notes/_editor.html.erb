@@ -3,4 +3,5 @@
       autofocus: local_assigns.fetch(:autofocus, true),
       placeholder: local_assigns.fetch(:placeholder, "Start writing… First line becomes the title."),
       class: "lexxy-content note-editor",
-      aria: { label: local_assigns.fetch(:label, "Note body") } %>
+      aria: { label: local_assigns.fetch(:label, "Note body") },
+      data: local_assigns[:data] %>

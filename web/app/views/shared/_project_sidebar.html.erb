@@ -5,7 +5,7 @@
     <%= link_to search_path,
           class: "project-sidebar-search",
           aria: { label: "Search", current: ("page" if current_page?(search_path)) },
-          data: { intent: current_page?(search_path) ? "default" : "secondary", width: "full", circled: true } do %>
+          data: { intent: current_page?(search_path) ? "default" : "secondary", width: "full", circled: true, search_open: true } do %>
       <%= icon "search" %>
       <span>Search</span>
     <% end %>
@@ -44,7 +44,9 @@
           <% end %>
           <% if project.personal? %>
             <% if membership.allowed_update_project? %>
-              <%= link_to "Profile", edit_profile_path, data: { intent: "default", size: "sm" }, aria: { current: ("page" if current_page?(edit_profile_path)) } %>
+              <%= link_to "Profile", edit_profile_path,
+                    data: { intent: "default", size: "sm", turbo_frame: "_top", turbo_prefetch: false, workspace_dialog: true, workspace_dialog_label: "Profile" },
+                    aria: { current: ("page" if current_page?(edit_profile_path)) } %>
             <% end %>
           <% else %>
             <%= link_to "People", project_people_path(project), data: { intent: "default", size: "sm" }, aria: { current: ("page" if people_section) } %>
@@ -62,7 +64,7 @@
           ["Notes", "notes", project_notes_path(project), note_section]].each do |label, icon_name, path, selected| %>
         <% next if label != "Dashboard" && !membership %>
         <%= link_to path, data: { intent: selected ? "default" : "secondary", width: "full" }, aria: { current: ("page" if selected) } do %>
-          <%= image_tag "icon-project-#{icon_name}.svg", size: "40x40", alt: "" %><%= label %>
+          <%= image_tag "icon-project-#{icon_name}.svg", size: "80x80", alt: "" %><%= label %>
         <% end %>
       <% end %>
     </nav>

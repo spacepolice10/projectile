@@ -1,21 +1,51 @@
 <% content_for(:title, "Create webhook · Projectile") %>
+<% in_dialog = turbo_frame_request_id == "workspace_dialog_frame" %>
 
-<main data-layout="column" data-gapped="lg">
-  <header class="page-header">
-    <%= link_to webhooks_path, data: { intent: "tertiary", circled: true }, aria: { label: "Back to webhooks" } do %>
-      <%= icon "arrow-left" %>
+<% form_markup = capture do %>
+  <%= form_with model: @webhook, data: { container_size: ("sm" unless in_dialog), layout: "column", gapped: "md", surface: "linen", turbo_frame: ("workspace_dialog_frame" if in_dialog) } do |form| %>
+    <% if @webhook.errors.any? %>
+      <ul role="alert">
+        <% @webhook.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
     <% end %>
-    <h1>Create webhook</h1>
-  </header>
 
-  <%= form_with model: @webhook, data: { container_size: "sm", layout: "column", gapped: "md", surface: "linen" } do |form| %>
-    <% @webhook.errors.full_messages.each do |message| %>
-      <p role="alert"><%= message %></p>
-    <% end %>
-    <%= form.label :name %>
-    <%= form.text_field :name, required: true, maxlength: 255 %>
-    <%= form.label :project_id, "Project" %>
-    <%= form.collection_select :project_id, @projects, :id, :name, { prompt: true }, required: true %>
-    <%= form.submit "Create webhook" %>
+    <div data-layout="column" data-gapped="sm">
+      <%= form.label :name %>
+      <%= form.text_field :name, required: true, maxlength: 255, autofocus: true, placeholder: "e.g. Deploy notifications" %>
+      <%= form.label :project_id, "Project" %>
+      <%= form.collection_select :project_id, @projects, :id, :name, { prompt: true }, required: true %>
+    </div>
+
+    <%= form.submit "Create webhook", data: { intent: "accent", width: "full" } %>
   <% end %>
-</main>
+<% end %>
+
+<% if in_dialog %>
+  <%= turbo_frame_tag "workspace_dialog_frame" do %>
+    <article data-layout="column" data-gapped="md">
+      <header class="workspace-dialog-header">
+        <div class="workspace-dialog-header-leading">
+          <%= link_to webhooks_path, data: { intent: "tertiary", size: "sm", circled: true, turbo_frame: "workspace_dialog_frame" }, aria: { label: "Back to webhooks" } do %>
+            <%= icon "arrow-left" %>
+          <% end %>
+          <h2>Create webhook</h2>
+        </div>
+      </header>
+
+      <%= form_markup %>
+    </article>
+  <% end %>
+<% else %>
+  <main data-layout="column" data-gapped="lg">
+    <header class="page-header">
+      <%= link_to webhooks_path, data: { intent: "tertiary", circled: true }, aria: { label: "Back to webhooks" } do %>
+        <%= icon "arrow-left" %>
+      <% end %>
+      <h1>Create webhook</h1>
+    </header>
+
+    <%= form_markup %>
+  </main>
+<% end %>

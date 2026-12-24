@@ -1,17 +1,35 @@
-<main data-layout="column" data-gapped="lg">
-  <header class="page-header">
-    <h1><%= @invitation.project.name %></h1>
-  </header>
+<% in_dialog = turbo_frame_request_id == "workspace_dialog_frame" %>
 
-  <section class="card" data-container-size="sm" data-layout="column" data-gapped="md" data-surface="linen">
+<% invitation_body = capture do %>
+  <section data-container-size="<%= "sm" unless in_dialog %>" data-layout="column" data-gapped="md" data-surface="linen">
     <% if @invitation.accepted? %>
       <p>You already joined <%= @invitation.project.name %>.</p>
-      <%= link_to "Open project", @invitation.project, data: { intent: "accent", width: "full" } %>
+      <%= link_to "Open project", @invitation.project, data: { intent: "accent", width: "full", turbo_frame: "_top" } %>
     <% elsif Current.user.email_address != @invitation.email_address %>
       <p>This invitation was sent to <%= @invitation.email_address %>.</p>
     <% else %>
       <p><%= @invitation.role.humanize %></p>
-      <%= button_to "Accept invitation", invitation_acceptance_path(@invitation.code), data: { intent: "accent", width: "full" } %>
+      <%= button_to "Accept invitation", invitation_acceptance_path(@invitation.code), form: { data: { turbo_frame: "_top" } }, data: { intent: "accent", width: "full" } %>
     <% end %>
   </section>
-</main>
+<% end %>
+
+<% if in_dialog %>
+  <%= turbo_frame_tag "workspace_dialog_frame" do %>
+    <article data-layout="column" data-gapped="md">
+      <header class="workspace-dialog-header">
+        <h2><%= @invitation.project.name %></h2>
+      </header>
+
+      <%= invitation_body %>
+    </article>
+  <% end %>
+<% else %>
+  <main data-layout="column" data-gapped="lg">
+    <header class="page-header">
+      <h1><%= @invitation.project.name %></h1>
+    </header>
+
+    <%= invitation_body %>
+  </main>
+<% end %>

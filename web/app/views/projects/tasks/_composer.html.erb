@@ -1,24 +1,43 @@
-<%= form_with model: Task.new,
-              url: tasks_path,
-              class: "task-composer inline-composer",
-              data: {
-                controller: "task-composer",
-                action: "turbo:submit-end->task-composer#reset"
-              } do |form| %>
-  <%= hidden_field_tag :project_id, project.id %>
-  <%= hidden_field_tag "task[list_id]", list.id if list %>
-  <span class="task-composer-icon" aria-hidden="true"><%= icon "plus" %></span>
-  <%= form.rich_text_area :body,
-        toolbar: false,
-        attachments: false,
-        "single-line": true,
-        placeholder: "Add a task...",
-        aria: { label: list ? "Add a task to #{list.name}" : "Add a task" },
-        data: {
-          task_composer_target: "editor",
-          action: "keydown->task-composer#submitOnEnter"
-        } %>
-  <%= form.button type: :submit, data: { intent: "accent", size: "sm", circled: false }, aria: { label: "Add task" } do %>
-    <%= icon "arrow-right" %>
+<% composer = local_assigns.fetch(:composer, false) %>
+<% list = local_assigns[:list] %>
+<%= form_with model: local_assigns.fetch(:task) { Task.new },
+      url: tasks_path,
+      class: composer ? "composer-task-form" : "task-composer inline-composer",
+      data: {
+        controller: "task-composer",
+        action: "turbo:submit-end->task-composer#reset",
+        composer_close_on_submit: ("true" if composer)
+      } do |form| %>
+  <% if composer %>
+    <%= hidden_field_tag :composer, "1" %>
+  <% else %>
+    <%= hidden_field_tag :project_id, project.id %>
+    <%= hidden_field_tag "task[list_id]", list.id if list %>
+  <% end %>
+  <% input = capture do %>
+    <span class="task-composer-icon" aria-hidden="true"><%= icon "plus" %></span>
+    <%= form.rich_text_area :body,
+          toolbar: false,
+          attachments: false,
+          "single-line": true,
+          autofocus: composer,
+          placeholder: "Add a task...",
+          aria: { label: list ? "Add a task to #{list.name}" : "Add a task" },
+          data: {
+            task_composer_target: "editor",
+            action: "keydown->task-composer#submitOnEnter"
+          } %>
+  <% end %>
+  <% if composer %>
+    <div class="task-composer"><%= input %></div>
+    <footer class="composer-footer">
+      <%= render "composer/project_picker", projects: projects, selected_project: selected_project, id: "composer_task_project_id" %>
+      <%= form.submit "Create task", data: { intent: "accent", size: "sm", circled: true } %>
+    </footer>
+  <% else %>
+    <%= input %>
+    <%= form.button type: :submit, data: { intent: "accent", size: "sm", circled: false }, aria: { label: "Add task" } do %>
+      <%= icon "arrow-right" %>
+    <% end %>
   <% end %>
 <% end %>

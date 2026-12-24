@@ -1,4 +1,5 @@
-<%= form_with url: profile_wallpaper_path, method: :patch, class: "wallpaper-picker", data: { controller: "wallpaper", surface: "linen", container_size: "sm" } do %>
+<% in_dialog = local_assigns.fetch(:in_dialog, false) %>
+<%= form_with url: profile_wallpaper_path, method: :patch, class: "wallpaper-picker", data: { controller: "wallpaper", surface: "linen", container_size: ("sm" unless in_dialog) } do %>
   <fieldset>
     <legend>Background</legend>
     <div class="wallpaper-picker-options" data-layout="grid">

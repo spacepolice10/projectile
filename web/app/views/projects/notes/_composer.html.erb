@@ -1,23 +1,25 @@
-<%= form_with model: Note.new,
-              url: notes_path,
-              class: "task-composer inline-composer",
-              data: {
-                controller: "task-composer",
-                action: "turbo:submit-end->task-composer#reset"
-              } do |form| %>
-  <%= hidden_field_tag :project_id, project.id %>
-  <span class="task-composer-icon" aria-hidden="true"><%= icon "plus" %></span>
-  <%= form.rich_text_area :body,
-        toolbar: false,
-        attachments: false,
-        "single-line": true,
-        placeholder: "Add a note...",
-        aria: { label: "Add a note" },
-        data: {
-          task_composer_target: "editor",
-          action: "keydown->task-composer#submitOnEnter"
-        } %>
-  <%= form.button type: :submit, data: { intent: "accent", size: "sm", circled: false }, aria: { label: "Add note" } do %>
-    <%= icon "arrow-right" %>
+<% composer = local_assigns.fetch(:composer, false) %>
+<%= form_with model: local_assigns.fetch(:note) { Note.new },
+      id: ("composer-note-form" if composer),
+      url: notes_path,
+      class: class_names("note-composer", "inline-composer": !composer),
+      data: {
+        layout: "column",
+        gapped: "none",
+        controller: "task-composer",
+        action: "turbo:submit-end->task-composer#reset",
+        composer_close_on_submit: ("true" if composer)
+      } do |form| %>
+  <% if composer %>
+    <%= hidden_field_tag :composer, "1" %>
+  <% else %>
+    <%= hidden_field_tag :project_id, project.id %>
   <% end %>
+  <%= render "projects/notes/editor", form: form, field: :body, autofocus: composer, data: { task_composer_target: "editor" } %>
+  <footer class="composer-footer composer-note-footer">
+    <% if composer %>
+      <%= render "composer/project_picker", projects: projects, selected_project: selected_project, id: "composer_note_project_id" %>
+    <% end %>
+    <%= form.submit "Create note", data: { intent: "accent", size: "sm", circled: true } %>
+  </footer>
 <% end %>

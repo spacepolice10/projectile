@@ -81,7 +81,7 @@ class ProjectNavigationTest < ActionDispatch::IntegrationTest
         assert_select ".project-content nav.collection-actions", count: 1 do
           assert_select "a[href=?][data-intent='accent']", composer_note_path(project_id: project.id), text: "Note"
         end
-        assert_select ".project-content form.task-composer[action=?]", notes_path
+        assert_select ".project-content form.note-composer[action=?]", notes_path
         assert_select ".project-content header.page-header.page-header--mobile-only", count: 1
         assert_select ".project-content header.page-header a[href=?]", new_project_note_path(project), count: 0
       end

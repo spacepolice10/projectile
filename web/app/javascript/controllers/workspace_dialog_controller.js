@@ -16,19 +16,20 @@ export default class extends Controller {
   intercept(event) {
     if (event.defaultPrevented || event.button !== 0) return
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-    if (!window.matchMedia(this.queryValue).matches) return
 
     const link = event.target.closest("a[data-workspace-dialog]")
     if (!link || this.dialogTarget.contains(link)) return
+    if (!window.matchMedia(this.queryValue).matches && link.dataset.workspaceDialogMobile !== "true") return
 
     event.preventDefault()
-    this.open(link.href, link.dataset.workspaceDialogLabel)
+    this.open(link.href, link.dataset.workspaceDialogLabel, { side: link.dataset.workspaceDialogSide === "true" })
   }
 
-  open(url, label) {
+  open(url, label, { side = false } = {}) {
     if (!this.hasDialogTarget || !url) return
 
     this.#cancelClear()
+    this.dialogTarget.classList.toggle("workspace-side-dialog", side)
     if (label) {
       this.dialogTarget.setAttribute("aria-label", label)
     } else {
@@ -69,6 +70,7 @@ export default class extends Controller {
     const delay = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 140
     this.clearTimeout = window.setTimeout(() => {
       if (this.dialogTarget.open) return
+      this.dialogTarget.classList.remove("workspace-side-dialog")
       this.frameTarget.removeAttribute("src")
       this.frameTarget.innerHTML = ""
     }, delay)

@@ -1,49 +1,76 @@
 <% content_for(:title, "#{@note.name} · #{@project.name} · Projectile") %>
+<% editable = current_project_membership.allowed_update_record?(@record) %>
+<% in_dialog = turbo_frame_request_id == "workspace_dialog_frame" %>
 
-<main>
-  <header class="page-header">
-    <%= link_to project_notes_path(@project), data: { intent: "tertiary", circled: true }, aria: { label: "Back to notes" } do %>
-      <%= icon "arrow-left" %>
+<% note_detail = capture do %>
+  <% if editable %>
+    <%= form_with model: @note, id: "note-form",
+          url: project_note_path(@project, @record),
+          method: :patch,
+          data: {
+            layout: "column",
+            gapped: "none",
+            controller: "auto-save",
+            action: "lexxy:change->auto-save#scheduleSave focusout->auto-save#saveImmediately submit->auto-save#save:prevent turbo:before-visit@document->auto-save#saveImmediately turbo:before-visit@document->auto-save#warnIfUnsaved beforeunload@window->auto-save#warnIfUnsaved turbo:before-cache@document->auto-save#saveImmediately"
+          } do |form| %>
+      <% errors = (@record.errors.full_messages + @note.errors.full_messages).uniq %>
+      <% if errors.any? %>
+        <ul class="note-form-errors" role="alert">
+          <% errors.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      <% end %>
+      <%= render "projects/notes/editor", form: form, field: :body, autofocus: in_dialog %>
+      <%= render "shared/auto_save_status" %>
+      <%= form.submit "Save note", data: { auto_save_target: "submit", intent: "secondary", size: "sm" } %>
     <% end %>
-    <h1><%= @note.name %></h1>
-  </header>
-
-  <article class="note-detail card" data-container-size="sm" data-layout="column" data-gapped="md" data-surface="linen">
+  <% else %>
     <div class="note-detail-body lexxy-content" data-controller="code-highlight">
       <%= @note.body %>
     </div>
+  <% end %>
 
-    <div class="note-detail-rails card">
-      <%= link_to project_record_messages_path(@project, @record), class: "note-detail-rail" do %>
-        <%= icon "message" %>
-        <span>Discussion</span>
-        <span class="note-detail-chevron"><%= icon "chevron-right" %></span>
-      <% end %>
-      <% if current_project_membership.allowed_update_record?(@record) %>
-        <%= link_to edit_project_note_path(@project, @record), class: "note-detail-rail" do %>
-          <%= icon "pencil" %>
-          <span>Edit note</span>
-          <span class="note-detail-chevron"><%= icon "chevron-right" %></span>
+  <footer class="record-detail-footer">
+    <small>Created <%= l(@record.created_at, format: :short) %> by <%= @record.user.name.presence || @record.user.email_address %></small>
+    <div class="record-detail-footer-actions">
+      <%= render "projects/favorites/button", project: @project, record: @record %>
+      <% if current_project_membership.allowed_destroy_record?(@record) %>
+        <%= button_to project_note_path(@project, @record),
+              method: :delete,
+              form: { class: "contents-form", data: { turbo_frame: "_top", turbo_confirm: "Delete this note?" } },
+              data: { intent: "tertiary", size: "sm", circled: false },
+              aria: { label: "Delete note" } do %>
+          <%= icon "trash" %>
         <% end %>
       <% end %>
     </div>
+  </footer>
+<% end %>
 
-    <hr>
+<% if in_dialog %>
+  <%= turbo_frame_tag "workspace_dialog_frame" do %>
+    <article class="note-detail" data-layout="column" data-gapped="md">
+      <%= note_detail %>
+    </article>
+  <% end %>
+<% else %>
+  <main>
+    <header class="page-header">
+      <%= link_to project_notes_path(@project), data: { intent: "tertiary", circled: true }, aria: { label: "Back to notes" } do %>
+        <%= icon "arrow-left" %>
+      <% end %>
+      <h1><%= @note.name %></h1>
+    </header>
 
-    <footer class="note-detail-footer">
-      <small>Created <%= l(@record.created_at, format: :short) %> by <%= @record.user.name.presence || @record.user.email_address %></small>
-      <div class="note-detail-footer-actions">
-        <%= render "projects/favorites/button", project: @project, record: @record %>
-        <% if current_project_membership.allowed_destroy_record?(@record) %>
-          <%= button_to project_note_path(@project, @record),
-                method: :delete,
-                form: { class: "contents-form", data: { turbo_confirm: "Delete this note?" } },
-                data: { intent: "tertiary", size: "sm", circled: false },
-                aria: { label: "Delete note" } do %>
-            <%= icon "trash" %>
-          <% end %>
+    <div class="workspace">
+      <article class="note-detail" data-layout="column" data-gapped="md">
+        <%= turbo_frame_tag "workspace_dialog_frame" do %>
+          <div data-layout="column" data-gapped="md">
+            <%= note_detail %>
+          </div>
         <% end %>
-      </div>
-    </footer>
-  </article>
-</main>
+      </article>
+    </div>
+  </main>
+<% end %>

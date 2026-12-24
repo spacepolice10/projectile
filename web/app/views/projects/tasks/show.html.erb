@@ -5,43 +5,25 @@
 <% task_detail = capture do %>
   <%= render "projects/tasks/detail_header", project: @project, record: @record %>
 
-  <nav data-tabs aria-label="Task sections">
-    <%= link_to "Details", project_task_path(@project, @record), aria: { current: ("page" if @tab == :details) } %>
-    <%= link_to project_task_path(@project, @record, tab: "discussion"), aria: { current: ("page" if @tab == :discussion) } do %>
-      Discussion<% if @messages_count.positive? %> <span>(<%= @messages_count %>)</span><% end %>
-    <% end %>
-  </nav>
+  <%= render "projects/tasks/details", project: @project, record: @record, task: @task, editable: editable %>
+  <% if editable || @task.subtasks.load.any? %>
+    <%= render "projects/tasks/subtasks/list", project: @project, record: @record, task: @task, editable: editable, invalid_subtask: @subtask %>
+  <% end %>
 
-  <% if @tab == :discussion %>
-    <%= turbo_stream_from @record %>
+  <% if @record.list %>
+    <div class="record-detail-links card">
+      <%= link_to project_task_list_path(@project, @record.list), class: "record-detail-link", data: { turbo_frame: "_top" } do %>
+        <%= icon "list" %>
+        <span>List: <%= @record.list.name %></span>
+        <span class="record-detail-chevron"><%= icon "chevron-right" %></span>
+      <% end %>
+    </div>
+  <% end %>
 
-    <ul id="messages" class="messages-list" role="list">
-      <%= render partial: "projects/messages/message", collection: @messages, as: :message %>
-    </ul>
-
-    <% if @messages.empty? %>
-      <p id="messages-empty" data-list-empty>No messages yet.</p>
-    <% end %>
-
-    <% if current_project_membership.allowed_create_message?(@record) %>
-      <%= render "messages/form", message: @message, url: project_record_messages_path(@project, @record) %>
-    <% end %>
-  <% else %>
-    <%= render "projects/tasks/details", project: @project, record: @record, task: @task, editable: editable %>
-    <% if editable || @task.subtasks.load.any? %>
-      <%= render "projects/tasks/subtasks/list", project: @project, record: @record, task: @task, editable: editable, invalid_subtask: @subtask %>
-    <% end %>
-
-    <% if @record.list %>
-      <div class="task-detail-links card">
-        <%= link_to project_task_list_path(@project, @record.list), class: "task-detail-link", data: { turbo_frame: "_top" } do %>
-          <span>List: <%= @record.list.name %></span>
-        <% end %>
-      </div>
-    <% end %>
-
-    <footer class="task-detail-footer">
-      <small>Created <%= l(@record.created_at, format: :short) %> by <%= @record.user.name.presence || @record.user.email_address %></small>
+  <footer class="record-detail-footer">
+    <small>Created <%= l(@record.created_at, format: :short) %> by <%= @record.user.name.presence || @record.user.email_address %></small>
+    <div class="record-detail-footer-actions">
+      <%= render "projects/favorites/button", project: @project, record: @record %>
       <% if current_project_membership.allowed_destroy_record?(@record) %>
         <%= button_to project_task_path(@project, @record),
               method: :delete,
@@ -51,8 +33,8 @@
           <%= icon "trash" %>
         <% end %>
       <% end %>
-    </footer>
-  <% end %>
+    </div>
+  </footer>
 <% end %>
 
 <% if in_dialog %>
@@ -71,12 +53,14 @@
       <h1>Task</h1>
     </header>
 
-    <article class="task-detail card" data-container-size="sm" data-layout="column" data-gapped="md" data-surface="linen">
-      <%= turbo_frame_tag "workspace_dialog_frame" do %>
-        <div data-layout="column" data-gapped="md">
-          <%= task_detail %>
-        </div>
-      <% end %>
-    </article>
+    <div class="workspace">
+      <article class="task-detail card" data-layout="column" data-gapped="md" data-surface="linen">
+        <%= turbo_frame_tag "workspace_dialog_frame" do %>
+          <div data-layout="column" data-gapped="md">
+            <%= task_detail %>
+          </div>
+        <% end %>
+      </article>
+    </div>
   </main>
 <% end %>

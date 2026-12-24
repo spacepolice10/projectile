@@ -1,5 +1,10 @@
 <% project = activity.project %>
 <% record = activity.activityable %>
+<% dialog_label = if record.task?
+     "Task"
+   elsif record.note?
+     "Note"
+   end %>
 <% path, symbol = if record.task?
      [ project_task_path(project, record), "circle-check" ]
    elsif record.note?
@@ -9,7 +14,9 @@
    end %>
 
 <li id="<%= dom_id(activity) %>" data-list-item class="activity-item">
-  <%= link_to path, class: "task-link" do %>
+  <%= link_to path,
+        class: "task-link",
+        data: (dialog_label ? { turbo_frame: "_top", turbo_prefetch: false, workspace_dialog: true, workspace_dialog_mobile: true, workspace_dialog_side: true, workspace_dialog_label: dialog_label } : {}) do %>
     <%= icon symbol %>
     <div data-layout="column" data-gapped="none" class="activity-item-content">
       <span class="utility-line-clamped"><%= activity.description.to_html(self) %></span>
