@@ -17,6 +17,7 @@ Rails.application.routes.draw do
   end
   resources :favorites, only: :index
   resources :activities, only: :index
+  resource :upcoming, only: :show, controller: "upcoming"
   resource :search, only: :show, controller: "searches" do
     resource :selection, only: :create, module: :searches
   end

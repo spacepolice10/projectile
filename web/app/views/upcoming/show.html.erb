@@ -1,0 +1,23 @@
+<% content_for(:title, "Upcoming · Projectile") %>
+
+<main>
+  <header class="page-header">
+    <%= link_to projects_path, data: { intent: "tertiary", circled: true }, aria: { label: "Back to projects" } do %>
+      <%= icon "arrow-left" %>
+    <% end %>
+    <h1>Upcoming</h1>
+  </header>
+
+  <turbo-frame id="workspace_dialog_frame">
+    <div class="workspace">
+      <ul id="upcoming" data-list role="list">
+        <% @records.each do |record| %>
+          <% project = record.project %>
+          <% membership = @memberships.fetch(record.project_id) %>
+          <%= render "projects/tasks/task", project: project, record: record, membership: membership %>
+        <% end %>
+      </ul>
+      <p id="upcoming-empty" data-list-empty>No tasks due in the next 5 days.</p>
+    </div>
+  </turbo-frame>
+</main>
