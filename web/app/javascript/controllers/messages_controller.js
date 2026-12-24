@@ -36,6 +36,14 @@ export default class extends Controller {
     } else {
       delete target.dataset.me
     }
+
+    for (const mention of target.querySelectorAll(".mention[data-user-id]")) {
+      if (Number(mention.dataset.userId) === this.currentUserIdValue) {
+        mention.dataset.me = "true"
+      } else {
+        delete mention.dataset.me
+      }
+    }
   }
 
   beforeStreamRender(event) {

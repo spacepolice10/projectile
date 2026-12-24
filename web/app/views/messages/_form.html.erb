@@ -1,3 +1,4 @@
+<% project = local_assigns[:project] || message.discussable&.project %>
 <%= form_with model: message,
       url: url,
       class: "message-composer",
@@ -14,16 +15,27 @@
   <% end %>
 
   <% if message.persisted? %>
-    <%= form.rich_text_area :body, toolbar: false, aria: { label: "Message" } %>
+    <%= form.rich_text_area :body,
+          toolbar: false,
+          "permitted-attachment-types": "application/vnd.actiontext.mention",
+          aria: { label: "Message" } do %>
+      <% if project %>
+        <lexxy-prompt trigger="@" name="mention" src="<%= project_mentions_path(project) %>" supports-space-in-searches></lexxy-prompt>
+      <% end %>
+    <% end %>
     <%= form.submit "Update message", data: { intent: "accent", width: "full" } %>
   <% else %>
     <%= form.rich_text_area :body,
           toolbar: false,
-          attachments: false,
+          "permitted-attachment-types": "application/vnd.actiontext.mention",
           "single-line": true,
           placeholder: "Write a message…",
           aria: { label: "Write a message" },
-          data: { post_composer_target: "editor", action: "keydown->post-composer#submitOnEnter" } %>
+          data: { post_composer_target: "editor", action: "keydown->post-composer#submitOnEnter" } do %>
+      <% if project %>
+        <lexxy-prompt trigger="@" name="mention" src="<%= project_mentions_path(project) %>" vertical-direction="up" supports-space-in-searches></lexxy-prompt>
+      <% end %>
+    <% end %>
     <%= form.button type: :submit, data: { intent: "accent", size: "sm", circled: false }, aria: { label: "Send message" } do %>
       <%= icon "arrow-right" %>
     <% end %>

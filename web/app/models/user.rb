@@ -1,4 +1,5 @@
 class User < ApplicationRecord
+  include ActionText::Attachable
   include Avatarable
 
   has_many :sessions, dependent: :destroy
@@ -9,6 +10,8 @@ class User < ApplicationRecord
   has_one :personal_project, -> { personal }, class_name: "Project", dependent: :destroy
   has_many :records, dependent: :restrict_with_error
   has_many :activities, foreign_key: :creator_id, dependent: :restrict_with_error, inverse_of: :creator
+  has_many :mentions, foreign_key: :mentionee_id, dependent: :destroy, inverse_of: :mentionee
+  has_many :sent_mentions, class_name: "Mention", foreign_key: :mentioner_id, dependent: :destroy, inverse_of: :mentioner
   has_many :messages, dependent: :restrict_with_error
   has_many :favorites, dependent: :destroy
   has_many :project_memberships, dependent: :destroy
@@ -46,5 +49,17 @@ class User < ApplicationRecord
 
   def onboarding_finished?
     onboarding_finished_at.present?
+  end
+
+  def mention_name
+    name.presence || "Someone"
+  end
+
+  def to_attachable_partial_path
+    "users/mention"
+  end
+
+  def attachable_plain_text_representation(_caption = nil)
+    "@#{mention_name}"
   end
 end

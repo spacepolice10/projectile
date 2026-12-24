@@ -6,6 +6,7 @@ export default class extends Controller {
   submitOnEnter(event) {
     if (event.key !== "Enter") return
     if (event.isComposing || event.shiftKey || event.ctrlKey || event.altKey || event.metaKey) return
+    if (this.editorTarget.hasOpenPrompt) return
 
     event.preventDefault()
 

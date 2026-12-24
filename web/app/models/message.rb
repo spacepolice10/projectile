@@ -5,6 +5,7 @@ class Message < ApplicationRecord
   belongs_to :user
 
   has_rich_text :body
+  include Mentionable
 
   validates :body, presence: true
 

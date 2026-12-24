@@ -16,6 +16,7 @@ without a session cookie do not need a CSRF token.
 | Profile | `GET/PATCH /profile` | Current user profile |
 | Favorites | `GET /favorites` | Current user's favorited tasks, notes, and posts across joined projects, newest favorite first |
 | Upcoming | `GET /upcoming` | Current user's incomplete tasks due within the next 5 days across joined projects, ordered by deadline |
+| Incoming | `GET /incoming` | Reverse-chronological mentions of the current user across joined projects |
 | Activities | `GET /activities` | Reverse-chronological activity feed across joined projects (`action`, `particulars`, `description`, `creator`, `activityable`) |
 | Search | `GET /search?search_term=...`, `POST /search/selection` | Matching tasks, notes, and posts across joined projects (or recent selections when `search_term` is blank), and `204` when recording a selection |
 | Projects | `GET /`, `GET/POST /projects`, `GET/PATCH/DELETE /projects/:id` | Project objects (`201` + `Location`) or `204` |
@@ -26,6 +27,7 @@ without a session cookie do not need a CSRF token.
 | Posts | `GET/POST /projects/:project_id/posts`, `GET/PATCH/DELETE /projects/:project_id/posts/:id` | Post objects (`201` + `Location`) or `204` |
 | Quick add | `POST /tasks`, `POST /notes`, `POST /posts` | Task, note, or post object (`201` + `Location`) |
 | Messages | `GET/POST /projects/:project_id/records/:record_id/messages`, `PATCH/DELETE .../messages/:id` | Message objects or `204` |
+| Mentions | `GET /projects/:project_id/mentions` | Mentionable project members (`id`, `name`, `avatar_url`, `sgid`) |
 | People & Memberships | `GET /projects/:project_id/people`, `PATCH/DELETE /projects/:project_id/memberships/:id` | Membership list, updated membership, or `204` |
 | Invitations | `GET/POST /projects/:project_id/invitations`, `DELETE /projects/:project_id/invitations/:id` | Pending invitations list, created invitation, or `204` |
 | Following | `POST/DELETE /projects/:project_id/following` | Membership (`201`) or `204` |
@@ -65,6 +67,11 @@ without a session cookie do not need a CSRF token.
   `note_html`, and a `subtasks` array. Send `Prefer: return=minimal` on task
   and note updates to receive an empty `200` response instead of a new copy of
   the record; validation errors still return JSON.
+- Move a task or note to another project where the caller can create records by
+  sending top-level `project_id` on `PATCH /projects/:project_id/tasks/:id` or
+  `PATCH /projects/:project_id/notes/:id` (moving a task clears its `list_id`
+  unless a list ID in the target project is supplied). The response returns the
+  updated record with canonical URLs under the destination project.
 - Subtask writes accept `subtask.name` (plain text) and `subtask.completed`
   (boolean, default `false`). The first subtask creates the task's checklist.
   Anyone who can view the task can read its subtasks; editing the checklist

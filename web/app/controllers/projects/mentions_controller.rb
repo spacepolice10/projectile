@@ -1,0 +1,16 @@
+class Projects::MentionsController < ApplicationController
+  include ProjectScoped
+
+  before_action :require_project_member
+
+  def index
+    @users = @project.members
+      .includes(:avatar_attachment)
+      .order(Arel.sql("LOWER(COALESCE(NULLIF(users.name, ''), users.email_address)) ASC"), id: :asc)
+
+    respond_to do |format|
+      format.html { render layout: false }
+      format.json
+    end
+  end
+end

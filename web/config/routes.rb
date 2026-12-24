@@ -18,6 +18,7 @@ Rails.application.routes.draw do
   resources :favorites, only: :index
   resources :activities, only: :index
   resource :upcoming, only: :show, controller: "upcoming"
+  resource :incoming, only: :show, controller: "incoming"
   resource :search, only: :show, controller: "searches" do
     resource :selection, only: :create, module: :searches
   end
@@ -51,6 +52,7 @@ Rails.application.routes.draw do
       resources :notes
       resources :posts, only: %i[ index show create edit update destroy ]
       resources :people, only: :index
+      resources :mentions, only: :index
       resources :records, only: [] do
         resources :messages, only: %i[ index create edit update destroy ]
         resource :favorite, only: %i[ create destroy ]

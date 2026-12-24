@@ -20,7 +20,12 @@
         </ul>
       <% end %>
 
-      <%= form.rich_text_area :body, toolbar: false, aria: { label: "Message" } %>
+      <%= form.rich_text_area :body,
+            toolbar: false,
+            "permitted-attachment-types": "application/vnd.actiontext.mention",
+            aria: { label: "Message" } do %>
+        <lexxy-prompt trigger="@" name="mention" src="<%= project_mentions_path(@project) %>" supports-space-in-searches></lexxy-prompt>
+      <% end %>
       <%= form.submit "Update message", data: { intent: "accent", width: "full" } %>
     <% end %>
   </div>

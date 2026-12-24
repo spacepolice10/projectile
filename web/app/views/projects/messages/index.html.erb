@@ -27,7 +27,7 @@
   </div>
 
   <% if current_project_membership.allowed_create_message?(@record) %>
-    <%= render "messages/form", message: @message, url: messages_url %>
+    <%= render "messages/form", message: @message, url: messages_url, project: @project %>
   <% end %>
 <% end %>
 

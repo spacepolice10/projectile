@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_181500) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_223000) do
   create_table "access_codes", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "code_digest", null: false
@@ -104,6 +104,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_181500) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["project_id"], name: "index_lists_on_project_id"
+  end
+
+  create_table "mentions", force: :cascade do |t|
+    t.integer "project_id", null: false
+    t.string "mentionable_type", null: false
+    t.integer "mentionable_id", null: false
+    t.integer "mentioner_id", null: false
+    t.integer "mentionee_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["mentionable_type", "mentionable_id", "mentionee_id"], name: "index_mentions_on_mentionable_and_mentionee", unique: true
+    t.index ["mentionable_type", "mentionable_id"], name: "index_mentions_on_mentionable"
+    t.index ["mentionee_id", "created_at", "id"], name: "index_mentions_on_mentionee_and_created_at"
+    t.index ["mentionee_id"], name: "index_mentions_on_mentionee_id"
+    t.index ["mentioner_id"], name: "index_mentions_on_mentioner_id"
+    t.index ["project_id"], name: "index_mentions_on_project_id"
   end
 
   create_table "messages", force: :cascade do |t|
@@ -273,6 +289,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_181500) do
   add_foreign_key "activities", "users", column: "creator_id"
   add_foreign_key "favorites", "users"
   add_foreign_key "lists", "projects"
+  add_foreign_key "mentions", "projects"
+  add_foreign_key "mentions", "users", column: "mentionee_id"
+  add_foreign_key "mentions", "users", column: "mentioner_id"
   add_foreign_key "messages", "users"
   add_foreign_key "project_invitations", "projects"
   add_foreign_key "project_invitations", "users", column: "inviter_id"

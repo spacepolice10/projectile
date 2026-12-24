@@ -29,6 +29,17 @@
     <%= icon "calendar" %>
   <% end %>
 
+  <%= link_to incoming_path,
+        aria: { label: "Incoming", current: ("page" if current_page?(incoming_path)) },
+        data: {
+          intent: current_page?(incoming_path) ? "default" : "secondary",
+          circled: true,
+          tray_dialog: true,
+          tray_dialog_label: "Incoming"
+        } do %>
+    <%= icon "mail" %>
+  <% end %>
+
   <%= link_to activities_path,
         aria: { label: "Activity", current: ("page" if current_page?(activities_path)) },
         data: { intent: current_page?(activities_path) ? "default" : "secondary", circled: true } do %>

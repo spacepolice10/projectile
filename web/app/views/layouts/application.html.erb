@@ -33,7 +33,7 @@
     <%= render "shared/toasts_host" %>
     <%= render "shared/composer_dialog" if authenticated? %>
     <%= render "searches/dialog" if authenticated? %>
-    <% if authenticated? && (controller_path.in?(%w[ projects favorites upcoming activities searches ]) || controller_path.start_with?("projects/")) %>
+    <% if authenticated? && (controller_path.in?(%w[ projects favorites upcoming incoming activities searches ]) || controller_path.start_with?("projects/")) %>
       <% navigation_page = controller_path == "projects" && action_name.in?(%w[ index show ]) %>
       <div class="project-brand">
         <%= render "shared/logo" %>
@@ -43,6 +43,7 @@
         <div class="project-content"><%= yield %></div>
       </div>
       <%= render "shared/workspace_dialog" %>
+      <%= render "shared/tray_dialog" %>
     <% else %>
       <%= yield %>
     <% end %>

@@ -1,0 +1,36 @@
+<% content_for(:title, "Incoming · Projectile") %>
+<% in_tray = turbo_frame_request_id == "tray_dialog_wrap" %>
+
+<% incoming_body = capture do %>
+  <div class="workspace">
+    <% if @mentions.any? %>
+      <ul id="incoming" data-list role="list">
+        <%= render partial: "mentions/mention", collection: @mentions, as: :mention %>
+      </ul>
+    <% else %>
+      <p id="incoming-empty" data-list-empty>No mentions yet.</p>
+    <% end %>
+  </div>
+<% end %>
+
+<% if in_tray %>
+  <%= turbo_frame_tag "tray_dialog_wrap" do %>
+    <section data-layout="column" data-gapped="md">
+      <header class="tray-dialog-header">
+        <h2>Incoming</h2>
+      </header>
+      <%= incoming_body %>
+    </section>
+  <% end %>
+<% else %>
+  <main>
+    <header class="page-header">
+      <%= link_to projects_path, data: { intent: "tertiary", circled: true }, aria: { label: "Back to projects" } do %>
+        <%= icon "arrow-left" %>
+      <% end %>
+      <h1>Incoming</h1>
+    </header>
+
+    <%= incoming_body %>
+  </main>
+<% end %>

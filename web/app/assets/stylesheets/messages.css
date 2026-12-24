@@ -145,4 +145,31 @@
       margin: 0;
     }
   }
+
+  .mention {
+    display: inline-flex;
+    align-items: baseline;
+    padding-block: 0.05em;
+    padding-inline: 0.35em;
+    border-radius: var(--radius-sm);
+    background-color: color-mix(in oklch, var(--color-accent-1-subtle) 75%, transparent);
+    color: var(--color-accent-1);
+    font-weight: var(--font-weight-medium);
+
+    &[data-me="true"] {
+      background-color: var(--color-accent-1);
+      color: var(--color-invert-accent-1);
+    }
+  }
+
+  .mention-preview {
+    color: var(--color-invert-2);
+    font-size: var(--font-size-sm);
+  }
+
+  .lexxy-prompt-menu__item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
 }
