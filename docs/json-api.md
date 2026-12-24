@@ -15,6 +15,7 @@ without a session cookie do not need a CSRF token.
 | Incoming webhooks | `POST /webhooks/:code` | Created task or note summary (`201` + `Location`), authenticated by webhook code |
 | Profile | `GET/PATCH /profile` | Current user profile |
 | Favorites | `GET /favorites` | Current user's favorited tasks, notes, and posts across joined projects, newest favorite first |
+| Upcoming | `GET /upcoming` | Current user's incomplete tasks due within the next 5 days across joined projects, ordered by deadline |
 | Activities | `GET /activities` | Reverse-chronological activity feed across joined projects (`action`, `particulars`, `description`, `creator`, `activityable`) |
 | Search | `GET /search?search_term=...`, `POST /search/selection` | Matching tasks, notes, and posts across joined projects (or recent selections when `search_term` is blank), and `204` when recording a selection |
 | Projects | `GET /`, `GET/POST /projects`, `GET/PATCH/DELETE /projects/:id` | Project objects (`201` + `Location`) or `204` |
