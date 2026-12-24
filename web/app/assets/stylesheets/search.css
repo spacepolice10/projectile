@@ -1,0 +1,198 @@
+@layer components {
+  dialog.search-dialog {
+    inset-block: auto 0;
+    inset-inline: 0;
+    inline-size: min(100%, var(--container-xs));
+    block-size: min(75dvh, 100dvb - env(safe-area-inset-top, 0px));
+    max-block-size: min(75dvh, 100dvb - env(safe-area-inset-top, 0px));
+    margin-block: auto 0;
+    margin-inline: auto;
+    padding: 0;
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+    border-block-end: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .search-dialog-header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: var(--z-dialog);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-v);
+    padding: var(--space-v) var(--space-h);
+    background-color: var(--card-bg, var(--color-1));
+    border-block-end: var(--border-subtle);
+  }
+
+  .search-dialog-titlebar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-h-half);
+
+    & > h2 {
+      margin: 0;
+      font-size: var(--font-size-lg);
+      line-height: var(--line-height-heading);
+    }
+  }
+
+  .search-dialog-results {
+    padding: var(--space-v) var(--space-h) calc(var(--space-v-2) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .search-dialog-heading {
+    padding-inline: var(--space-h-half);
+    color: var(--color-invert-3);
+  }
+
+  .search-dialog-list {
+    gap: var(--space-v-half);
+  }
+
+  .search-result-link {
+    display: flex;
+    inline-size: 100%;
+    color: var(--color-invert-1);
+    text-decoration: none;
+
+    &:focus-visible {
+      outline: none;
+    }
+  }
+
+  .search-result--jump {
+    border-color: transparent;
+    background-color: transparent;
+  }
+
+  .search-jump-link {
+    align-items: center;
+    gap: var(--space-h-half);
+    padding: var(--space-v-half) var(--space-h-half);
+    border-radius: var(--radius-sm);
+  }
+
+  .search-jump-avatar,
+  .search-jump-badge {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    inline-size: 2rem;
+    block-size: 2rem;
+    overflow: clip;
+    border-radius: var(--radius-full);
+    background-color: var(--color-2);
+    color: var(--color-invert-3);
+
+    & > img {
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
+    }
+
+    & > .project-sidebar-initials {
+      inline-size: 100%;
+      block-size: 100%;
+      border-radius: var(--radius-full);
+      font-size: var(--font-size-xs);
+      line-height: 1;
+    }
+  }
+
+  .search-jump-section {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    margin-inline-start: auto;
+    color: var(--color-invert-3);
+
+    & > img {
+      display: block;
+      inline-size: 1.75rem;
+      block-size: 1.75rem;
+    }
+  }
+
+  .search-result-content {
+    min-inline-size: 0;
+    flex: 1;
+    overflow-wrap: anywhere;
+
+    & > small {
+      color: var(--color-invert-3);
+    }
+  }
+
+  .search-result-meta {
+    color: var(--color-invert-3);
+    font-size: var(--font-size-xs);
+  }
+
+  .search-result--task > .task-rail {
+    align-items: flex-start;
+    padding-block: var(--space-v-half);
+    padding-inline: var(--space-h-half);
+  }
+
+  .search-task-checkbox {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    padding-block-start: 0.15rem;
+    color: var(--color-invert-3);
+
+    &.task-checkbox--completed {
+      color: var(--color-invert-positive);
+    }
+  }
+
+  .search-task-main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  .search-note-card {
+    padding-block: var(--space-v);
+    padding-inline: var(--space-h-half);
+  }
+
+  .search-post-rail {
+    padding-block: var(--space-v-half);
+    padding-inline: var(--space-h-half);
+
+    & .post-body {
+      margin: 0;
+    }
+  }
+
+  .search-result:not(.search-result--note) > .search-dialog-item[aria-selected="true"] {
+    background-color: var(--color-2);
+    color: var(--color-invert-1);
+  }
+
+  .search-result--note > .search-dialog-item[aria-selected="true"] {
+    background-color: light-dark(oklch(0.45 0.01 85 / 0.1), oklch(1 0 none / 0.08));
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .search-result:not(.search-result--note) > .search-dialog-item:hover {
+      background-color: var(--color-2);
+    }
+
+    .search-result--note > .search-dialog-item:hover {
+      background-color: light-dark(oklch(0.45 0.01 85 / 0.08), oklch(1 0 none / 0.06));
+    }
+  }
+
+  .search-dialog-empty {
+    color: var(--color-invert-3);
+    text-shadow: none;
+  }
+}

@@ -1,0 +1,33 @@
+<% combobox = local_assigns.fetch(:combobox, false) %>
+<%= render "searches/search_result",
+      path: jump.path,
+      combobox: combobox,
+      item_class: "search-result--jump",
+      link_class: "search-jump-link" do %>
+  <% if jump.project %>
+    <span class="search-jump-avatar">
+      <%= project_sidebar_avatar jump.project %>
+    </span>
+  <% else %>
+    <span class="search-jump-badge" aria-hidden="true">
+      <%= icon jump.icon %>
+    </span>
+  <% end %>
+
+  <div data-layout="column" data-gapped="none" class="search-result-content">
+    <strong class="utility-line-clamped"><%= highlight_search_result(jump.name, search_term) %></strong>
+    <% if jump.subtitle.present? %>
+      <small class="utility-line-clamped"><%= highlight_search_result(jump.subtitle, search_term) %></small>
+    <% end %>
+  </div>
+
+  <% if jump.project %>
+    <span class="search-jump-section" aria-hidden="true">
+      <% if jump.section_image.present? %>
+        <%= image_tag jump.section_image, size: "28x28", alt: "" %>
+      <% else %>
+        <%= icon jump.icon %>
+      <% end %>
+    </span>
+  <% end %>
+<% end %>

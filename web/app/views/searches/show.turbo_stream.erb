@@ -1,0 +1,3 @@
+<%= turbo_stream.update "search_dialog_results" do %>
+  <%= render "searches/results", records: @records, jumps: @jumps, search_term: @search_term, combobox: true %>
+<% end %>

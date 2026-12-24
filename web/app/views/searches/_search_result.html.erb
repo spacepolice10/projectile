@@ -1,0 +1,43 @@
+<%
+  combobox = local_assigns.fetch(:combobox, false)
+  record = local_assigns[:record]
+  item_id = local_assigns[:id]
+  item_class = local_assigns[:item_class]
+  link_class = local_assigns[:link_class]
+
+  dialog_record = record&.recordable_type&.in?(%w[ Task Note ])
+  actions = []
+  data = { turbo_frame: "_top" }
+
+  if dialog_record
+    data[:turbo_prefetch] = false
+    data[:workspace_dialog] = true
+    data[:workspace_dialog_mobile] = true
+    data[:workspace_dialog_side] = true
+    data[:workspace_dialog_label] = record.search_result_type
+  end
+
+  if record
+    data[:controller] = "recent-search"
+    data[:recent_search_searchable_type_value] = record.class.name
+    data[:recent_search_searchable_id_value] = record.id.to_s
+    data[:recent_search_url_value] = search_selection_path
+    actions << "click->recent-search#record"
+  end
+
+  if combobox
+    data[:search_dialog_target] = "item"
+    actions << "click->search-dialog#close" unless dialog_record
+  end
+
+  data[:action] = actions.join(" ") if actions.any?
+%>
+<%= tag.li(id: (item_id unless combobox), class: class_names("search-result", item_class), data: { list_item: "" }) do %>
+  <%= link_to path,
+        class: class_names("search-result-link", ("search-dialog-item" if combobox), link_class),
+        role: ("option" if combobox),
+        tabindex: ("-1" if combobox),
+        data: data do %>
+    <%= yield %>
+  <% end %>
+<% end %>

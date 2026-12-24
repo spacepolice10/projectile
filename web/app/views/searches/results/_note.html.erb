@@ -1,0 +1,18 @@
+<% excerpt = record.search_result_excerpt %>
+<%= render "searches/search_result",
+      path: project_note_path(project, record),
+      record: record,
+      id: dom_id(record, :search_result),
+      combobox: combobox,
+      item_class: "note-item search-result--note",
+      link_class: "note-card search-note-card" do %>
+  <strong class="note-card-title utility-line-clamped">
+    <%= highlight_search_result(truncate(record.search_result_name, length: 120), search_term) %>
+  </strong>
+  <% if excerpt.present? %>
+    <p class="note-card-excerpt">
+      <%= highlight_search_result(truncate(excerpt, length: 140), search_term) %>
+    </p>
+  <% end %>
+  <small class="search-result-meta utility-line-clamped"><%= project.name %></small>
+<% end %>

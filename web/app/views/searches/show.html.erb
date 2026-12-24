@@ -31,29 +31,12 @@
         aria-label="Clear search"
         data-action="search#cleanup"
       >
-        <%= icon "x" %>
+        <%= icon "backspace" %>
       </button>
     <% end %>
 
     <%= turbo_frame_tag "search_results", data: { search_target: "section" } do %>
-      <% if @records.any? %>
-        <% if @search_term.blank? %>
-          <div data-layout="column" data-gapped="xs">
-            <small>Recent</small>
-            <ul id="search-results" data-list role="list">
-              <%= render partial: "searches/result", collection: @records, as: :record, locals: { search_term: @search_term } %>
-            </ul>
-          </div>
-        <% else %>
-          <ul id="search-results" data-list role="list">
-            <%= render partial: "searches/result", collection: @records, as: :record, locals: { search_term: @search_term } %>
-          </ul>
-        <% end %>
-      <% else %>
-        <p id="search-empty" data-list-empty>
-          <%= @search_term.present? ? "No results. Try another word or a shorter search." : "Type to search tasks, notes, and posts." %>
-        </p>
-      <% end %>
+      <%= render "searches/results", records: @records, jumps: @jumps, search_term: @search_term %>
     <% end %>
   </div>
 </main>

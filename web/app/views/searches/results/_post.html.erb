@@ -1,0 +1,20 @@
+<% author_name = record.user.name.presence || record.user.email_address %>
+<%= render "searches/search_result",
+      path: project_dashboard_path(project, anchor: dom_id(record)),
+      record: record,
+      id: dom_id(record, :search_result),
+      combobox: combobox,
+      item_class: "post-card search-result--post",
+      link_class: "post-rail search-post-rail" do %>
+  <span class="post-avatar"><%= avatar record.user, size: 32 %></span>
+  <div class="post-main">
+    <div class="post-meta">
+      <strong><%= author_name %></strong>
+      <small class="search-result-meta"><%= project.name %></small>
+      <time datetime="<%= record.created_at.iso8601 %>"><%= l(record.created_at, format: :short) %></time>
+    </div>
+    <p class="post-body utility-line-clamped">
+      <%= highlight_search_result(truncate(record.search_result_name, length: 160), search_term) %>
+    </p>
+  </div>
+<% end %>

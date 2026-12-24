@@ -1,28 +1,10 @@
+<% combobox = local_assigns.fetch(:combobox, false) %>
 <% project = record.project %>
-<% path = case record.recordable_type
-   when "Task" then project_task_path(project, record)
-   when "Note" then project_note_path(project, record)
-   when "Post" then project_dashboard_path(project, anchor: dom_id(record))
-   end %>
-<% excerpt = record.search_result_excerpt %>
-
-<li id="<%= dom_id(record, :search_result) %>" data-list-item class="activity-item">
-  <%= link_to path,
-        class: "task-link",
-        data: {
-          turbo_frame: "_top",
-          controller: "recent-search",
-          action: "click->recent-search#record",
-          recent_search_searchable_type_value: record.class.name,
-          recent_search_searchable_id_value: record.id.to_s,
-          recent_search_url_value: search_selection_path
-        } do %>
-    <%= icon record.search_result_icon %>
-    <div data-layout="column" data-gapped="none" class="activity-item-content">
-      <strong class="utility-line-clamped"><%= highlight_search_result(truncate(record.search_result_name, length: 120), search_term) %></strong>
-      <small class="utility-line-clamped">
-        <%= project.name %> · <%= record.search_result_type %><% if excerpt.present? %> · <%= highlight_search_result(truncate(excerpt, length: 140), search_term) %><% end %>
-      </small>
-    </div>
-  <% end %>
-</li>
+<% case record.recordable_type %>
+<% when "Task" %>
+  <%= render "searches/results/task", record: record, project: project, search_term: search_term, combobox: combobox %>
+<% when "Note" %>
+  <%= render "searches/results/note", record: record, project: project, search_term: search_term, combobox: combobox %>
+<% when "Post" %>
+  <%= render "searches/results/post", record: record, project: project, search_term: search_term, combobox: combobox %>
+<% end %>

@@ -176,5 +176,14 @@ class SearchWorkflowsTest < ActionDispatch::IntegrationTest
     get search_path
     assert_response :success
     assert_select "#search-empty", text: "Type to search tasks, notes, and posts."
+
+    get search_path, params: { search_term: "favorites" }
+    assert_response :success
+    assert_select "#search-jumps a[href=?]", favorites_path
+
+    headers = { "Accept" => "application/json", "Authorization" => "Bearer #{@owner.access_codes.create!.code}" }
+    get search_path, params: { search_term: "favorites" }, headers: headers
+    assert_response :ok
+    assert_empty response.parsed_body
   end
 end

@@ -1,0 +1,33 @@
+<% combobox = local_assigns.fetch(:combobox, false) %>
+<% jumps = local_assigns.fetch(:jumps, []) %>
+<% if jumps.any? || records.any? %>
+  <div data-layout="column" data-gapped="md">
+    <% if jumps.any? %>
+      <%= tag.ul(id: ("search-jumps" unless combobox), class: ("search-dialog-list" if combobox), role: combobox ? "listbox" : "list", data: { list: "" }) do %>
+        <%= render partial: "searches/jump", collection: jumps, as: :jump, locals: { search_term: search_term, combobox: combobox } %>
+      <% end %>
+    <% end %>
+
+    <% if records.any? %>
+      <% if search_term.blank? || jumps.any? %>
+        <div data-layout="column" data-gapped="xs">
+          <%= tag.small(search_term.blank? ? "Recent" : "Results", class: ("search-dialog-heading" if combobox)) %>
+          <%= tag.ul(id: ("search-results" unless combobox), class: ("search-dialog-list" if combobox), role: combobox ? "listbox" : "list", data: { list: "" }) do %>
+            <%= render partial: "searches/result", collection: records, as: :record, locals: { search_term: search_term, combobox: combobox } %>
+          <% end %>
+        </div>
+      <% else %>
+        <%= tag.ul(id: ("search-results" unless combobox), class: ("search-dialog-list" if combobox), role: combobox ? "listbox" : "list", data: { list: "" }) do %>
+          <%= render partial: "searches/result", collection: records, as: :record, locals: { search_term: search_term, combobox: combobox } %>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+<% else %>
+  <%= tag.p(
+        search_term.present? ? "No results. Try another word or a shorter search." : "Type to search tasks, notes, and posts.",
+        id: ("search-empty" unless combobox),
+        class: ("search-dialog-empty" if combobox),
+        data: { list_empty: "" }
+      ) %>
+<% end %>

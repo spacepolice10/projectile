@@ -1,0 +1,45 @@
+<% task = record.task %>
+<% repeat = task.repeat %>
+<%= render "searches/search_result",
+      path: project_task_path(project, record),
+      record: record,
+      id: dom_id(record, :search_result),
+      combobox: combobox,
+      item_class: "search-result--task",
+      link_class: class_names("task-rail", "task-rail--completed": task.completed?) do %>
+  <span class="<%= class_names("search-task-checkbox", "task-checkbox--completed": task.completed?) %>" aria-hidden="true">
+    <%= icon task.completed? ? "square-check" : "square" %>
+  </span>
+  <div class="search-task-main">
+    <p class="task-body utility-line-clamped">
+      <%= highlight_search_result(truncate(record.search_result_name, length: 120), search_term) %>
+    </p>
+    <ul class="task-pill-wrap" role="list">
+      <li class="task-pill">
+        <span><%= project.name %></span>
+      </li>
+      <% if task.deadline %>
+        <% today = Date.current %>
+        <% deadline_label = if task.deadline == today
+             "Today"
+           elsif task.deadline == today.tomorrow
+             "Tomorrow"
+           elsif task.deadline.year == today.year
+             task.deadline.strftime("%b %-d")
+           else
+             task.deadline.strftime("%b %-d, %Y")
+           end %>
+        <li class="<%= class_names("task-pill", "task-pill--overdue": !task.completed? && task.deadline < today, "task-pill--today": !task.completed? && task.deadline == today) %>">
+          <%= icon "calendar" %>
+          <time datetime="<%= task.deadline.iso8601 %>"><%= deadline_label %></time>
+        </li>
+      <% end %>
+      <% if repeat %>
+        <li class="task-pill">
+          <%= icon "calendar-repeat" %>
+          <span><%= repeat.short_label %></span>
+        </li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>
