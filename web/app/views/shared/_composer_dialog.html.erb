@@ -5,7 +5,7 @@
 
 <div class="composer-dialog-host"
      data-controller="composer-dialog"
-     data-action="keydown.esc@window->composer-dialog#close turbo:before-cache@document->composer-dialog#close turbo:submit-end->composer-dialog#handleSubmitEnd">
+     data-action="keydown.esc@window->composer-dialog#close keydown.shift+t@document->composer-dialog#openTask keydown.shift+n@document->composer-dialog#openNote turbo:before-cache@document->composer-dialog#close turbo:submit-end->composer-dialog#handleSubmitEnd">
   <div class="composer-dialog-backdrop" hidden data-composer-dialog-target="backdrop" data-action="click->composer-dialog#close" aria-hidden="true"></div>
   <dialog id="composer_dialog" class="composer-dialog card" aria-label="Composer" data-composer-dialog-target="dialog" data-action="close->composer-dialog#reset">
     <turbo-frame id="composer_dialog_frame" data-composer-dialog-target="frame" data-action="turbo:frame-load->composer-dialog#open"></turbo-frame>

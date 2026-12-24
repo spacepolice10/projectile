@@ -26,6 +26,18 @@ export default class extends Controller {
     this.#focusEditor()
   }
 
+  openTask(event) {
+    if (this.#shouldIgnoreHotkey(event)) return
+    event.preventDefault()
+    this.openKind("task")
+  }
+
+  openNote(event) {
+    if (this.#shouldIgnoreHotkey(event)) return
+    event.preventDefault()
+    this.openKind("note")
+  }
+
   openKind(kind, projectId = null) {
     const template = this.templateTargets.find((el) => el.dataset.composerKind === kind)
     if (!template) return false
@@ -108,5 +120,10 @@ export default class extends Controller {
       const target = this.frameTarget.querySelector(".lexxy-editor__content, [autofocus]")
       target?.focus()
     })
+  }
+
+  #shouldIgnoreHotkey(event) {
+    return event.defaultPrevented ||
+      event.target.closest("input, textarea, [contenteditable], lexxy-editor, .lexxy-editor__content")
   }
 }
