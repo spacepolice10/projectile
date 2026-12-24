@@ -1,28 +1,20 @@
 @layer components {
   .note-item {
-    --_item-surface: light-dark(#f8f6ea, oklch(0.28 0.016 90));
-    --_note-rule: light-dark(oklch(0.52 0.04 85 / 0.09), oklch(0.85 0.04 90 / 0.045));
+    --_item-surface: light-dark(#f8f6ea, oklch(0.28 0.01 85));
 
     display: flex;
     align-items: flex-start;
     border-color: light-dark(
-      oklch(0.48 0.04 85 / 0.2),
-      oklch(0.82 0.03 90 / 0.14)
+      oklch(0.48 0.02 85 / 0.2),
+      oklch(0.82 0.02 85 / 0.14)
     );
     background-color: var(--_item-surface);
-    background-image:
-      repeating-linear-gradient(
-        180deg,
-        transparent 0,
-        transparent calc(1.5rem - 1px),
-        var(--_note-rule) calc(1.5rem - 1px),
-        var(--_note-rule) 1.5rem
-      ),
-      linear-gradient(
-        180deg,
-        color-mix(in oklch, var(--_item-surface), oklch(1 0 none) 28%) 0%,
-        color-mix(in oklch, var(--_item-surface), oklch(0.55 0.04 85) 3.5%) 100%
-      );
+    background-image: radial-gradient(
+      circle,
+      light-dark(oklch(0.45 0.01 85 / 0.16), oklch(0.88 0.01 85 / 0.12)) 1px,
+      transparent 1px
+    );
+    background-size: 1.25rem 1.25rem;
   }
 
   .note-card {
@@ -78,43 +70,6 @@
     }
   }
 
-  .note-detail-rails {
-    --card-radius: var(--radius-sm);
-
-    display: flex;
-    flex-direction: column;
-    overflow: clip;
-  }
-
-  .note-detail-rail {
-    display: flex;
-    align-items: center;
-    gap: var(--space-h-half);
-    min-block-size: var(--control-height);
-    padding-block: var(--space-v-half);
-    padding-inline: var(--space-h);
-    color: var(--color-invert-1);
-    font-size: var(--font-size-base-reading);
-    text-decoration: none;
-
-    & > .icon-wrap {
-      color: var(--color-invert-3);
-    }
-
-    &:focus-visible {
-      outline: var(--ring);
-      outline-offset: -2px;
-    }
-
-    &:active {
-      background-color: light-dark(oklch(0 0 none / 0.04), oklch(1 0 none / 0.06));
-    }
-  }
-
-  .note-detail-rail + .note-detail-rail {
-    border-block-start: var(--border-subtle);
-  }
-
   .note-detail-chevron {
     margin-inline-start: auto;
     color: var(--color-invert-4);
@@ -141,45 +96,35 @@
       display: inline-flex;
     }
   }
-
-  .note-delete-form {
-    display: contents;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .note-detail-rail:hover {
-      background-color: var(--color-2);
-    }
-  }
 }
 
 :is(#note-form, #composer-note-form, .task-note-form, .note-detail-body) {
-  --_note-paper: light-dark(#f8f6ea, oklch(0.28 0.016 90));
+  --_note-paper: light-dark(#f8f6ea, oklch(0.28 0.01 85));
   --_note-paper-border: light-dark(
-    oklch(0.48 0.04 85 / 0.2),
-    oklch(0.82 0.03 90 / 0.14)
+    oklch(0.48 0.02 85 / 0.2),
+    oklch(0.82 0.02 85 / 0.14)
   );
   --_note-paper-divider: light-dark(
-    oklch(0.48 0.04 85 / 0.12),
-    oklch(0.82 0.03 90 / 0.1)
+    oklch(0.48 0.02 85 / 0.12),
+    oklch(0.82 0.02 85 / 0.1)
   );
   --_note-paper-bar: light-dark(
-    color-mix(in oklch, var(--_note-paper), oklch(0.55 0.04 85) 4.5%),
+    color-mix(in oklch, var(--_note-paper), oklch(0.55 0.01 85) 4.5%),
     color-mix(in oklch, var(--_note-paper), oklch(1 0 none) 3.5%)
   );
   --_note-paper-hover: light-dark(
-    oklch(0.45 0.04 85 / 0.08),
+    oklch(0.45 0.01 85 / 0.08),
     oklch(1 0 none / 0.08)
   );
   --_note-paper-selected: light-dark(
-    oklch(0.45 0.04 85 / 0.16),
+    oklch(0.45 0.01 85 / 0.16),
     oklch(1 0 none / 0.16)
   );
 
   --lexxy-color-ink: var(--color-invert-1);
   --lexxy-color-ink-medium: var(--color-invert-2);
   --lexxy-color-ink-light: var(--color-invert-3);
-  --lexxy-color-ink-lighter: light-dark(oklch(0.45 0.04 85 / 0.14), oklch(1 0 none / 0.12));
+  --lexxy-color-ink-lighter: light-dark(oklch(0.45 0.01 85 / 0.14), oklch(1 0 none / 0.12));
   --lexxy-color-ink-lightest: var(--_note-paper-bar);
   --lexxy-color-canvas: transparent;
   --lexxy-color-link: var(--color-invert-accent-1);
@@ -192,17 +137,11 @@
   border: 1px solid var(--_note-paper-border);
   border-radius: var(--radius-lg);
   background-color: var(--_note-paper);
-  background-image: linear-gradient(
-    180deg,
-    color-mix(in oklch, var(--_note-paper), oklch(1 0 none) 28%) 0%,
-    var(--_note-paper) 16%,
-    color-mix(in oklch, var(--_note-paper), oklch(0.55 0.04 85) 3.5%) 100%
-  );
   box-shadow:
     inset 0 1px 0 0 light-dark(oklch(1 0 none / 0.85), oklch(1 0 none / 0.08)),
-    inset 0 -1px 0 0 light-dark(oklch(0.45 0.04 85 / 0.08), oklch(0 0 none / 0.3)),
-    0 1px 2px 0 light-dark(oklch(0.28 0.03 82 / 0.06), oklch(0 0 none / 0.25)),
-    0 12px 28px -12px light-dark(oklch(0.28 0.03 82 / 0.14), oklch(0 0 none / 0.45));
+    inset 0 -1px 0 0 light-dark(oklch(0.45 0.01 85 / 0.08), oklch(0 0 none / 0.3)),
+    0 1px 2px 0 light-dark(oklch(0.28 0.01 85 / 0.06), oklch(0 0 none / 0.25)),
+    0 12px 28px -12px light-dark(oklch(0.28 0.01 85 / 0.14), oklch(0 0 none / 0.45));
 }
 
 .note-detail-body {

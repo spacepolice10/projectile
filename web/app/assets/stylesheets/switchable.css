@@ -7,7 +7,6 @@
     --_switch-travel: calc(var(--_switch-inline-size) - var(--_switch-thumb-size) - var(--_switch-padding) * 2);
     --_switch-spin: 140deg;
     --_switch-knob: light-dark(oklch(0.995 0.002 80), oklch(0.96 0.006 82));
-    --_switch-shadow-inset: inset 0 1px 2px light-dark(oklch(0.18 0.012 280 / 0.075), oklch(0 0 none / 0.1875));
 
     appearance: none;
     position: relative;
@@ -35,7 +34,7 @@
       inset: 0;
       border-radius: inherit;
       background-color: light-dark(oklch(0.8 0.01 80), oklch(0.16 0.005 82));
-      box-shadow: var(--_switch-shadow-inset);
+      box-shadow: var(--shadow-inset);
       transition: background-color var(--duration-fast) ease-out;
     }
 
@@ -80,7 +79,7 @@
 
     &:active:not(:disabled)::after {
       scale: 0.96;
-      box-shadow: var(--_switch-shadow-inset);
+      box-shadow: var(--shadow-inset);
     }
 
     &:disabled {

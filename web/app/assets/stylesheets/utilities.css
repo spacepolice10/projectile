@@ -17,4 +17,8 @@
     -webkit-line-clamp: 1;
     overflow: clip;
   }
+
+  .contents-form {
+    display: contents;
+  }
 }

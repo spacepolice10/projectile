@@ -45,7 +45,7 @@
       <% if current_project_membership.allowed_destroy_record?(@record) %>
         <%= button_to project_task_path(@project, @record),
               method: :delete,
-              form: { class: "task-delete-form", data: { turbo_frame: "_top", turbo_confirm: "Delete this task?" } },
+              form: { class: "contents-form", data: { turbo_frame: "_top", turbo_confirm: "Delete this task?" } },
               data: { intent: "tertiary", size: "sm", circled: false },
               aria: { label: "Delete task" } do %>
           <%= icon "trash" %>

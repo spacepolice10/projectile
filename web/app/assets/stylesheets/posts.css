@@ -18,26 +18,6 @@
     gap: var(--space-h);
   }
 
-  .dashboard-project-avatar {
-    display: grid;
-    flex: none;
-    place-items: center;
-    inline-size: 3rem;
-    block-size: 3rem;
-    overflow: clip;
-    border-radius: var(--radius-sm);
-    background-color: var(--color-2);
-    box-shadow:
-      0 0 0 1px light-dark(oklch(0.18 0.012 80 / 0.12), oklch(1 0 none / 0.1)),
-      var(--shadow-sm);
-
-    &>img {
-      inline-size: 100%;
-      block-size: 100%;
-      object-fit: cover;
-    }
-  }
-
   .dashboard-summary-info {
     display: flex;
     flex-direction: column;
@@ -52,34 +32,8 @@
     font-size: var(--font-size-xs);
   }
 
-  .post-composer {
-    --_composer-padding: var(--space-v-half);
-    --_composer-radius: var(--radius-sm);
-    --_composer-surface: light-dark(oklch(0.99 0.002 80 / 0.88),
-        oklch(0.22 0.007 82 / 0.92));
-
-    display: flex;
-    align-items: center;
-    gap: var(--space-h-half);
-    min-block-size: var(--control-height);
-    padding-block: var(--_composer-padding);
-    padding-inline: var(--space-h-half);
-    border: 1px solid light-dark(oklch(0.18 0.012 80 / 0.2),
-        oklch(0 0 none / 0.6));
-    border-radius: var(--_composer-radius);
-    background-color: var(--_composer-surface);
-    box-shadow: var(--shadow-inset);
-
-    &:focus-within {
-      outline: var(--ring);
-      outline-offset: var(--ring-offset);
-      border-color: var(--color-accent-1);
-      background-color: var(--color-1);
-
-      & .task-composer-icon {
-        color: var(--color-accent-1);
-      }
-    }
+  .post-composer:focus-within .task-composer-icon {
+    color: var(--color-accent-1);
   }
 
   .post-avatar {
@@ -188,39 +142,5 @@
     font-weight: var(--font-weight-strong);
     line-height: 1rem;
     text-align: center;
-  }
-
-  .post-delete-form {
-    display: contents;
-  }
-}
-
-/* Unlayered override matching inputable.css: Lexxy ships unlayered borders and row height. */
-.post-composer lexxy-editor {
-  --lexxy-editor-rows: 1lh;
-  --lexxy-editor-padding: 0;
-  --lexxy-content-margin: 0;
-  --lexxy-color-canvas: transparent;
-
-  flex: 1;
-  min-inline-size: 0;
-  min-block-size: 0;
-  border: 0;
-  border-radius: 0;
-  background-color: transparent;
-  box-shadow: none;
-
-  &:focus-within {
-    outline: 0;
-    border-color: transparent;
-  }
-}
-
-.post-composer lexxy-editor .lexxy-editor__content {
-  font-size: var(--font-size-base-typing);
-  line-height: var(--line-height-body);
-
-  &>p {
-    margin: 0;
   }
 }

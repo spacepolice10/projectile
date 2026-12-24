@@ -27,7 +27,7 @@
     <% if membership.allowed_destroy_record?(record) %>
       <%= button_to project_post_path(project, record),
             method: :delete,
-            form: { class: "post-delete-form", data: { turbo_confirm: "Delete this post?" } },
+            form: { class: "contents-form", data: { turbo_confirm: "Delete this post?" } },
             class: "post-delete",
             data: { intent: "tertiary", size: "sm", circled: false },
             aria: { label: "Delete post" } do %>

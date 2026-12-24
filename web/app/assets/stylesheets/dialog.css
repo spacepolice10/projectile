@@ -75,13 +75,13 @@
   .composer-dialog-backdrop {
     position: fixed;
     inset: 0;
-    z-index: 4;
+    z-index: var(--z-composer-dialog-backdrop);
     background-color: oklch(0% 0 0 / 0.14);
   }
 
   dialog.composer-dialog {
     position: fixed;
-    z-index: 5;
+    z-index: var(--z-composer-dialog);
     inset-block-start: auto;
     inset-block-end: calc(var(--space-v) + env(safe-area-inset-bottom, 0px));
     inset-inline: var(--space-h-half);

@@ -6,7 +6,7 @@
       <%= button_to project_task_path(project, record),
             method: :patch,
             params: { task: { completed: !record.task.completed? } },
-            form_class: "task-checkbox-form",
+            form_class: "contents-form",
             class: class_names("task-checkbox", "task-checkbox--completed": record.task.completed?),
             data: { intent: "tertiary", size: "sm", circled: false },
             aria: { label: record.task.completed? ? "Mark incomplete" : "Mark complete" } do %>
