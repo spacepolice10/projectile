@@ -185,7 +185,7 @@ class Projects::TasksControllerTest < ActionDispatch::IntegrationTest
     assert_select "turbo-stream[action='prepend'][target='#{dom_id(@project, :inbox_tasks)}']" do
       assert_select "li##{dom_id(record)}[data-list-item]" do
         assert_select "turbo-frame##{dom_id(record, :rail)}" do
-          assert_select "form.task-checkbox-form[action=?] button.task-checkbox:not([disabled])", project_task_path(@project, record)
+          assert_select "form.contents-form[action=?] button.task-checkbox:not([disabled])", project_task_path(@project, record)
           assert_select "turbo-frame##{dom_id(record, :favorite)} button.task-favorite[aria-pressed='false']"
           assert_select "a.task-link[href=?][data-turbo-frame='_top']", project_task_path(@project, record), text: "Buy milk"
           assert_select "a.task-edit", count: 0

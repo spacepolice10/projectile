@@ -33,7 +33,7 @@ class FavoritesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".project-sidebar > nav.tabbar a[href=?][aria-current='page']", favorites_path
     assert_select "#favorites > li", count: 3
     assert_select "#favorites > li:nth-child(1)[id=?] a[href=?]", dom_id(post), project_record_messages_path(shared, post)
-    assert_select "#favorites > li:nth-child(1) .post-delete-form", count: 0
+    assert_select "#favorites > li:nth-child(1) .post-delete", count: 0
     assert_select "#favorites > li:nth-child(2)[id=?] a[href=?]", dom_id(note), project_note_path(shared, note)
     assert_select "#favorites > li:nth-child(3)[id=?] a[href=?]", dom_id(@task), project_task_path(@project, @task)
     assert_select "#favorites > li[id=?]", dom_id(other_task), count: 0
