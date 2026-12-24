@@ -8,21 +8,31 @@
 
 <%= turbo_frame_tag dom_id(record, :deadline) do %>
   <% if editable %>
-    <details class="deadline-picker card"
-             data-controller="deadline-picker"
-             data-deadline-picker-today-value="<%= today.iso8601 %>"
-             data-action="toggle->deadline-picker#toggle">
-      <summary data-deadline-picker-target="summary">
+    <% dialog_id = dom_id(record, :deadline_picker) %>
+    <div class="picker-field deadline-picker"
+         data-controller="deadline-picker"
+         data-deadline-picker-today-value="<%= today.iso8601 %>">
+      <button type="button"
+              class="picker-trigger card"
+              popovertarget="<%= dialog_id %>"
+              aria-haspopup="dialog"
+              aria-expanded="false"
+              data-deadline-picker-target="trigger">
         <%= icon "calendar" %>
         <% if task.deadline %>
           <time datetime="<%= task.deadline.iso8601 %>" aria-label="Deadline: <%= l(task.deadline, format: :long) %>"><%= task.deadline.strftime("%a, %B %-d, %Y") %></time>
         <% else %>
-          <span class="deadline-picker-placeholder">Add deadline</span>
+          <span class="picker-trigger-placeholder">Add deadline</span>
         <% end %>
-        <span class="deadline-picker-chevron"><%= icon "chevron-down" %></span>
-      </summary>
+        <span class="picker-trigger-chevron"><%= icon "chevron-down" %></span>
+      </button>
 
-      <div class="deadline-picker-body">
+      <dialog id="<%= dialog_id %>"
+              class="dialog card picker-dialog"
+              popover
+              aria-label="Deadline"
+              data-deadline-picker-target="dialog"
+              data-action="toggle->deadline-picker#toggle">
         <%= form_with model: task, url: project_task_path(project, record), method: :patch,
               class: "picker--form",
               data: { action: "keydown->deadline-picker#navigate" } do %>
@@ -69,8 +79,8 @@
             </li>
           </template>
         <% end %>
-      </div>
-    </details>
+      </dialog>
+    </div>
   <% elsif task.deadline %>
     <p data-layout="flex">
       <%= icon "calendar" %>

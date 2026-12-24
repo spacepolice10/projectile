@@ -96,67 +96,111 @@
     font-size: var(--font-size-sm);
   }
 
-  .deadline-picker {
+  .picker-field {
+    anchor-scope: --picker-anchor;
+  }
+
+  .picker-trigger {
     --card-radius: var(--radius-sm);
 
-    overflow: clip;
+    anchor-name: --picker-anchor;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--space-h-half);
+    inline-size: 100%;
+    min-block-size: var(--control-height);
+    padding-block: var(--space-v-half);
+    padding-inline: 0.75rem;
+    border: var(--card-border);
+    border-radius: var(--card-radius);
+    background-color: var(--card-bg);
+    background-image: none;
+    box-shadow: var(--card-shadow);
+    color: var(--color-invert-1);
+    font-size: var(--font-size-base-reading);
+    font-weight: var(--font-weight-regular);
+    text-align: start;
 
-    & > summary {
-      display: flex;
-      align-items: center;
-      gap: var(--space-h-half);
-      min-block-size: var(--control-height);
-      padding-block: var(--space-v-half);
-      padding-inline: var(--space-h);
-      color: var(--color-invert-1);
-      font-size: var(--font-size-base-reading);
-      list-style: none;
-      cursor: pointer;
-      user-select: none;
+    & > .icon-wrap {
+      flex: none;
+      color: var(--color-invert-3);
+    }
 
-      &::-webkit-details-marker {
-        display: none;
+    &:focus-visible {
+      outline: var(--ring);
+      outline-offset: -2px;
+    }
+
+    &:active:not(:disabled) {
+      background-color: var(--color-2);
+      background-image: none;
+      box-shadow: var(--card-shadow);
+      transform: none;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled) {
+        background-color: var(--color-2);
       }
+    }
 
-      & > .icon-wrap {
-        flex: none;
-        color: var(--color-invert-3);
-      }
-
-      &:focus-visible {
-        outline: var(--ring);
-        outline-offset: -2px;
-        border-radius: inherit;
-      }
-
-      @media (hover: hover) and (pointer: fine) {
-        &:hover {
-          background-color: var(--color-2);
-        }
-      }
-
-      @media (pointer: coarse) {
-        min-block-size: var(--coarse-target);
-      }
+    @media (pointer: coarse) {
+      min-block-size: var(--coarse-target);
     }
   }
 
-  .deadline-picker-placeholder {
+  .picker-trigger-placeholder {
     color: var(--color-invert-3);
   }
 
-  .deadline-picker-chevron {
+  .picker-trigger-chevron {
     margin-inline-start: auto;
     color: var(--color-invert-4);
+    transition: rotate var(--duration-fast) ease-out;
   }
 
-  .deadline-picker[open] .deadline-picker-chevron {
+  .picker-trigger[aria-expanded="true"] .picker-trigger-chevron,
+  .picker-field:has(.picker-dialog:is(:popover-open, [open])) .picker-trigger-chevron {
     rotate: 180deg;
   }
 
-  .deadline-picker-body {
-    padding: var(--space-v) var(--space-h-half);
-    border-block-start: var(--border-subtle);
+  .picker-field > dialog.picker-dialog {
+    position-anchor: --picker-anchor;
+  }
+
+  @media (width > 40rem) {
+    dialog.picker-dialog {
+      --card-radius: var(--radius-sm);
+
+      position-area: block-end span-inline-end;
+      position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+      inset: auto;
+      inline-size: max(anchor-size(inline), var(--picker-dialog-min-width, 16rem));
+      max-inline-size: min(calc(100vw - var(--space-h)), var(--picker-dialog-max-width, 22rem));
+      max-block-size: min(24rem, 60dvh);
+      margin: 0;
+      margin-block: var(--space-v-half);
+      translate: 0 -0.25rem;
+
+      &:modal,
+      &[open],
+      &:popover-open {
+        translate: 0 0;
+
+        @starting-style {
+          opacity: 0;
+          translate: 0 -0.25rem;
+        }
+      }
+
+      &::backdrop,
+      &:modal::backdrop,
+      &[open]::backdrop,
+      &:popover-open::backdrop {
+        background-color: transparent;
+      }
+    }
   }
 
   .task-schedule-controls {
@@ -164,10 +208,6 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
     gap: var(--space-v) var(--space-h-half);
-
-    &:has(details[open]) {
-      grid-template-columns: minmax(0, 1fr);
-    }
 
     & > turbo-frame {
       display: block;

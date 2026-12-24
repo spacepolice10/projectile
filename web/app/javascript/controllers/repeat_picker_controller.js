@@ -3,19 +3,34 @@ import { repeatSuggestions } from "helpers/repeat_rules"
 import { navigateCombobox } from "helpers/combobox"
 
 export default class extends Controller {
-  static targets = [ "summary", "textfield", "defaults", "results", "hint", "template" ]
+  static targets = [ "trigger", "dialog", "textfield", "defaults", "results", "hint", "template" ]
   static values = { anchor: String }
 
   connect() {
     this.search()
   }
 
-  toggle() {
-    if (!this.element.open) return
+  toggle(event) {
+    const open = event.newState === "open"
+    if (this.hasTriggerTarget) {
+      this.triggerTarget.setAttribute("aria-expanded", String(open))
+    }
+    if (!open) return
 
     this.textfieldTarget.value = ""
     this.search()
     this.textfieldTarget.focus()
+  }
+
+  close() {
+    if (this.hasDialogTarget) {
+      if (this.dialogTarget.matches(":popover-open")) {
+        this.dialogTarget.hidePopover()
+      } else if (this.dialogTarget.open) {
+        this.dialogTarget.close()
+      }
+    }
+    if (this.hasTriggerTarget) this.triggerTarget.focus()
   }
 
   search() {
@@ -54,8 +69,7 @@ export default class extends Controller {
         this.search()
         this.textfieldTarget.focus()
       } else {
-        this.element.open = false
-        if (this.hasSummaryTarget) this.summaryTarget.focus()
+        this.close()
       }
     }
   }

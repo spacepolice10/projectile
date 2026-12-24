@@ -1,24 +1,19 @@
+<% subtasks = task.subtasks.to_a %>
 <section id="subtasks" aria-label="Subtasks" data-layout="column" data-gapped="sm">
   <div id="<%= dom_id(record, :subtask_errors) %>" class="subtask-errors" aria-live="polite">
     <%= render "projects/tasks/subtasks/errors", subtask: invalid_subtask %>
   </div>
 
   <% if editable %>
-    <%= form_with model: invalid_subtask&.new_record? ? invalid_subtask : Subtask.new,
-          url: project_task_subtasks_path(project, record), class: "task-composer",
-          data: { controller: "task-composer",
-                  action: "turbo:submit-start->task-composer#remember turbo:submit-end->task-composer#reset" } do |form| %>
-      <span class="task-composer-icon" aria-hidden="true"><%= icon "plus" %></span>
-      <%= form.text_field :name, required: true, placeholder: "Add a subtask…", aria: { label: "Add a subtask" },
-            data: { task_composer_target: "editor", action: "keydown->task-composer#submitOnEnter" } %>
-      <%= form.button type: :submit, data: { intent: "accent", size: "sm", circled: false }, aria: { label: "Add subtask" } do %>
-        <%= icon "arrow-right" %>
+    <div id="<%= dom_id(record, :subtask_composer) %>" class="subtask-composer-slot">
+      <% if subtasks.size < Tasklist::MAX_SUBTASKS %>
+        <%= render "projects/tasks/subtasks/composer", project: project, record: record, invalid_subtask: invalid_subtask %>
       <% end %>
-    <% end %>
+    </div>
   <% end %>
 
   <ul id="<%= dom_id(record, :subtasks) %>" class="subtasks-list" role="list">
-    <%= render partial: "projects/tasks/subtasks/subtask", collection: task.subtasks,
+    <%= render partial: "projects/tasks/subtasks/subtask", collection: subtasks,
           locals: { project: project, record: record, editable: editable } %>
   </ul>
 </section>

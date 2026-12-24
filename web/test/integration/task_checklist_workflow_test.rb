@@ -35,6 +35,15 @@ class TaskChecklistWorkflowTest < ActionDispatch::IntegrationTest
     assert_response :created
     second_id = response.parsed_body["id"]
 
+    8.times do |i|
+      post collection, headers: headers, as: :json, params: { subtask: { name: "Extra step #{i + 1}" } }
+      assert_response :created
+    end
+    post collection, headers: headers, as: :json, params: { subtask: { name: "Eleventh step" } }
+    assert_response :unprocessable_entity
+    assert_predicate response.parsed_body["base"], :present?
+    record.task.subtasks.where("name LIKE ?", "Extra step %").destroy_all
+
     patch first_url, headers: headers, as: :json, params: { subtask: { name: "Collect the keys", completed: true } }
     assert_response :ok
 

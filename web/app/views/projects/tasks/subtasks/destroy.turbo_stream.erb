@@ -1,2 +1,6 @@
 <%= turbo_stream.remove @subtask %>
 <%= turbo_stream.update dom_id(@record, :subtask_errors), "" %>
+<% if @task.subtasks.count == Tasklist::MAX_SUBTASKS - 1 %>
+  <%= turbo_stream.update dom_id(@record, :subtask_composer), partial: "projects/tasks/subtasks/composer",
+        locals: { project: @project, record: @record, invalid_subtask: nil } %>
+<% end %>

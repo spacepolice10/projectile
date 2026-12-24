@@ -1,4 +1,6 @@
 class Tasklist < ApplicationRecord
+  MAX_SUBTASKS = 10
+
   belongs_to :task
   has_many :subtasks, -> { order(:id) }, inverse_of: :tasklist, dependent: :destroy
 

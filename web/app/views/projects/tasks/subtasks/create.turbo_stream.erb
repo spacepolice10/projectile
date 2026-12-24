@@ -1,3 +1,6 @@
 <%= turbo_stream.append dom_id(@record, :subtasks), partial: "projects/tasks/subtasks/subtask",
       locals: { project: @project, record: @record, subtask: @subtask, editable: true } %>
 <%= turbo_stream.update dom_id(@record, :subtask_errors), "" %>
+<% if @task.subtasks.count >= Tasklist::MAX_SUBTASKS %>
+  <%= turbo_stream.update dom_id(@record, :subtask_composer), "" %>
+<% end %>
