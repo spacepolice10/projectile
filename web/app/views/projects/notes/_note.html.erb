@@ -1,12 +1,17 @@
 <li id="<%= dom_id(record) %>" data-list-item class="note-item">
   <% note = record.note %>
-  <%= link_to project_note_path(project, record), class: "note-card" do %>
+  <div class="note-card-favorite">
+    <%= render "projects/favorites/button", project: project, record: record %>
+  </div>
+  <%= link_to project_note_path(project, record),
+        class: "note-card",
+        data: { turbo_frame: "_top", turbo_prefetch: false, workspace_dialog: true, workspace_dialog_mobile: true, workspace_dialog_side: true, workspace_dialog_label: "Note" } do %>
     <strong class="note-card-title utility-line-clamped"><%= note.name %></strong>
     <% if (excerpt = note.excerpt) %>
       <p class="note-card-excerpt"><%= excerpt %></p>
     <% end %>
   <% end %>
-  <div class="note-card-favorite">
-    <%= render "projects/favorites/button", project: project, record: record %>
+  <div class="note-card-discussion">
+    <%= render "projects/messages/button", project: project, record: record %>
   </div>
 </li>

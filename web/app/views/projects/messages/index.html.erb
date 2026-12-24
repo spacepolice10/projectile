@@ -1,33 +1,57 @@
-<% content_for(:title, "Discussion · #{@project.name} · Projectile") %>
+<% record_name = @record.search_result_name %>
+<% content_for(:title, "#{record_name} · #{@project.name} · Projectile") %>
+<% in_dialog = turbo_frame_request_id == "workspace_dialog_frame" %>
 <% back_path = @record.post? ? project_dashboard_path(@project) : polymorphic_path([ @project, @record.recordable_name.to_sym ], id: @record) %>
+<% messages_url = project_record_messages_path(@project, @record) %>
+<% discussion_data = {
+     controller: "messages",
+     messages_page_url_value: messages_url,
+     messages_current_user_id_value: Current.user.id,
+     action: "turbo:before-stream-render@document->messages#beforeStreamRender"
+   } %>
 
-<main>
-  <header class="page-header">
-    <%= link_to back_path, data: { intent: "tertiary", circled: true }, aria: { label: "Back" } do %>
-      <%= icon "arrow-left" %>
-    <% end %>
-    <h1>Discussion</h1>
-  </header>
-
+<% discussion_body = capture do %>
   <%= turbo_stream_from @record %>
 
-  <div class="workspace">
-    <ul data-list role="list">
-      <%= render "projects/tasks/task", project: @project, record: @record if @record.task? %>
-      <%= render "projects/notes/note", project: @project, record: @record if @record.note? %>
-      <%= render "projects/posts/post", project: @project, record: @record, messages_count: @messages.size if @record.post? %>
-    </ul>
-
-    <ul id="messages" class="messages-list" role="list">
+  <div class="discussion-scroll"
+       data-messages-target="scroll"
+       data-controller="maintain-scroll"
+       data-action="turbo:before-stream-render@document->maintain-scroll#beforeStreamRender">
+    <ul id="messages" class="messages-list" role="list" data-messages-target="messages">
       <%= render partial: "projects/messages/message", collection: @messages, as: :message %>
     </ul>
 
     <% if @messages.empty? %>
       <p id="messages-empty" data-list-empty>No messages yet.</p>
     <% end %>
-
-    <% if current_project_membership.allowed_create_message?(@record) %>
-      <%= render "messages/form", message: @message, url: project_record_messages_path(@project, @record) %>
-    <% end %>
   </div>
-</main>
+
+  <% if current_project_membership.allowed_create_message?(@record) %>
+    <%= render "messages/form", message: @message, url: messages_url %>
+  <% end %>
+<% end %>
+
+<% if in_dialog %>
+  <%= turbo_frame_tag "workspace_dialog_frame" do %>
+    <%= tag.article class: "discussion-detail", data: discussion_data.merge(layout: "column", gapped: "md") do %>
+      <header class="discussion-detail-header">
+        <h2 class="utility-line-clamped" title="<%= record_name %>"><%= record_name %></h2>
+      </header>
+
+      <%= discussion_body %>
+    <% end %>
+  <% end %>
+<% else %>
+  <main>
+    <header class="page-header">
+      <%= link_to back_path, data: { intent: "tertiary", circled: true }, aria: { label: "Back" } do %>
+        <%= icon "arrow-left" %>
+      <% end %>
+      <h1><%= record_name %></h1>
+    </header>
+
+    <%= tag.div class: "workspace discussion-workspace", data: discussion_data do %>
+      <%= discussion_body %>
+    <% end %>
+  </main>
+<% end %>

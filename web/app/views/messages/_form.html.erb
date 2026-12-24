@@ -1,7 +1,10 @@
 <%= form_with model: message,
       url: url,
       class: "message-composer",
-      data: { controller: "post-composer", action: "turbo:submit-end->post-composer#reset" } do |form| %>
+      data: {
+        controller: "post-composer",
+        action: "turbo:submit-start->messages#prepareForSend turbo:submit-end->post-composer#reset"
+      } do |form| %>
   <% if message.errors.any? %>
     <ul role="alert">
       <% message.errors.full_messages.each do |error| %>

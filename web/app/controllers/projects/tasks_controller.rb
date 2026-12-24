@@ -55,12 +55,6 @@ class Projects::TasksController < ApplicationController
 
   def show
     set_lists
-    @tab = params[:tab] == "discussion" ? :discussion : :details
-    @messages_count = @record.messages.count
-    if @tab == :discussion
-      @message = @record.messages.build
-      @messages = @record.messages.includes({ user: :avatar_attachment }, :rich_text_body).order(:created_at, :id)
-    end
   end
 
   def new
@@ -133,6 +127,7 @@ class Projects::TasksController < ApplicationController
       record_task_update
       respond_to do |format|
         format.turbo_stream do
+          @message_counts = { @record.id => @record.messages.count }
           set_task_counts
         end if turbo_frame_request?
         format.html { redirect_to project_task_path(@project, @record), notice: "Task updated.", status: :see_other }

@@ -14,16 +14,8 @@
     </div>
   </div>
   <footer class="post-footer">
-    <%= link_to project_record_messages_path(project, record),
-          class: "post-discussion",
-          data: { intent: "tertiary", size: "sm", circled: false },
-          aria: { label: messages_count.positive? ? "Discussion, #{messages_count}" : "Discussion" } do %>
-      <%= icon "message" %>
-      <% if messages_count.positive? %>
-        <span class="post-discussion-count"><%= messages_count %></span>
-      <% end %>
-    <% end %>
     <%= render "projects/favorites/button", project: project, record: record %>
+    <%= render "projects/messages/button", project: project, record: record, messages_count: messages_count, class_name: "post-discussion" %>
     <% if membership.allowed_destroy_record?(record) %>
       <%= button_to project_post_path(project, record),
             method: :delete,

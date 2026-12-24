@@ -9,8 +9,18 @@ class MessageWorkflowsTest < ActionDispatch::IntegrationTest
     discussion_path = project_record_messages_path(project, record)
 
     sign_in_as owner
+    get project_tasks_path(project)
+    assert_select "a.record-discussion[href=?][data-workspace-dialog='true'][aria-label='Discussion']", discussion_path
     get project_task_path(project, record)
-    assert_select "nav[data-tabs] a[href=?]", project_task_path(project, record, tab: "discussion"), text: "Discussion"
+    assert_select "nav[data-tabs]", count: 0
+    assert_select "a[href=?]", discussion_path, count: 0
+    get discussion_path, headers: { "Turbo-Frame" => "workspace_dialog_frame" }
+    assert_response :success
+    assert_select "turbo-frame#workspace_dialog_frame article.discussion-detail" do
+      assert_select ".discussion-detail-header a", count: 0
+      assert_select ".discussion-detail-header h2.utility-line-clamped", text: "Task"
+      assert_select ".task-rail", count: 0
+    end
     post discussion_path, params: { message: { body: "<p>Owner message</p>" } }
     owner_message = record.messages.sole
     assert_equal owner, owner_message.user
@@ -26,7 +36,8 @@ class MessageWorkflowsTest < ActionDispatch::IntegrationTest
 
     get discussion_path
     assert_response :success
-    assert_select ".task-rail"
+    assert_select "header.page-header h1", text: "Task"
+    assert_select ".task-rail", count: 0
     assert_select "p", text: "Owner message"
     assert_select "a[href=?]", project_task_path(project, record)
     post discussion_path, params: { message: { body: "" } }
@@ -85,11 +96,16 @@ class MessageWorkflowsTest < ActionDispatch::IntegrationTest
     message = note.messages.create!(user: owner, body: "<p>Note discussion</p>")
 
     sign_in_as owner
+    get project_notes_path(project)
+    assert_select "a.record-discussion[href=?][data-workspace-dialog='true'][aria-label='Discussion, 1']", project_record_messages_path(project, note) do
+      assert_select ".record-discussion-count", text: "1"
+    end
     get project_note_path(project, note)
-    assert_select "a[href=?]", project_record_messages_path(project, note), text: "Discussion"
+    assert_select "a[href=?]", project_record_messages_path(project, note), count: 0
     get project_record_messages_path(project, note)
     assert_response :success
-    assert_select ".note-card-title", text: "Plan"
+    assert_select "header.page-header h1", text: "Plan"
+    assert_select ".note-card-title", count: 0
     assert_select "p", text: "Note discussion"
     get project_record_messages_path(other, note)
     assert_response :not_found
@@ -113,7 +129,7 @@ class MessageWorkflowsTest < ActionDispatch::IntegrationTest
     sign_in_as owner
     get project_record_messages_path(project, record)
     assert_response :success
-    assert_select ".post-card .post-body", text: "Update"
+    assert_select ".post-card", count: 0
 
     assert_turbo_stream_broadcasts record do
       post project_record_messages_path(project, record),
@@ -128,5 +144,66 @@ class MessageWorkflowsTest < ActionDispatch::IntegrationTest
       assert_select "li##{dom_id(message)} .message-body", text: "Live reply"
     end
     assert_select "turbo-stream[action='remove'][target='messages-empty']"
+  end
+
+  test "discussion pages paginate messages with before and after cursors in html and json" do
+    owner = users(:one)
+    project = owner.projects.create!(name: "Workspace")
+    record = project.records.create!(user: owner, recordable: Post.new(body: "<p>Update</p>"))
+    discussion_path = project_record_messages_path(project, record)
+
+    base_time = Time.current.change(usec: 0) - 2.hours
+    messages = 45.times.map do |index|
+      record.messages.create!(
+        user: owner,
+        body: "<p>Message #{index + 1}</p>",
+        created_at: base_time + index.seconds
+      )
+    end
+
+    sign_in_as owner
+    get discussion_path
+    assert_response :success
+    assert_select "[data-controller='messages'][data-messages-page-url-value=?]", discussion_path
+    assert_select ".post-card", count: 0
+    assert_select "ul#messages > li.message-item", count: Message::Pagination::PAGE_SIZE
+    assert_select "li##{dom_id(messages[4])}", count: 0
+    assert_select "li##{dom_id(messages[5])}[data-message-id='#{messages[5].id}']"
+    assert_select "li##{dom_id(messages.last)}[data-message-id='#{messages.last.id}']"
+
+    get discussion_path, params: { before: messages[5].id }
+    assert_response :success
+    assert_select "main", count: 0
+    assert_select "li.message-item", count: 5
+    assert_select "li##{dom_id(messages[0])}"
+    assert_select "li##{dom_id(messages[4])}"
+
+    get discussion_path, params: { before: messages[0].id }
+    assert_response :no_content
+
+    get discussion_path, params: { after: messages[4].id }
+    assert_response :success
+    assert_select "main", count: 0
+    assert_select "li.message-item", count: Message::Pagination::PAGE_SIZE
+    assert_select "li##{dom_id(messages[5])}"
+    assert_select "li##{dom_id(messages.last)}"
+
+    get discussion_path, params: { after: messages.last.id }
+    assert_response :no_content
+
+    get discussion_path, params: { fragment: "1" }
+    assert_response :success
+    assert_select "main", count: 0
+    assert_select "li.message-item", count: Message::Pagination::PAGE_SIZE
+
+    get discussion_path, headers: { "Accept" => "application/json" }
+    assert_response :success
+    last_page_ids = response.parsed_body.map { |item| item["id"] }
+    assert_equal messages.last(Message::Pagination::PAGE_SIZE).map(&:id), last_page_ids
+
+    get discussion_path, params: { before: messages[5].id }, headers: { "Accept" => "application/json" }
+    assert_response :success
+    older_ids = response.parsed_body.map { |item| item["id"] }
+    assert_equal messages.first(5).map(&:id), older_ids
   end
 end

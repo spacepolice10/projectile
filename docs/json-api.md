@@ -40,7 +40,9 @@ without a session cookie do not need a CSRF token.
   the URL has no `.json` suffix. `X-Total-Count` is the number of records in the
   collection, not the current page size. These are offset-based pages, so items
   can shift between pages if the collection changes while you browse.
-  Discussions are not paginated.
+  Discussions return up to 40 messages in chronological order (the latest page
+  by default) and support cursor pagination with `?before=<message_id>` and
+  `?after=<message_id>`.
 - **Rich text** fields expose plain text in `body` / `note` and HTML in
   `body_html` / `note_html`.
 - **Embedded users** expose only `{ id, name, avatar_url }`. `email_address` is

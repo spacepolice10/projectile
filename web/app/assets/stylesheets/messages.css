@@ -1,4 +1,88 @@
 @layer components {
+  dialog.workspace-dialog[open]:has(.discussion-detail) {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+
+    & > turbo-frame {
+      flex: 1;
+      min-block-size: 0;
+      display: flex;
+      flex-direction: column;
+    }
+  }
+
+  .discussion-detail,
+  .discussion-workspace {
+    flex: 1;
+    min-block-size: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-v);
+
+    & > .message-composer {
+      flex: none;
+    }
+  }
+
+  .discussion-workspace {
+    inline-size: min(100%, var(--workspace-main-size));
+  }
+
+  .discussion-scroll {
+    flex: 1;
+    min-block-size: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-v);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    & > .messages-list {
+      margin-block-start: auto;
+    }
+  }
+
+  .discussion-detail-header {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: var(--space-h-half);
+    min-block-size: var(--control-height);
+
+    & > h2 {
+      margin: 0;
+      font-size: var(--font-size-lg);
+      font-weight: var(--font-weight-strong);
+      line-height: var(--line-height-heading);
+    }
+  }
+
+  .discussion-detail [data-list-empty] {
+    color: var(--color-invert-3);
+    text-shadow: none;
+  }
+
+  .record-discussion {
+    position: relative;
+    flex: none;
+  }
+
+  .record-discussion-count {
+    position: absolute;
+    inset-block-start: -0.15rem;
+    inset-inline-end: -0.15rem;
+    min-inline-size: 1rem;
+    padding-inline: 0.2rem;
+    border-radius: var(--radius-full);
+    background-color: var(--color-accent-1);
+    color: var(--color-invert-accent-1);
+    font-size: var(--font-size-2xs);
+    font-weight: var(--font-weight-strong);
+    line-height: 1rem;
+    text-align: center;
+  }
+
   .messages-list {
     display: flex;
     flex-direction: column;
@@ -16,6 +100,16 @@
     align-items: flex-end;
     gap: var(--space-h-half);
     list-style: none;
+
+    &[data-me="true"] {
+      flex-direction: row-reverse;
+
+      & .message-bubble {
+        border-color: color-mix(in oklch, var(--color-accent-1) 35%, transparent);
+        border-radius: 1rem 1rem 0.25rem 1rem;
+        background-color: color-mix(in oklch, var(--color-accent-1-subtle) 88%, transparent);
+      }
+    }
   }
 
   .message-bubble {

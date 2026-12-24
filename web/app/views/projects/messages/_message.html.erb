@@ -1,6 +1,13 @@
 <% author_name = message.user.name.presence || message.user.email_address %>
+<% viewer = local_assigns.key?(:viewer) ? local_assigns[:viewer] : Current.user %>
 
-<li id="<%= dom_id(message) %>" class="message-item">
+<li id="<%= dom_id(message) %>"
+    class="message-item"
+    data-messages-target="message"
+    data-message-id="<%= message.id %>"
+    data-user-id="<%= message.user_id %>"
+    data-sort-value="<%= (message.created_at.to_f * 1000).to_i %>"
+    <% if viewer&.id == message.user_id %>data-me="true"<% end %>>
   <span class="post-avatar" title="<%= author_name %>"><%= avatar message.user, size: 32 %></span>
   <div class="message-bubble">
     <strong class="message-author"><%= author_name %></strong>

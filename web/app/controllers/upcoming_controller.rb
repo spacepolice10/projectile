@@ -9,9 +9,11 @@ class UpcomingController < ApplicationController
       .preload(:project, :favorites, user: :avatar_attachment, recordable: :rich_text_body)
 
     unless request.format.json?
+      records = @records.to_a
       @memberships = Current.user.project_memberships
-        .where(project_id: @records.map(&:project_id).uniq)
+        .where(project_id: records.map(&:project_id).uniq)
         .index_by(&:project_id)
+      @message_counts = Message.where(discussable: records).group(:discussable_id).count
     end
   end
 end

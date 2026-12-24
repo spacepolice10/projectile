@@ -1,0 +1,10 @@
+<% messages_count = local_assigns.fetch(:messages_count) { @message_counts&.fetch(record.id, 0) || 0 } %>
+<%= link_to project_record_messages_path(project, record),
+      class: class_names("record-discussion", local_assigns[:class_name]),
+      data: { intent: "tertiary", size: "sm", circled: false, turbo_frame: "_top", turbo_prefetch: false, workspace_dialog: true, workspace_dialog_mobile: true, workspace_dialog_side: true, workspace_dialog_label: "Discussion" },
+      aria: { label: messages_count.positive? ? "Discussion, #{messages_count}" : "Discussion" } do %>
+  <%= icon "message" %>
+  <% if messages_count.positive? %>
+    <span class="record-discussion-count"><%= messages_count %></span>
+  <% end %>
+<% end %>

@@ -11,6 +11,14 @@ class Projects::MessagesController < ApplicationController
   def index
     @message = @record.messages.build
     set_messages
+
+    if message_fragment_request?
+      if @messages.any?
+        render partial: "projects/messages/message", collection: @messages, as: :message, layout: false
+      else
+        head :no_content
+      end
+    end
   end
 
   def create
@@ -72,7 +80,20 @@ class Projects::MessagesController < ApplicationController
     end
 
     def set_messages
-      @messages = @record.messages.includes({ user: :avatar_attachment }, :rich_text_body).order(:created_at, :id)
+      scoped = @record.messages.includes({ user: :avatar_attachment }, :rich_text_body)
+
+      @messages =
+        if params[:before].present?
+          scoped.page_before(@record.messages.find(params[:before]))
+        elsif params[:after].present?
+          scoped.page_after(@record.messages.find(params[:after]))
+        else
+          scoped.last_page
+        end
+    end
+
+    def message_fragment_request?
+      request.format.html? && (params[:before].present? || params[:after].present? || params[:fragment].present?)
     end
 
     def message_params

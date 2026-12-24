@@ -11,8 +11,8 @@ class FavoritesController < ApplicationController
       @memberships = Current.user.project_memberships
         .where(project_id: records.map(&:project_id).uniq)
         .index_by(&:project_id)
-      posts = records.select(&:post?)
-      @post_message_counts = posts.any? ? Message.where(discussable: posts).group(:discussable_id).count : {}
+      @message_counts = Message.where(discussable: records).group(:discussable_id).count
+      @post_message_counts = @message_counts
     end
   end
 end

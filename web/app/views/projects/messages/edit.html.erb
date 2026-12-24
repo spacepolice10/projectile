@@ -8,18 +8,20 @@
     <h1>Edit message</h1>
   </header>
 
-  <%= form_with model: @message,
-        url: project_record_message_path(@project, @record, @message),
-        data: { container_size: "sm", layout: "column", gapped: "md", surface: "linen" } do |form| %>
-    <% if @message.errors.any? %>
-      <ul role="alert">
-        <% @message.errors.full_messages.each do |error| %>
-          <li><%= error %></li>
-        <% end %>
-      </ul>
-    <% end %>
+  <div class="workspace">
+    <%= form_with model: @message,
+          url: project_record_message_path(@project, @record, @message),
+          data: { layout: "column", gapped: "md", surface: "linen" } do |form| %>
+      <% if @message.errors.any? %>
+        <ul role="alert">
+          <% @message.errors.full_messages.each do |error| %>
+            <li><%= error %></li>
+          <% end %>
+        </ul>
+      <% end %>
 
-    <%= form.rich_text_area :body, toolbar: false, aria: { label: "Message" } %>
-    <%= form.submit "Update message", data: { intent: "accent", width: "full" } %>
-  <% end %>
+      <%= form.rich_text_area :body, toolbar: false, aria: { label: "Message" } %>
+      <%= form.submit "Update message", data: { intent: "accent", width: "full" } %>
+    <% end %>
+  </div>
 </main>

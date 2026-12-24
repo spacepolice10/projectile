@@ -1,4 +1,6 @@
 class Message < ApplicationRecord
+  include Pagination
+
   belongs_to :discussable, polymorphic: true
   belongs_to :user
 
@@ -12,12 +14,12 @@ class Message < ApplicationRecord
 
   private
     def broadcast_message_created
-      broadcast_append_to discussable, target: "messages", partial: "projects/messages/message", locals: { message: self }
+      broadcast_append_to discussable, target: "messages", partial: "projects/messages/message", locals: { message: self, viewer: nil }
       broadcast_remove_to discussable, target: "messages-empty"
     end
 
     def broadcast_message_updated
-      broadcast_replace_to discussable, target: self, partial: "projects/messages/message", locals: { message: self }
+      broadcast_replace_to discussable, target: self, partial: "projects/messages/message", locals: { message: self, viewer: nil }, attributes: { maintain_scroll: true }
     end
 
     def broadcast_message_removed
