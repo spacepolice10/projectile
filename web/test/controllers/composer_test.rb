@@ -10,18 +10,21 @@ class ComposerTest < ActionDispatch::IntegrationTest
   test "task composer creates a task in the selected project" do
     get composer_task_path
     assert_response :success
-    assert_select "form[action=?] select[name='project_id']", tasks_path
+    assert_select "form[action=?] .project-picker input[type='hidden'][name='project_id']", tasks_path
+    assert_select "form[action=?] .deadline-picker input[type='hidden'][name='task[deadline]']", tasks_path
     assert_difference [ "Record.count", "Task.count" ], 1 do
-      post tasks_path, params: { project_id: @project.id, composer: "1", task: { body: "A task" } }
+      post tasks_path, params: { project_id: @project.id, composer: "1", task: { body: "A task", deadline: "2027-02-18" } }
     end
     assert_redirected_to project_tasks_path(@project)
-    assert_equal "A task", @project.records.tasks.sole.task.body.to_plain_text
+    created = @project.records.tasks.sole.task
+    assert_equal "A task", created.body.to_plain_text
+    assert_equal Date.new(2027, 2, 18), created.deadline
   end
 
   test "note composer creates a note in the selected project" do
     get composer_note_path
     assert_response :success
-    assert_select "form[action=?] select[name='project_id']", notes_path
+    assert_select "form[action=?] .project-picker input[type='hidden'][name='project_id']", notes_path
     assert_difference [ "Record.count", "Note.count" ], 1 do
       post notes_path, params: { project_id: @project.id, composer: "1", note: { body: "A note" } }
     end
@@ -38,7 +41,7 @@ class ComposerTest < ActionDispatch::IntegrationTest
     other = Project.create!(name: "Read only", user: users(:two), visibility: :public)
     other.project_memberships.create!(user: @user, role: :follower)
     get composer_task_path
-    assert_select "select[name='project_id'] option[value=?]", other.id.to_s, count: 0
+    assert_select ".project-picker button[data-project-id=?]", other.id.to_s, count: 0
     assert_no_difference "Record.count" do
       post tasks_path, params: { project_id: other.id, task: { body: "Forbidden" } }
       assert_response :forbidden
@@ -52,7 +55,8 @@ class ComposerTest < ActionDispatch::IntegrationTest
     [ composer_task_path, composer_note_path, composer_post_path ].each do |path|
       get path
       assert_response :success
-      assert_select "select[name='project_id'] option[selected][value=?]", personal.id.to_s
+      assert_select ".project-picker input[type='hidden'][name='project_id'][value=?]", personal.id.to_s
+      assert_select ".project-picker button[data-project-id=?][aria-pressed='true']", personal.id.to_s
     end
   end
 
@@ -60,7 +64,8 @@ class ComposerTest < ActionDispatch::IntegrationTest
     get composer_task_path, headers: { "Turbo-Frame" => "composer_dialog_frame" }
     assert_response :success
     assert_select "turbo-frame#composer_dialog_frame .composer-dialog-body--task .task-composer"
-    assert_select "turbo-frame#composer_dialog_frame select[name='project_id']"
+    assert_select "turbo-frame#composer_dialog_frame .project-picker input[type='hidden'][name='project_id']"
+    assert_select "turbo-frame#composer_dialog_frame .deadline-picker input[type='hidden'][name='task[deadline]']"
 
     assert_difference [ "Record.count", "Task.count" ], 1 do
       post tasks_path, params: { project_id: @project.id, composer: "1", task: { body: "Quick task" } }, as: :turbo_stream
@@ -73,7 +78,7 @@ class ComposerTest < ActionDispatch::IntegrationTest
     get composer_note_path, headers: { "Turbo-Frame" => "composer_dialog_frame" }
     assert_response :success
     assert_select "turbo-frame#composer_dialog_frame #composer-note-form"
-    assert_select "turbo-frame#composer_dialog_frame select[name='project_id']"
+    assert_select "turbo-frame#composer_dialog_frame .project-picker input[type='hidden'][name='project_id']"
 
     assert_difference [ "Record.count", "Note.count" ], 1 do
       post notes_path, params: { project_id: @project.id, composer: "1", note: { body: "Quick note" } }, as: :turbo_stream
@@ -85,7 +90,7 @@ class ComposerTest < ActionDispatch::IntegrationTest
     get composer_post_path, headers: { "Turbo-Frame" => "composer_dialog_frame" }
     assert_response :success
     assert_select "turbo-frame#composer_dialog_frame .composer-dialog-body--task .post-composer"
-    assert_select "turbo-frame#composer_dialog_frame select[name='project_id']"
+    assert_select "turbo-frame#composer_dialog_frame .project-picker input[type='hidden'][name='project_id']"
 
     assert_difference [ "Record.count", "Post.count" ], 1 do
       post posts_path, params: { project_id: @project.id, composer: "1", post: { body: "Quick post" } }, as: :turbo_stream

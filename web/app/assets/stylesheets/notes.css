@@ -153,12 +153,12 @@
       border-block-start: 1px solid var(--_note-paper-divider);
       background-color: var(--_note-paper-bar);
 
-      & > input[type="submit"] {
+      & > :is(input[type="submit"], button[type="submit"]) {
         margin-inline-start: auto;
       }
     }
 
-    & select.composer-project-select {
+    & .picker-trigger {
       border-color: var(--_note-paper-border);
       background-color: light-dark(oklch(1 0 none / 0.55), oklch(0 0 none / 0.16));
     }
@@ -230,7 +230,7 @@
       font-size: var(--font-size-xs);
     }
 
-    & > select {
+    & .picker-trigger {
       border-color: var(--_note-paper-border);
       background-color: light-dark(oklch(1 0 none / 0.55), oklch(0 0 none / 0.16));
     }
@@ -241,7 +241,7 @@
 /* Unlayered override matching inputable.css: Lexxy ships unlayered toolbar and editor rules. */
 lexxy-editor.note-editor {
   --lexxy-text-size: var(--font-size-base-typing);
-  --lexxy-editor-rows: 10lh;
+  --lexxy-editor-rows: 14lh;
   --lexxy-editor-padding: var(--space-v) 0.875rem;
   --lexxy-toolbar-button-size: 2rem;
 
@@ -273,22 +273,22 @@ lexxy-editor.note-editor {
 }
 
 .note-detail #note-form lexxy-editor.note-editor {
-  --lexxy-editor-rows: 10lh;
-  max-block-size: 55dvh;
+  --lexxy-editor-rows: 14lh;
+  max-block-size: 60dvh;
 }
 
 .note-composer lexxy-editor.note-editor {
-  --lexxy-editor-rows: 8lh;
+  --lexxy-editor-rows: 12lh;
   min-block-size: 0;
   overflow: hidden;
 }
 
 .note-composer.inline-composer lexxy-editor.note-editor {
-  --lexxy-editor-rows: 5lh;
+  --lexxy-editor-rows: 8lh;
 }
 
 .task-note-form lexxy-editor.note-editor {
-  --lexxy-editor-rows: 5lh;
+  --lexxy-editor-rows: 7lh;
   --lexxy-editor-padding: var(--space-v) var(--space-h-half);
 }
 

@@ -257,15 +257,24 @@ class TasksTest < ActionDispatch::SystemTestCase
     assert_selector ".task-note-form .lexxy-editor__content", text: "Bring the insurance card"
     assert_selector ".deadline-picker:not(.repeat-picker) > button.picker-trigger time[datetime='2027-02-18']", text: "Thu, February 18, 2027"
     assert_selector ".repeat-picker > button.picker-trigger", text: "Every 2 weeks on Thu"
+    assert_selector ".project-picker > button.picker-trigger", text: project.name
     assert_selector "button[aria-label='Reopen Find the office number']"
     assert_no_selector "nav[data-tabs]"
     assert_no_selector "a.record-discussion"
 
     page.current_window.resize_to(390, 844)
+    find(".project-picker > button.picker-trigger").click
+    assert_selector ".project-picker dialog.picker-dialog:popover-open"
+    project_mobile_rect = page.evaluate_script("document.querySelector('.project-picker dialog.picker-dialog').getBoundingClientRect().toJSON()")
+    viewport_height = page.evaluate_script("window.innerHeight")
+    assert_operator project_mobile_rect["bottom"], :>, viewport_height - 32
+    assert_operator project_mobile_rect["width"], :>, 330
+    page.send_keys(:escape)
+    assert_no_selector ".project-picker dialog.picker-dialog:popover-open"
+
     find(".deadline-picker:not(.repeat-picker) > button.picker-trigger").click
     assert_selector ".deadline-picker:not(.repeat-picker) dialog.picker-dialog:popover-open"
     mobile_rect = page.evaluate_script("document.querySelector('.deadline-picker:not(.repeat-picker) dialog.picker-dialog').getBoundingClientRect().toJSON()")
-    viewport_height = page.evaluate_script("window.innerHeight")
     assert_operator mobile_rect["bottom"], :>, viewport_height - 32
     assert_operator mobile_rect["width"], :>, 330
     page.send_keys(:escape)

@@ -112,4 +112,41 @@ class NoteWorkflowsTest < ActionDispatch::IntegrationTest
     assert_response :not_found
     assert_equal "Private note", note.note.reload.name
   end
+
+  test "moving tasks and notes between projects enforces permissions and updates project links" do
+    owner = users(:one)
+    other_user = users(:two)
+    source = owner.projects.create!(name: "Source")
+    destination = owner.projects.create!(name: "Destination")
+    outsider_project = other_user.projects.create!(name: "Outsider", visibility: :public)
+    outsider_project.project_memberships.create!(user: owner, role: :follower)
+    list = source.lists.create!(name: "Launch")
+
+    task_record = source.records.create!(user: owner, list: list, recordable: Task.new(body: "Move me"))
+    task_record.record_activity(:created, creator: owner)
+    note_record = source.records.create!(user: owner, recordable: Note.new(body: "<p>Move note</p>"))
+    note_record.record_activity(:created, creator: owner)
+
+    sign_in_as owner
+    patch project_task_path(source, task_record), params: { project_id: outsider_project.id }
+    assert_response :unprocessable_entity
+    assert_equal source.id, task_record.reload.project_id
+
+    patch project_task_path(source, task_record), params: { project_id: destination.id }
+    assert_redirected_to project_task_path(destination, task_record)
+    assert_equal destination.id, task_record.reload.project_id
+    assert_nil task_record.list_id
+    assert task_record.activities.all? { |activity| activity.project_id == destination.id }
+
+    follow_redirect!
+    assert_select ".project-picker > button.picker-trigger", text: /Destination/
+
+    patch project_note_path(source, note_record), params: { project_id: destination.id }
+    assert_redirected_to project_note_path(destination, note_record)
+    assert_equal destination.id, note_record.reload.project_id
+    assert note_record.activities.all? { |activity| activity.project_id == destination.id }
+
+    follow_redirect!
+    assert_select ".project-picker > button.picker-trigger", text: /Destination/
+  end
 end

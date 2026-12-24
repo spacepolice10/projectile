@@ -31,8 +31,24 @@
   <% if composer %>
     <div class="task-composer"><%= input %></div>
     <footer class="composer-footer">
-      <%= render "composer/project_picker", projects: projects, selected_project: selected_project, id: "composer_task_project_id" %>
-      <%= form.submit "Create task", data: { intent: "accent", size: "sm", circled: true } %>
+      <div class="composer-footer-pickers">
+        <%= render "shared/project_picker",
+              projects: projects,
+              selected_project: selected_project,
+              id: "composer_task_project_id",
+              compact: true %>
+        <%= render "projects/tasks/deadline",
+              task: local_assigns.fetch(:task) { Task.new },
+              mode: :field,
+              id: "composer_task_deadline",
+              compact: true %>
+      </div>
+      <%= form.button type: :submit,
+            class: "composer-submit",
+            data: { intent: "accent", size: "sm", circled: true },
+            aria: { label: "Create task" } do %>
+        <%= icon "arrow-right" %>
+      <% end %>
     </footer>
   <% else %>
     <%= input %>

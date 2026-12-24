@@ -21,19 +21,33 @@ class ComposerDialogTest < ActionDispatch::SystemTestCase
     end
 
     assert_selector "#composer_dialog[open][data-composer-kind='task']"
-    assert_equal personal.id.to_s, find("#composer_task_project_id").value
+    assert_equal personal.id.to_s, find("#composer_task_project_id", visible: :all).value
     assert_empty composer_network_requests
 
     within "#composer_dialog" do
       editor = find(".task-composer .lexxy-editor__content")
       editor.click
       editor.send_keys("Preloaded task")
-      click_button "Create task"
+      find(".deadline-picker > button.picker-trigger").click
+      assert_selector ".deadline-picker dialog.picker-dialog:popover-open"
+      find("input[aria-label='Deadline']").send_keys("2027-02-18", :enter)
+      assert_no_selector ".deadline-picker dialog.picker-dialog:popover-open"
+      assert_selector ".deadline-picker > button.picker-trigger", text: "Feb 18, 2027"
+      find(".project-picker > button.picker-trigger").click
+      assert_selector ".project-picker dialog.picker-dialog:popover-open"
+      within ".project-picker dialog.picker-dialog" do
+        click_button workspace.name
+      end
+      assert_no_selector ".project-picker dialog.picker-dialog:popover-open"
+      assert_selector ".project-picker > button.picker-trigger", text: workspace.name
+      find("button[aria-label='Create task']").click
     end
 
     assert_no_selector "#composer_dialog[open]"
     assert_selector "#toasts", text: "Task added."
-    assert_equal "Preloaded task", personal.records.tasks.last.task.body.to_plain_text
+    created_task = workspace.records.tasks.last.task
+    assert_equal "Preloaded task", created_task.body.to_plain_text
+    assert_equal Date.new(2027, 2, 18), created_task.deadline
 
     within ".project-sidebar" do
       find("button[aria-label='Open']").click
@@ -41,7 +55,7 @@ class ComposerDialogTest < ActionDispatch::SystemTestCase
     end
 
     assert_selector "#composer_dialog[open][data-composer-kind='note']"
-    assert_equal personal.id.to_s, find("#composer_note_project_id").value
+    assert_equal personal.id.to_s, find("#composer_note_project_id", visible: :all).value
     within "#composer_dialog" do
       editor = find(".note-editor .lexxy-editor__content")
       editor.click
@@ -68,14 +82,14 @@ class ComposerDialogTest < ActionDispatch::SystemTestCase
     page.execute_script("document.querySelector('.collection-actions [data-composer-open=\"note\"]').click()")
 
     assert_selector "#composer_dialog[open][data-composer-kind='note']"
-    assert_equal workspace.id.to_s, find("#composer_note_project_id").value
+    assert_equal workspace.id.to_s, find("#composer_note_project_id", visible: :all).value
     assert_empty composer_network_requests
 
     within "#composer_dialog" do
       editor = find(".note-editor .lexxy-editor__content")
       editor.click
       editor.send_keys("Project note", :enter, "Details")
-      click_button "Create note"
+      find("button[aria-label='Create note']").click
     end
 
     assert_no_selector "#composer_dialog[open]"

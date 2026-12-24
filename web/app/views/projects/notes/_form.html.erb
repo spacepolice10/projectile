@@ -18,6 +18,17 @@
      ) %>
 <% end %>
 
+<% if record.persisted? && local_assigns[:projects].present? %>
+  <div class="note-project-control">
+    <%= render "shared/project_picker",
+          projects: projects,
+          selected_project: project,
+          id: dom_id(record, :edit_project_picker),
+          mode: :patch,
+          url: project_note_path(project, record) %>
+  </div>
+<% end %>
+
 <%= form_with model: note, id: "note-form",
       url: record.persisted? ? project_note_path(project, record) : notes_path,
       method: record.persisted? ? :patch : :post,
@@ -31,15 +42,18 @@
     </ul>
   <% end %>
 
-  <% show_project_select = !record.persisted? && local_assigns[:composer] %>
-  <%= hidden_field_tag :composer, "1" if show_project_select %>
-  <%= hidden_field_tag :project_id, project.id if !record.persisted? && !local_assigns[:composer] %>
+  <% available_projects = Array(local_assigns[:projects]).presence || [ project ].compact %>
+  <% show_project_picker = !record.persisted? && (local_assigns[:composer] || available_projects.size > 1) %>
+  <%= hidden_field_tag :composer, "1" if !record.persisted? && local_assigns[:composer] %>
+  <%= hidden_field_tag :project_id, project.id if !record.persisted? && !show_project_picker %>
 
-  <% if show_project_select %>
+  <% if show_project_picker %>
     <div class="note-form-fields">
       <div class="note-form-field">
-        <%= label_tag :project_id, "Project" %>
-        <%= select_tag :project_id, options_from_collection_for_select(projects, :id, :name, project&.id), required: true %>
+        <%= render "shared/project_picker",
+              projects: available_projects,
+              selected_project: project,
+              id: :note_project_id %>
       </div>
     </div>
   <% end %>

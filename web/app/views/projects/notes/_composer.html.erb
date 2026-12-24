@@ -18,8 +18,17 @@
   <%= render "projects/notes/editor", form: form, field: :body, autofocus: composer, data: { task_composer_target: "editor" } %>
   <footer class="composer-footer composer-note-footer">
     <% if composer %>
-      <%= render "composer/project_picker", projects: projects, selected_project: selected_project, id: "composer_note_project_id" %>
+      <%= render "shared/project_picker",
+            projects: projects,
+            selected_project: selected_project,
+            id: "composer_note_project_id",
+            compact: true %>
     <% end %>
-    <%= form.submit "Create note", data: { intent: "accent", size: "sm", circled: true } %>
+    <%= form.button type: :submit,
+          class: "composer-submit",
+          data: { intent: "accent", size: "sm", circled: true },
+          aria: { label: "Create note" } do %>
+      <%= icon "arrow-right" %>
+    <% end %>
   </footer>
 <% end %>

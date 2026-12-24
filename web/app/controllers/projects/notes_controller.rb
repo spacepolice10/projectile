@@ -18,9 +18,11 @@ class Projects::NotesController < ApplicationController
   end
 
   def show
+    set_movable_projects
   end
 
   def new
+    @projects = creatable_projects
     @note = Note.new
     @record = @project.records.new(user: Current.user, recordable: @note)
   end
@@ -52,9 +54,10 @@ class Projects::NotesController < ApplicationController
         format.turbo_stream { head :unprocessable_entity }
         format.html do
           if params[:composer] == "1"
-            @projects = Project.creatable_records_by(Current.user).order(:name)
+            @projects = creatable_projects
             render "composer/notes/show", status: :unprocessable_entity
           else
+            @projects = creatable_projects
             render :new, status: :unprocessable_entity
           end
         end
@@ -64,13 +67,46 @@ class Projects::NotesController < ApplicationController
   end
 
   def edit
+    set_movable_projects
   end
 
   def update
-    if @note.update(note_params)
-      record_note_update
+    target_project = resolve_target_project
+    if target_project == :invalid
       respond_to do |format|
-        format.html { redirect_to project_note_path(@project, @record), notice: "Note updated.", status: :see_other }
+        format.html do
+          set_movable_projects
+          render :edit, status: :unprocessable_entity
+        end
+        format.json { render json: { errors: @record.errors.to_hash }, status: :unprocessable_entity }
+      end
+      return
+    end
+
+    project_changed = target_project.present? && target_project.id != @project.id
+    previous_project = @project
+    attributes = note_params
+
+    saved = Record.transaction do
+      if project_changed
+        @record.project = target_project
+        raise ActiveRecord::Rollback unless @record.save
+        @record.activities.update_all(project_id: target_project.id)
+        @project = target_project
+      end
+      if attributes.present?
+        raise ActiveRecord::Rollback unless @note.update(attributes)
+      end
+      true
+    end
+
+    if saved
+      record_note_update(project_changed: project_changed)
+      respond_to do |format|
+        format.html do
+          notice = project_changed ? "Note moved to #{@project.name}." : "Note updated."
+          redirect_to project_note_path(@project, @record), notice: notice, status: :see_other
+        end
         format.json do
           if request.headers["Prefer"] == "return=minimal"
             head :ok
@@ -80,8 +116,12 @@ class Projects::NotesController < ApplicationController
         end
       end
     else
+      @project = previous_project if project_changed
       respond_to do |format|
-        format.html { render :edit, status: :unprocessable_entity }
+        format.html do
+          set_movable_projects
+          render :edit, status: :unprocessable_entity
+        end
         format.json { render json: { errors: @note.errors.to_hash.presence || @record.errors.to_hash }, status: :unprocessable_entity }
       end
     end
@@ -96,18 +136,40 @@ class Projects::NotesController < ApplicationController
   end
 
   private
+    def creatable_projects
+      Project.creatable_records_by(Current.user).includes(:avatar_attachment).order(:name).to_a
+    end
+
+    def set_movable_projects
+      return unless current_project_membership&.allowed_update_record?(@record)
+
+      @projects = creatable_projects
+    end
+
+    def resolve_target_project
+      requested_id = (request.request_parameters["project_id"] || request.request_parameters.dig("note", "project_id") || request.query_parameters["project_id"]).presence
+      return nil unless requested_id && requested_id.to_i != @project.id
+
+      target = Project.creatable_records_by(Current.user).find_by(id: requested_id)
+      return target if target
+
+      @record.errors.add(:project_id, "is not a project you can move notes to")
+      :invalid
+    end
+
     def set_record
       @record = @project.records.notes.find(params[:id])
       @note = @record.note
     end
 
     def note_params
-      params.expect(note: :body)
+      params.key?(:note) ? params.expect(note: :body) : {}
     end
 
-    def record_note_update
+    def record_note_update(project_changed: false)
       fields = []
       fields << "body" if @note.rich_text_body&.saved_change_to_body?
+      fields << "project" if project_changed
       @record.record_activity(:updated, fields: fields) if fields.any?
     end
 end

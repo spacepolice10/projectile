@@ -3,6 +3,16 @@
 <% in_dialog = turbo_frame_request_id == "workspace_dialog_frame" %>
 
 <% note_detail = capture do %>
+  <div class="note-project-control">
+    <%= render "shared/project_picker",
+          projects: Array(@projects),
+          selected_project: @project,
+          id: dom_id(@record, :project_picker),
+          mode: :patch,
+          url: project_note_path(@project, @record),
+          editable: editable %>
+  </div>
+
   <% if editable %>
     <%= form_with model: @note, id: "note-form",
           url: project_note_path(@project, @record),

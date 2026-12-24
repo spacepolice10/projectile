@@ -53,9 +53,14 @@ export default class extends Controller {
     }
 
     if (projectId) {
-      const select = this.frameTarget.querySelector('select[name="project_id"]')
-      const option = select?.querySelector(`option[value="${CSS.escape(projectId)}"]`)
-      if (option) select.value = projectId
+      const picker = this.frameTarget.querySelector("[data-controller~='project-picker']")
+      if (picker) {
+        picker.dataset.projectPickerSelectedIdValue = projectId
+      } else {
+        const select = this.frameTarget.querySelector('select[name="project_id"]')
+        const option = select?.querySelector(`option[value="${CSS.escape(projectId)}"]`)
+        if (option) select.value = projectId
+      }
     }
 
     this.open()

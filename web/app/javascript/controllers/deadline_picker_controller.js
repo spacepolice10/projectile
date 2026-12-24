@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 import { deadlineDates } from "helpers/deadline_dates"
 import { navigateCombobox } from "helpers/combobox"
 
-const dateLabel = new Intl.DateTimeFormat("en", {
+const fullDateLabel = new Intl.DateTimeFormat("en", {
   weekday: "short",
   month: "long",
   day: "numeric",
@@ -10,9 +10,27 @@ const dateLabel = new Intl.DateTimeFormat("en", {
   timeZone: "UTC",
 })
 
+const shortDateLabel = new Intl.DateTimeFormat("en", {
+  month: "short",
+  day: "numeric",
+  timeZone: "UTC",
+})
+
+const shortDateWithYearLabel = new Intl.DateTimeFormat("en", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+  timeZone: "UTC",
+})
+
 export default class extends Controller {
-  static targets = [ "trigger", "dialog", "textfield", "defaults", "results", "hint", "template" ]
-  static values = { today: String }
+  static targets = [ "trigger", "dialog", "textfield", "defaults", "results", "hint", "template", "input", "label", "clear" ]
+  static values = {
+    today: String,
+    mode: { type: String, default: "patch" },
+    compact: { type: Boolean, default: false },
+    placeholder: { type: String, default: "Add deadline" }
+  }
 
   connect() {
     this.search()
@@ -41,6 +59,15 @@ export default class extends Controller {
     if (this.hasTriggerTarget) this.triggerTarget.focus()
   }
 
+  select(event) {
+    if (this.modeValue !== "field") return
+    event.preventDefault()
+
+    const date = event.currentTarget.value || ""
+    this.#applyDeadline(date)
+    this.close()
+  }
+
   search() {
     const query = this.textfieldTarget.value.trim()
     const dates = deadlineDates(query, this.todayValue)
@@ -50,7 +77,7 @@ export default class extends Controller {
     this.resultsTarget.replaceChildren(...dates.map((date) => {
       const item = this.templateTarget.content.firstElementChild.cloneNode(true)
       item.querySelector("button").value = date
-      item.querySelector("[data-date-label]").textContent = dateLabel.format(new Date(`${date}T00:00:00Z`))
+      item.querySelector("[data-date-label]").textContent = fullDateLabel.format(new Date(`${date}T00:00:00Z`))
       return item
     }))
   }
@@ -58,11 +85,17 @@ export default class extends Controller {
   navigate(event) {
     if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
     const list = this.defaultsTarget.hidden ? this.resultsTarget : this.defaultsTarget
-    const buttons = [...list.querySelectorAll("button")]
+    const buttons = [...list.querySelectorAll("li:not([hidden]) button")]
 
     if (event.key === "Enter" && event.target === this.textfieldTarget) {
       event.preventDefault()
-      if (buttons[0]) buttons[0].form.requestSubmit(buttons[0])
+      if (buttons[0]) {
+        if (this.modeValue === "field") {
+          buttons[0].click()
+        } else {
+          buttons[0].form.requestSubmit(buttons[0])
+        }
+      }
     } else if (["ArrowDown", "ArrowUp"].includes(event.key)) {
       event.preventDefault()
       const direction = event.key === "ArrowDown" ? "down" : "up"
@@ -80,5 +113,40 @@ export default class extends Controller {
         this.close()
       }
     }
+  }
+
+  #applyDeadline(isoDate) {
+    if (this.hasInputTarget) this.inputTarget.value = isoDate
+    if (this.hasClearTarget) this.clearTarget.hidden = !isoDate
+
+    if (!this.hasLabelTarget) return
+
+    if (!isoDate) {
+      this.labelTarget.textContent = this.placeholderValue
+      this.labelTarget.classList.add("picker-trigger-placeholder")
+      this.labelTarget.removeAttribute("datetime")
+      return
+    }
+
+    this.labelTarget.textContent = this.#formatLabel(isoDate)
+    this.labelTarget.classList.remove("picker-trigger-placeholder")
+  }
+
+  #formatLabel(isoDate) {
+    if (!this.compactValue) {
+      return fullDateLabel.format(new Date(`${isoDate}T00:00:00Z`))
+    }
+
+    if (isoDate === this.todayValue) return "Today"
+    const todayDate = new Date(`${this.todayValue}T00:00:00Z`)
+    const tomorrow = new Date(todayDate)
+    tomorrow.setUTCDate(tomorrow.getUTCDate() + 1)
+    if (isoDate === tomorrow.toISOString().slice(0, 10)) return "Tomorrow"
+
+    const date = new Date(`${isoDate}T00:00:00Z`)
+    if (date.getUTCFullYear() === todayDate.getUTCFullYear()) {
+      return shortDateLabel.format(date)
+    }
+    return shortDateWithYearLabel.format(date)
   }
 }

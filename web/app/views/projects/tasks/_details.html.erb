@@ -1,5 +1,14 @@
 <section data-layout="column" data-gapped="md" aria-label="Task details">
   <div class="task-schedule-controls">
+    <div class="task-project-control">
+      <%= render "shared/project_picker",
+            projects: local_assigns.fetch(:projects, []),
+            selected_project: project,
+            id: dom_id(record, :project_picker),
+            mode: :patch,
+            url: project_task_path(project, record),
+            editable: editable %>
+    </div>
     <%= render "projects/tasks/deadline", project: project, record: record, task: task, editable: editable %>
     <%= render "projects/tasks/repeat", project: project, record: record, task: task, editable: editable %>
   </div>

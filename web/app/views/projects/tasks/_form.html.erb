@@ -24,14 +24,17 @@
     <% end %>
 
     <div data-layout="column" data-gapped="sm">
-      <% unless record.persisted? %>
-        <% if local_assigns[:composer] %>
-          <%= hidden_field_tag :composer, "1" %>
-          <%= label_tag :project_id, "Project" %>
-          <%= select_tag :project_id, options_from_collection_for_select(projects, :id, :name, project&.id), required: true %>
-        <% else %>
-          <%= hidden_field_tag :project_id, project.id %>
-        <% end %>
+      <% available_projects = Array(local_assigns[:projects]).presence || [ project ].compact %>
+      <% if !record.persisted? && local_assigns[:composer] %>
+        <%= hidden_field_tag :composer, "1" %>
+      <% end %>
+      <% if record.persisted? || local_assigns[:composer] || available_projects.size > 1 %>
+        <%= render "shared/project_picker",
+              projects: available_projects,
+              selected_project: project,
+              id: record.persisted? ? dom_id(record, :edit_project_id) : :task_project_id %>
+      <% else %>
+        <%= hidden_field_tag :project_id, project.id %>
       <% end %>
 
       <%= form.label :body, "Task" %>

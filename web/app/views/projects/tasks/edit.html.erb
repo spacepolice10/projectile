@@ -4,6 +4,6 @@
   <% content_for(:title, "Edit task · #{@project.name} · Projectile") %>
 
   <main>
-    <%= render "form", project: @project, record: @record, task: @task %>
+    <%= render "form", project: @project, record: @record, task: @task, projects: @projects %>
   </main>
 <% end %>

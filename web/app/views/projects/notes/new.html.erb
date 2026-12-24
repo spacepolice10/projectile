@@ -1,5 +1,5 @@
 <% content_for(:title, "New note · #{@project.name} · Projectile") %>
 
 <main>
-  <%= render "form", project: @project, record: @record, note: @note %>
+  <%= render "form", project: @project, record: @record, note: @note, projects: @projects %>
 </main>

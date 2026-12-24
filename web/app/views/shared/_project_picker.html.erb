@@ -1,0 +1,108 @@
+<%
+  mode = local_assigns.fetch(:mode, :field)
+  editable = local_assigns.fetch(:editable, true)
+  compact = local_assigns.fetch(:compact, false)
+  label = local_assigns.fetch(:label, "Project")
+  input_name = local_assigns.fetch(:input_name, "project_id")
+  field_id = local_assigns.fetch(:id, :project_picker)
+  dialog_id = "#{field_id}_dialog"
+  current_project = selected_project || projects.first
+%>
+
+<% if editable && projects.present? %>
+  <div class="<%= class_names("picker-field", "project-picker", "picker-field--compact": compact) %>"
+       data-controller="project-picker"
+       data-project-picker-mode-value="<%= mode %>"
+       data-project-picker-selected-id-value="<%= current_project&.id %>">
+    <% if mode == :field %>
+      <%= hidden_field_tag input_name, current_project&.id, id: field_id, data: { project_picker_target: "input" } %>
+    <% end %>
+
+    <button type="button"
+            class="picker-trigger card"
+            popovertarget="<%= dialog_id %>"
+            aria-haspopup="dialog"
+            aria-expanded="false"
+            aria-label="<%= label %>"
+            data-project-picker-target="trigger">
+      <span class="project-picker-avatar" aria-hidden="true" data-project-picker-target="triggerAvatar">
+        <% if current_project %>
+          <%= project_sidebar_avatar(current_project) %>
+        <% else %>
+          <%= icon "folder" %>
+        <% end %>
+      </span>
+      <span class="project-picker-name" data-project-picker-target="triggerName"><%= current_project&.name || "Select project" %></span>
+      <span class="picker-trigger-chevron"><%= icon "chevron-down" %></span>
+    </button>
+
+    <dialog id="<%= dialog_id %>"
+            class="dialog card picker-dialog"
+            popover
+            aria-label="<%= label %>"
+            data-project-picker-target="dialog"
+            data-action="toggle->project-picker#toggle keydown->project-picker#navigate">
+      <% list_content = capture do %>
+        <input type="text"
+               autocomplete="off"
+               class="picker--request"
+               placeholder="Filter projects…"
+               aria-label="Filter <%= label.downcase %>"
+               data-project-picker-target="textfield"
+               data-action="input->project-picker#search">
+
+        <ul class="picker--list" role="list" data-project-picker-target="list">
+          <% projects.each do |item| %>
+            <% selected = item.id == current_project&.id %>
+            <li>
+              <% if mode == :patch %>
+                <button type="submit"
+                        name="<%= input_name %>"
+                        value="<%= item.id %>"
+                        class="picker--item"
+                        aria-pressed="<%= selected %>"
+                        data-project-id="<%= item.id %>"
+                        data-search-text="<%= item.name.downcase %>"
+                        data-action="click->project-picker#choosePatch">
+                  <span class="project-picker-avatar" aria-hidden="true"><%= project_sidebar_avatar(item) %></span>
+                  <span class="project-picker-name"><%= item.name %></span>
+                  <%= tag.span icon("check"), class: "picker--item-meta project-picker-check", hidden: !selected, aria: { hidden: true } %>
+                </button>
+              <% else %>
+                <button type="button"
+                        class="picker--item"
+                        aria-pressed="<%= selected %>"
+                        data-project-id="<%= item.id %>"
+                        data-search-text="<%= item.name.downcase %>"
+                        data-action="click->project-picker#select">
+                  <span class="project-picker-avatar" aria-hidden="true"><%= project_sidebar_avatar(item) %></span>
+                  <span class="project-picker-name"><%= item.name %></span>
+                  <%= tag.span icon("check"), class: "picker--item-meta project-picker-check", hidden: !selected, aria: { hidden: true } %>
+                </button>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+
+        <p class="picker--hint" hidden data-project-picker-target="hint">
+          No matching projects.
+        </p>
+      <% end %>
+
+      <% if mode == :patch %>
+        <%= form_with url: url, method: :patch, class: "picker--form", data: { turbo_frame: "_top" } do %>
+          <%= list_content %>
+        <% end %>
+      <% else %>
+        <div class="picker--form">
+          <%= list_content %>
+        </div>
+      <% end %>
+    </dialog>
+  </div>
+<% elsif current_project %>
+  <div class="picker-trigger picker-trigger--static card" aria-label="<%= label %>: <%= current_project.name %>">
+    <span class="project-picker-avatar" aria-hidden="true"><%= project_sidebar_avatar(current_project) %></span>
+    <span class="project-picker-name"><%= current_project.name %></span>
+  </div>
+<% end %>

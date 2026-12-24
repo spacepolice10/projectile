@@ -1,28 +1,51 @@
-<% today = Date.current %>
-<% presets = [
-  [ "Today", today ],
-  [ "Tomorrow", today.tomorrow ],
-  [ "Next week", today.next_occurring(:monday) ],
-  [ "Next month", today.next_month.beginning_of_month ]
-] %>
+<%
+  mode = local_assigns.fetch(:mode, :patch)
+  editable = local_assigns.fetch(:editable, true)
+  compact = local_assigns.fetch(:compact, false)
+  input_name = local_assigns.fetch(:input_name, "task[deadline]")
+  placeholder = local_assigns.fetch(:placeholder, compact ? "Deadline" : "Add deadline")
+  today = Date.current
+  presets = [
+    [ "Today", today ],
+    [ "Tomorrow", today.tomorrow ],
+    [ "Next week", today.next_occurring(:monday) ],
+    [ "Next month", today.next_month.beginning_of_month ]
+  ]
+  dialog_id = mode == :field ? "#{local_assigns.fetch(:id, :deadline_picker)}_dialog" : dom_id(record, :deadline_picker)
+%>
 
-<%= turbo_frame_tag dom_id(record, :deadline) do %>
+<% picker_markup = capture do %>
   <% if editable %>
-    <% dialog_id = dom_id(record, :deadline_picker) %>
-    <div class="picker-field deadline-picker"
+    <div class="<%= class_names("picker-field", "deadline-picker", "picker-field--compact": compact) %>"
          data-controller="deadline-picker"
-         data-deadline-picker-today-value="<%= today.iso8601 %>">
+         data-deadline-picker-today-value="<%= today.iso8601 %>"
+         data-deadline-picker-mode-value="<%= mode %>"
+         data-deadline-picker-compact-value="<%= compact %>"
+         data-deadline-picker-placeholder-value="<%= placeholder %>">
+      <% if mode == :field %>
+        <%= hidden_field_tag input_name, task.deadline&.iso8601, id: local_assigns[:id], data: { deadline_picker_target: "input" } %>
+      <% end %>
+
       <button type="button"
               class="picker-trigger card"
               popovertarget="<%= dialog_id %>"
               aria-haspopup="dialog"
               aria-expanded="false"
+              aria-label="Deadline"
               data-deadline-picker-target="trigger">
         <%= icon "calendar" %>
-        <% if task.deadline %>
+        <% if mode == :field %>
+          <span class="<%= class_names("picker-trigger-placeholder": task.deadline.nil?) %>" data-deadline-picker-target="label">
+            <% if task.deadline %>
+              <%= compact ? task.deadline.strftime("%b %-d") : task.deadline.strftime("%a, %B %-d, %Y") %>
+            <% else %>
+              <%= placeholder %>
+            <% end %>
+          </span>
+        <% elsif task.deadline %>
           <time datetime="<%= task.deadline.iso8601 %>" aria-label="Deadline: <%= l(task.deadline, format: :long) %>"><%= task.deadline.strftime("%a, %B %-d, %Y") %></time>
         <% else %>
-          <span class="picker-trigger-placeholder">Add deadline</span>
+          <span class="picker-trigger-placeholder"><%= placeholder %></span>
         <% end %>
         <span class="picker-trigger-chevron"><%= icon "chevron-down" %></span>
       </button>
@@ -32,10 +55,8 @@
               popover
               aria-label="Deadline"
               data-deadline-picker-target="dialog"
-              data-action="toggle->deadline-picker#toggle">
-        <%= form_with model: task, url: project_task_path(project, record), method: :patch,
-              class: "picker--form",
-              data: { action: "keydown->deadline-picker#navigate" } do %>
+              data-action="toggle->deadline-picker#toggle keydown->deadline-picker#navigate">
+        <% inner_content = capture do %>
           <input type="text"
                  autocomplete="off"
                  class="picker--request"
@@ -47,16 +68,27 @@
           <ul class="picker--list" role="list" data-deadline-picker-target="defaults">
             <% presets.each do |label, date| %>
               <li>
-                <button type="submit" name="task[deadline]" value="<%= date.iso8601 %>" class="picker--item">
-                  <%= icon "calendar" %>
-                  <span><%= label %></span>
-                  <span class="picker--item-meta"><%= date.strftime("%a, %b %-d") %></span>
-                </button>
+              <%= tag.button type: (mode == :field ? "button" : "submit"),
+                    name: (input_name unless mode == :field),
+                    value: date.iso8601,
+                    class: "picker--item",
+                    data: (mode == :field ? { action: "click->deadline-picker#select" } : nil) do %>
+                <%= icon "calendar" %>
+                <span><%= label %></span>
+                <span class="picker--item-meta"><%= date.strftime("%a, %b %-d") %></span>
+              <% end %>
               </li>
             <% end %>
-            <% if task.deadline %>
+            <% if mode == :field %>
+              <%= tag.li hidden: task.deadline.nil?, data: { deadline_picker_target: "clear" } do %>
+                <button type="button" value="" class="picker--item picker--item--danger" data-action="click->deadline-picker#select">
+                  <%= icon "x" %>
+                  <span>Remove deadline</span>
+                </button>
+              <% end %>
+            <% elsif task.deadline %>
               <li>
-                <button type="submit" name="task[deadline]" value="" class="picker--item picker--item--danger">
+                <button type="submit" name="<%= input_name %>" value="" class="picker--item picker--item--danger">
                   <%= icon "x" %>
                   <span>Remove deadline</span>
                 </button>
@@ -72,12 +104,25 @@
 
           <template data-deadline-picker-target="template">
             <li>
-              <button type="submit" name="task[deadline]" class="picker--item">
+              <%= tag.button type: (mode == :field ? "button" : "submit"),
+                    name: (input_name unless mode == :field),
+                    class: "picker--item",
+                    data: (mode == :field ? { action: "click->deadline-picker#select" } : nil) do %>
                 <%= icon "calendar" %>
                 <span data-date-label></span>
-              </button>
+              <% end %>
             </li>
           </template>
+        <% end %>
+
+        <% if mode == :patch %>
+          <%= form_with model: task, url: project_task_path(project, record), method: :patch, class: "picker--form" do %>
+            <%= inner_content %>
+          <% end %>
+        <% else %>
+          <div class="picker--form">
+            <%= inner_content %>
+          </div>
         <% end %>
       </dialog>
     </div>
@@ -87,4 +132,12 @@
       <time datetime="<%= task.deadline.iso8601 %>" aria-label="Deadline: <%= l(task.deadline, format: :long) %>"><%= task.deadline.strftime("%a, %B %-d, %Y") %></time>
     </p>
   <% end %>
+<% end %>
+
+<% if mode == :patch %>
+  <%= turbo_frame_tag dom_id(record, :deadline) do %>
+    <%= picker_markup %>
+  <% end %>
+<% else %>
+  <%= picker_markup %>
 <% end %>

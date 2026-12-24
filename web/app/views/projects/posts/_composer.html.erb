@@ -25,8 +25,17 @@
   <% if composer %>
     <div class="post-composer"><%= input %></div>
     <footer class="composer-footer">
-      <%= render "composer/project_picker", projects: projects, selected_project: selected_project, id: "composer_post_project_id" %>
-      <%= form.submit "Create post", data: { intent: "accent", size: "sm", circled: true } %>
+      <%= render "shared/project_picker",
+            projects: projects,
+            selected_project: selected_project,
+            id: "composer_post_project_id",
+            compact: true %>
+      <%= form.button type: :submit,
+            class: "composer-submit",
+            data: { intent: "accent", size: "sm", circled: true },
+            aria: { label: "Create post" } do %>
+        <%= icon "arrow-right" %>
+      <% end %>
     </footer>
   <% else %>
     <%= input %>

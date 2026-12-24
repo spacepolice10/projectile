@@ -5,7 +5,7 @@
 <% task_detail = capture do %>
   <%= render "projects/tasks/detail_header", project: @project, record: @record %>
 
-  <%= render "projects/tasks/details", project: @project, record: @record, task: @task, editable: editable %>
+  <%= render "projects/tasks/details", project: @project, record: @record, task: @task, editable: editable, projects: @projects %>
   <% if editable || @task.subtasks.load.any? %>
     <%= render "projects/tasks/subtasks/list", project: @project, record: @record, task: @task, editable: editable, invalid_subtask: @subtask %>
   <% end %>
