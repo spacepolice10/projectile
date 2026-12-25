@@ -188,29 +188,9 @@
     }
   }
 
-  .task-detail-title-link {
-    display: block;
-    border-radius: var(--radius-sm);
-    color: inherit;
-    text-decoration: none;
-    cursor: text;
-
-    &:focus-visible {
-      outline: var(--ring);
-      outline-offset: 2px;
-    }
-  }
-
-  .task-detail-inline-form {
-    display: flex;
-    align-items: center;
-    gap: var(--space-h-half);
-    inline-size: 100%;
-    min-inline-size: 0;
-  }
-
   .task-detail-inline-input {
     flex: 1;
+    inline-size: 100%;
     min-inline-size: 0;
     min-block-size: 0;
     padding: 0;
@@ -229,6 +209,13 @@
       outline: none;
       border-color: transparent;
     }
+  }
+
+  .task-detail-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-h-half);
   }
 
   .task-detail [data-list-empty] {
@@ -338,7 +325,7 @@
     color: var(--color-negative);
   }
 
-  .task-rail--completed .task-body {
+  .task-rail--completed :is(.task-body, .task-detail-inline-input) {
     color: var(--color-invert-3);
     text-decoration: line-through;
   }

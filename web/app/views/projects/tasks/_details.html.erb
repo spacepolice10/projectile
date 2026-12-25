@@ -1,26 +1,60 @@
 <section data-layout="column" data-gapped="md" aria-label="Task details">
-  <div class="task-schedule-controls">
-    <div class="task-project-control">
-      <%= render "shared/project_picker",
-            projects: local_assigns.fetch(:projects, []),
-            selected_project: project,
-            id: dom_id(record, :project_picker),
-            mode: :patch,
-            url: project_task_path(project, record),
-            editable: editable %>
-    </div>
-    <%= render "projects/tasks/deadline", project: project, record: record, task: task, editable: editable %>
-    <%= render "projects/tasks/repeat", project: project, record: record, task: task, editable: editable %>
-  </div>
-
   <% if editable %>
-    <%= form_with model: task, url: project_task_path(project, record), method: :patch, class: "task-note-form",
-          data: { layout: "column", gapped: "none", controller: "auto-save", action: "lexxy:change->auto-save#scheduleSave focusout->auto-save#saveImmediately submit->auto-save#save:prevent turbo:before-visit@document->auto-save#saveImmediately turbo:before-visit@document->auto-save#warnIfUnsaved beforeunload@window->auto-save#warnIfUnsaved turbo:before-cache@document->auto-save#saveImmediately" } do |form| %>
-      <%= render "projects/notes/editor", form: form, field: :note, autofocus: false, placeholder: "Add a note…", label: "Task note" %>
-      <%= render "shared/auto_save_status" %>
-      <%= form.submit "Save note", data: { auto_save_target: "submit", intent: "secondary", size: "sm" } %>
+    <%= form_with model: task,
+          id: dom_id(record, :form),
+          url: project_task_path(project, record),
+          method: :patch,
+          class: "task-detail-form",
+          data: { layout: "column", gapped: "md", turbo_frame: ("_top" unless local_assigns[:in_dialog]) } do |form| %>
+      <div class="task-schedule-controls">
+        <div class="task-project-control">
+          <%= render "shared/project_picker",
+                projects: local_assigns.fetch(:projects, []),
+                selected_project: project,
+                id: dom_id(record, :project_picker),
+                mode: :field,
+                editable: true %>
+        </div>
+        <%= render "projects/tasks/deadline",
+              project: project,
+              record: record,
+              task: task,
+              id: dom_id(record, :deadline_input),
+              mode: :field,
+              editable: true %>
+        <%= render "projects/tasks/repeat",
+              project: project,
+              record: record,
+              task: task,
+              id: dom_id(record, :repeat_input),
+              mode: :field,
+              editable: true %>
+      </div>
+
+      <div class="task-note-form" data-layout="column" data-gapped="none">
+        <%= render "projects/notes/editor", form: form, field: :note, placeholder: "Add a note…", label: "Task note" %>
+      </div>
+
+      <div class="task-detail-actions">
+        <%= form.submit "Save", data: { intent: "accent", size: "sm" } %>
+      </div>
     <% end %>
-  <% elsif task.note.present? %>
-    <div class="note-detail-body lexxy-content" aria-label="Task note" data-controller="code-highlight"><%= task.note %></div>
+  <% else %>
+    <div class="task-schedule-controls">
+      <div class="task-project-control">
+        <%= render "shared/project_picker",
+              projects: local_assigns.fetch(:projects, []),
+              selected_project: project,
+              id: dom_id(record, :project_picker),
+              mode: :field,
+              editable: false %>
+      </div>
+      <%= render "projects/tasks/deadline", project: project, record: record, task: task, mode: :field, editable: false %>
+      <%= render "projects/tasks/repeat", project: project, record: record, task: task, mode: :field, editable: false %>
+    </div>
+
+    <% if task.note.present? %>
+      <div class="note-detail-body lexxy-content" aria-label="Task note" data-controller="code-highlight"><%= task.note %></div>
+    <% end %>
   <% end %>
 </section>

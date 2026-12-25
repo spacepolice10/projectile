@@ -1,6 +1,5 @@
 <% membership = local_assigns.fetch(:membership) { current_project_membership } %>
 <% editable = membership.allowed_update_record?(record) %>
-<% editing = local_assigns.fetch(:editing, false) && editable %>
 
 <%= turbo_frame_tag dom_id(record, :detail_rail) do %>
   <header class="<%= class_names("task-detail-header", "task-rail--completed": record.task.completed?) %>">
@@ -29,32 +28,12 @@
     <% end %>
 
     <div class="task-detail-title">
-      <% if editing %>
-        <%= form_with model: record.task,
-              url: project_task_path(project, record),
-              method: :patch,
-              class: "task-detail-inline-form",
-              data: { turbo_frame: dom_id(record, :detail_rail) } do |form| %>
-          <%= form.text_field :body,
-                value: record.task.body.to_plain_text,
-                required: true,
-                autofocus: true,
-                aria: { label: "Task" },
-                class: "task-detail-inline-input" %>
-          <div class="task-inline-edit-actions">
-            <%= form.submit "Save", data: { intent: "accent", size: "sm" } %>
-            <%= link_to "Cancel", project_task_path(project, record),
-                  data: { intent: "secondary", size: "sm", turbo_frame: dom_id(record, :detail_rail) } %>
-          </div>
-        <% end %>
-      <% elsif editable %>
-        <%= link_to edit_project_task_path(project, record),
-              class: "task-detail-title-link",
-              data: { turbo_frame: dom_id(record, :detail_rail) } do %>
-          <p class="task-body">
-            <%= record.task.body.to_plain_text.presence || "Untitled task" %>
-          </p>
-        <% end %>
+      <% if editable %>
+        <%= text_field_tag "task[body]", record.task.body.to_plain_text,
+              form: dom_id(record, :form),
+              required: true,
+              aria: { label: "Task" },
+              class: "task-detail-inline-input" %>
       <% else %>
         <p class="task-body">
           <%= record.task.body.to_plain_text.presence || "Untitled task" %>

@@ -23,6 +23,23 @@ function findWeekday(token) {
   return WEEKDAYS.findIndex((name) => name.startsWith(token))
 }
 
+export function repeatPresets(anchorISO) {
+  const anchor = new Date(`${anchorISO}T00:00:00Z`)
+  if (Number.isNaN(anchor.getTime())) return []
+
+  const wday = anchor.getUTCDay()
+  const day = anchor.getUTCDate()
+  const month = anchor.getUTCMonth() + 1
+
+  return [
+    { name: "Daily", value: "daily", meta: "Every day", label: "Daily" },
+    { name: "Weekdays", value: "weekdays", meta: "Mon–Fri", label: "Weekdays" },
+    { name: "Weekly", value: `weekly:${WEEKDAY_CODES[wday]}`, meta: `Every ${WEEKDAY_LABELS[wday]}`, label: `Weekly on ${WEEKDAY_LABELS[wday]}` },
+    { name: "Monthly", value: `monthly:${day}`, meta: `On the ${ordinal(day)}`, label: `Monthly on the ${ordinal(day)}` },
+    { name: "Yearly", value: `yearly:${pad2(month)}-${pad2(day)}`, meta: `${MONTH_ABBRS[month - 1]} ${day}`, label: `Yearly on ${MONTH_ABBRS[month - 1]} ${day}` },
+  ]
+}
+
 export function repeatSuggestions(input, anchorISO) {
   const query = input.trim().toLowerCase().replace(/\b([a-z]{3,})\.(?=\s|$)/g, "$1")
   if (!query) return []

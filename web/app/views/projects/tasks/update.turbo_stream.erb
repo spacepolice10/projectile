@@ -1,7 +1,5 @@
 <%= turbo_stream.replace_all "##{dom_id(@record, :rail)}", partial: "projects/tasks/task_rail", locals: { project: @project, record: @record } %>
 <%= turbo_stream.replace_all "##{dom_id(@record, :detail_rail)}", partial: "projects/tasks/detail_header", locals: { project: @project, record: @record } %>
-<%= turbo_stream.replace_all "##{dom_id(@record, :deadline)}", partial: "projects/tasks/deadline", locals: { project: @project, record: @record, task: @task, editable: current_project_membership.allowed_update_record?(@record) } %>
-<%= turbo_stream.replace_all "##{dom_id(@record, :repeat)}", partial: "projects/tasks/repeat", locals: { project: @project, record: @record, task: @task, editable: current_project_membership.allowed_update_record?(@record) } %>
 <% if @spawned_record %>
   <% inbox_target = dom_id(@project, :inbox_tasks) %>
   <%= turbo_stream.prepend inbox_target, partial: "projects/tasks/task", locals: { project: @project, record: @spawned_record } %>
@@ -13,3 +11,6 @@
 <%= turbo_stream.update "task_list_favorites_count", @favorites_count %>
 <%= turbo_stream.update "task_list_completed_count", @completed_count %>
 <%= turbo_stream.update "task_list_all_count", @all_count %>
+<% if turbo_frame_request_id == "dialog_frame" %>
+  <%= turbo_stream.append "toasts", partial: "shared/toasts", locals: { type: "notify", messages: [ "Task saved." ] } %>
+<% end %>
