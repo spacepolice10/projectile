@@ -1,15 +1,35 @@
 <% content_for(:title, "Incoming · Projectile") %>
 <% in_tray = turbo_frame_request_id == "tray_dialog_wrap" %>
 
+<% push_prompt = capture do %>
+  <% if Rails.configuration.x.vapid.public_key.present? %>
+    <div class="notifications-push-banner"
+         data-controller="notifications"
+         data-notifications-subscriptions-url-value="<%= push_subscriptions_path %>"
+         data-notifications-service-worker-url-value="<%= pwa_service_worker_path(format: :js) %>"
+         data-notifications-enabled-class="is-enabled"
+         hidden>
+      <div class="notifications-push-copy" data-layout="column" data-gapped="none">
+        <strong>Push notifications</strong>
+        <small data-notifications-target="status">Get notified in this browser when someone mentions you or replies.</small>
+      </div>
+      <button type="button"
+              data-notifications-target="subscribeButton"
+              data-action="notifications#attemptToSubscribe"
+              data-intent="accent"
+              data-size="sm">
+        Enable
+      </button>
+    </div>
+  <% end %>
+<% end %>
+
 <% incoming_body = capture do %>
-  <div class="workspace">
-    <% if @mentions.any? %>
-      <ul id="incoming" data-list role="list">
-        <%= render partial: "mentions/mention", collection: @mentions, as: :mention %>
-      </ul>
-    <% else %>
-      <p id="incoming-empty" data-list-empty>No mentions yet.</p>
-    <% end %>
+  <div class="workspace" data-layout="column" data-gapped="md">
+    <%= push_prompt %>
+    <%= render "notifications/feed",
+          unread_notifications: @unread_notifications,
+          read_notifications: @read_notifications %>
   </div>
 <% end %>
 
@@ -18,6 +38,7 @@
     <section data-layout="column" data-gapped="md">
       <header class="tray-dialog-header">
         <h2>Incoming</h2>
+        <%= render "notifications/bulk_read", unread_count: @unread_notifications.size %>
       </header>
       <%= incoming_body %>
     </section>
@@ -29,6 +50,7 @@
         <%= icon "arrow-left" %>
       <% end %>
       <h1>Incoming</h1>
+      <%= render "notifications/bulk_read", unread_count: @unread_notifications.size %>
     </header>
 
     <%= incoming_body %>

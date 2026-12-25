@@ -6,6 +6,7 @@ class Message < ApplicationRecord
 
   has_rich_text :body
   include Mentionable
+  include Notifiable
 
   validates :body, presence: true
 

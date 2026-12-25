@@ -30,14 +30,16 @@
   <% end %>
 
   <%= link_to incoming_path,
-        aria: { label: "Incoming", current: ("page" if current_page?(incoming_path)) },
+        class: "tabbar-incoming",
+        aria: { label: "Incoming", current: ("page" if current_page?(incoming_path) || current_page?(notifications_path)) },
         data: {
-          intent: current_page?(incoming_path) ? "default" : "secondary",
+          intent: (current_page?(incoming_path) || current_page?(notifications_path)) ? "default" : "secondary",
           circled: true,
           tray_dialog: true,
           tray_dialog_label: "Incoming"
         } do %>
     <%= icon "mail" %>
+    <%= render "notifications/badge", count: Notification.visible_to(Current.user).unread.count %>
   <% end %>
 
   <%= link_to activities_path,

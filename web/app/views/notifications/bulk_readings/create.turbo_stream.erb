@@ -1,0 +1,3 @@
+<%= turbo_stream.replace "incoming", partial: "notifications/feed", locals: { unread_notifications: @unread_notifications, read_notifications: @read_notifications } %>
+<%= turbo_stream.replace "incoming_badge", partial: "notifications/badge", locals: { count: 0 } %>
+<%= turbo_stream.replace "incoming_bulk_read", partial: "notifications/bulk_read", locals: { unread_count: 0 } %>

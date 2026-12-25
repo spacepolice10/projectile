@@ -1,0 +1,8 @@
+<div id="incoming_bulk_read">
+  <% if unread_count.to_i.positive? %>
+    <%= button_to "Mark all read",
+          notifications_bulk_reading_path,
+          method: :post,
+          data: { intent: "secondary", size: "sm" } %>
+  <% end %>
+</div>

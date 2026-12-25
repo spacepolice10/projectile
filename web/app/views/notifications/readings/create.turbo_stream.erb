@@ -1,0 +1,4 @@
+<%= turbo_stream.remove dom_id(@notification) %>
+<%= turbo_stream.prepend "incoming_read", partial: "notifications/notification", locals: { notification: @notification } %>
+<%= turbo_stream.replace "incoming_badge", partial: "notifications/badge", locals: { count: @unread_count } %>
+<%= turbo_stream.replace "incoming_bulk_read", partial: "notifications/bulk_read", locals: { unread_count: @unread_count } %>

@@ -19,7 +19,7 @@ module Mentionable
       existing_ids = mentions.pluck(:mentionee_id)
 
       removed_ids = existing_ids - allowed_ids
-      mentions.where(mentionee_id: removed_ids).delete_all if removed_ids.any?
+      mentions.where(mentionee_id: removed_ids).destroy_all if removed_ids.any?
 
       added_ids = allowed_ids - existing_ids
       added_ids.each do |mentionee_id|

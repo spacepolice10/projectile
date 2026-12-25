@@ -1,4 +1,6 @@
 class Mention < ApplicationRecord
+  include Notifiable
+
   belongs_to :project
   belongs_to :mentionable, polymorphic: true
   belongs_to :mentioner, class_name: "User"

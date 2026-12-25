@@ -1,0 +1,33 @@
+<% content_for(:title, "Push subscriptions · Projectile") %>
+
+<main data-layout="column" data-gapped="lg">
+  <header class="page-header">
+    <%= link_to incoming_path, data: { intent: "tertiary", circled: true }, aria: { label: "Back to Incoming" } do %>
+      <%= icon "arrow-left" %>
+    <% end %>
+    <h1>Push subscriptions</h1>
+  </header>
+
+  <div data-container-size="sm" data-layout="column" data-gapped="md">
+    <% if @push_subscriptions.any? %>
+      <ul data-list role="list">
+        <% @push_subscriptions.each do |subscription| %>
+          <li data-list-item>
+            <div class="management-rail">
+              <div class="management-info">
+                <strong><%= subscription.user_agent.presence || "Browser device" %></strong>
+                <small>Added <%= time_tag subscription.created_at, format: :short %></small>
+              </div>
+              <%= button_to "Remove",
+                    push_subscription_path(subscription),
+                    method: :delete,
+                    data: { intent: "secondary", size: "sm" } %>
+            </div>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p data-list-empty>No push subscriptions yet.</p>
+    <% end %>
+  </div>
+</main>

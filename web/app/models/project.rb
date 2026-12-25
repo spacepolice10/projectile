@@ -7,6 +7,7 @@ class Project < ApplicationRecord
   has_many :records, dependent: :destroy
   has_many :activities, dependent: :delete_all
   has_many :mentions, dependent: :delete_all
+  has_many :notifications, dependent: :delete_all
   has_many :lists, dependent: :destroy
   has_many :webhooks, dependent: :destroy
   has_many :project_memberships, dependent: :destroy

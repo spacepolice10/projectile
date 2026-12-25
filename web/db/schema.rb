@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_223000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_063100) do
   create_table "access_codes", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "code_digest", null: false
@@ -137,6 +137,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_223000) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "notifications", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "creator_id", null: false
+    t.integer "project_id", null: false
+    t.string "source_type", null: false
+    t.integer "source_id", null: false
+    t.datetime "read_at"
+    t.integer "unread_count", default: 1, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["creator_id"], name: "index_notifications_on_creator_id"
+    t.index ["project_id"], name: "index_notifications_on_project_id"
+    t.index ["source_type", "source_id"], name: "index_notifications_on_source"
+    t.index ["user_id", "read_at", "created_at", "id"], name: "index_notifications_on_user_read_order"
+    t.index ["user_id", "source_type", "source_id"], name: "index_notifications_on_user_and_source", unique: true
+    t.index ["user_id"], name: "index_notifications_on_user_id"
+  end
+
   create_table "posts", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -182,6 +200,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_223000) do
     t.index ["user_id"], name: "index_projects_on_user_id"
     t.index ["visibility"], name: "index_projects_on_visibility"
     t.check_constraint "visibility IN (0, 1)", name: "projects_visibility_check"
+  end
+
+  create_table "push_subscriptions", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.text "endpoint", null: false
+    t.string "p256dh_key", null: false
+    t.string "auth_key", null: false
+    t.string "user_agent"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "endpoint"], name: "index_push_subscriptions_on_user_id_and_endpoint", unique: true
+    t.index ["user_id"], name: "index_push_subscriptions_on_user_id"
   end
 
   create_table "records", force: :cascade do |t|
@@ -293,11 +323,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_223000) do
   add_foreign_key "mentions", "users", column: "mentionee_id"
   add_foreign_key "mentions", "users", column: "mentioner_id"
   add_foreign_key "messages", "users"
+  add_foreign_key "notifications", "projects"
+  add_foreign_key "notifications", "users"
+  add_foreign_key "notifications", "users", column: "creator_id"
   add_foreign_key "project_invitations", "projects"
   add_foreign_key "project_invitations", "users", column: "inviter_id"
   add_foreign_key "project_memberships", "projects"
   add_foreign_key "project_memberships", "users"
   add_foreign_key "projects", "users"
+  add_foreign_key "push_subscriptions", "users"
   add_foreign_key "records", "lists"
   add_foreign_key "records", "projects"
   add_foreign_key "records", "users"

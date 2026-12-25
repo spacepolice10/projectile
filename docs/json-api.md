@@ -16,7 +16,9 @@ without a session cookie do not need a CSRF token.
 | Profile | `GET/PATCH /profile` | Current user profile |
 | Favorites | `GET /favorites` | Current user's favorited tasks, notes, and posts across joined projects, newest favorite first |
 | Upcoming | `GET /upcoming` | Current user's incomplete tasks due within the next 5 days across joined projects, ordered by deadline |
-| Incoming | `GET /incoming` | Reverse-chronological mentions of the current user across joined projects |
+| Incoming | `GET /incoming` | Current user's unread and read notifications across joined projects (`source_type`, `read`, `read_at`, `title`, `body`, `url`, `reading_url`, `project`, `creator`, `message`) |
+| Notifications | `GET /notifications`, `POST/DELETE /notifications/:notification_id/reading`, `POST /notifications/bulk_reading` | Notification list, marked-read notification (`201`), or `204` |
+| Push subscriptions | `GET/POST /push_subscriptions`, `DELETE /push_subscriptions/:id` | Registered Web Push subscriptions, created subscription (`201`), or `204` |
 | Activities | `GET /activities` | Reverse-chronological activity feed across joined projects (`action`, `particulars`, `description`, `creator`, `activityable`) |
 | Search | `GET /search?search_term=...`, `POST /search/selection` | Matching tasks, notes, and posts across joined projects (or recent selections when `search_term` is blank), and `204` when recording a selection |
 | Projects | `GET /`, `GET/POST /projects`, `GET/PATCH/DELETE /projects/:id` | Project objects (`201` + `Location`) or `204` |
@@ -124,4 +126,5 @@ permission to create records is revoked.
 | `*/new`, `*/edit` | HTML form screens. Use the corresponding JSON read or write route. |
 | `PATCH /profile/wallpaper` | Browser wallpaper picker. |
 | `/users/:id/avatar`, `/projects/:id/avatar` | Image/SVG assets referenced by `avatar_url` in JSON payloads. |
+| `/manifest.json`, `/service-worker.js` | Browser PWA manifest and Web Push service worker assets. |
 | `/up` | Health check endpoint. |

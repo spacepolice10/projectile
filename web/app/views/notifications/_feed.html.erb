@@ -1,0 +1,20 @@
+<div id="incoming" class="notifications-feed" data-layout="column" data-gapped="md">
+  <% if unread_notifications.empty? && read_notifications.empty? %>
+    <p id="incoming-empty" data-list-empty>No notifications yet.</p>
+  <% end %>
+
+  <ul id="incoming_unread" data-list role="list" class="notifications-list">
+    <%= render partial: "notifications/notification", collection: unread_notifications, as: :notification %>
+  </ul>
+
+  <% if read_notifications.any? || unread_notifications.any? %>
+    <section class="notifications-read-section" data-layout="column" data-gapped="sm">
+      <h3 class="notifications-section-heading">Earlier</h3>
+      <ul id="incoming_read" data-list role="list" class="notifications-list">
+        <%= render partial: "notifications/notification", collection: read_notifications, as: :notification %>
+      </ul>
+    </section>
+  <% else %>
+    <ul id="incoming_read" data-list role="list" class="notifications-list"></ul>
+  <% end %>
+</div>

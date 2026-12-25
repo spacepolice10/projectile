@@ -14,6 +14,7 @@ class ProjectMembership < ApplicationRecord
   validate :preserve_creator_membership, on: :update
 
   before_destroy :protect_creator_membership
+  after_destroy_commit :remove_project_notifications
 
   def self.assignable_role?(role)
     ASSIGNABLE_ROLE_LIST.include?(role.to_s)
@@ -81,5 +82,10 @@ class ProjectMembership < ApplicationRecord
         errors.add(:base, "Cannot remove the project creator")
         throw :abort
       end
+    end
+
+    def remove_project_notifications
+      Notification.where(user_id: user_id, project_id: project_id).delete_all
+      Notification.broadcast_badge_for(user) if user
     end
 end

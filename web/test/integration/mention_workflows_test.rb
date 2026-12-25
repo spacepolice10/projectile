@@ -44,7 +44,9 @@ class MentionWorkflowsTest < ActionDispatch::IntegrationTest
       </p>
     HTML
 
-    post @discussion_path, params: { message: { body: body_html } }
+    perform_enqueued_jobs(only: NotifyRecipientsJob) do
+      post @discussion_path, params: { message: { body: body_html } }
+    end
     assert_redirected_to @discussion_path
     message = @record.messages.sole
 
@@ -62,6 +64,7 @@ class MentionWorkflowsTest < ActionDispatch::IntegrationTest
     assert_select "#tray_dialog turbo-frame#tray_dialog_wrap"
     assert_select "#incoming li", count: 1
     assert_select "#incoming li", text: /Alex mentioned you in Ship mentions/
+    assert_select "#incoming_badge", text: "1"
 
     get incoming_path, headers: { "Turbo-Frame" => "tray_dialog_wrap" }
     assert_response :success
@@ -73,21 +76,29 @@ class MentionWorkflowsTest < ActionDispatch::IntegrationTest
     payload = JSON.parse(response.body)
     assert_equal 1, payload.size
     item = payload.first
+    assert_equal "mention", item["source_type"]
+    assert_equal false, item["read"]
     assert_equal @project.id, item.dig("project", "id")
-    assert_equal "Alex", item.dig("mentioner", "name")
-    assert_not item["mentioner"].key?("email_address")
+    assert_equal "Alex", item.dig("creator", "name")
+    assert_not item["creator"].key?("email_address")
     assert_equal message.id, item.dig("message", "id")
     assert_includes item.dig("message", "body"), "@Sam"
     assert_not_includes item.dig("message", "body"), @member.email_address
 
     sign_in_as @owner
-    patch project_record_message_path(@project, @record, message), params: { message: { body: "<p>Never mind</p>" } }
+    perform_enqueued_jobs(only: NotifyRecipientsJob) do
+      patch project_record_message_path(@project, @record, message), params: { message: { body: "<p>Never mind</p>" } }
+    end
     assert_redirected_to @discussion_path
     assert_empty message.reload.mentions
+    assert_empty @member.notifications
 
-    patch project_record_message_path(@project, @record, message), params: { message: { body: "<p>Back to #{mention_tag(@member)}</p>" } }
+    perform_enqueued_jobs(only: NotifyRecipientsJob) do
+      patch project_record_message_path(@project, @record, message), params: { message: { body: "<p>Back to #{mention_tag(@member)}</p>" } }
+    end
     assert_redirected_to @discussion_path
     assert_equal [ @member.id ], message.reload.mentions.pluck(:mentionee_id)
+    assert_equal 1, @member.notifications.count
 
     @membership.destroy!
     sign_in_as @member
@@ -99,6 +110,7 @@ class MentionWorkflowsTest < ActionDispatch::IntegrationTest
     delete project_record_message_path(@project, @record, message)
     assert_redirected_to @discussion_path
     assert_equal 0, Mention.count
+    assert_equal 0, Notification.count
   end
 
   private

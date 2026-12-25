@@ -1,0 +1,7 @@
+<%= tag.span(
+      count.to_i > 99 ? "99+" : count.to_i,
+      id: "incoming_badge",
+      class: "tabbar-badge",
+      hidden: count.to_i.zero?,
+      aria: { label: "#{count.to_i} unread" }
+    ) %>

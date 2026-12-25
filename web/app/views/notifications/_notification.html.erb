@@ -1,0 +1,56 @@
+<% project = notification.project %>
+<% message = notification.message %>
+<% record = notification.record %>
+<% path = notification.payload.path %>
+
+<li id="<%= dom_id(notification) %>" data-list-item class="activity-item notification-item" data-read="<%= notification.read? %>">
+  <%= link_to path,
+        class: "task-link",
+        data: {
+          turbo_frame: "_top",
+          turbo_prefetch: false,
+          workspace_dialog: true,
+          workspace_dialog_mobile: true,
+          workspace_dialog_side: true,
+          workspace_dialog_label: "Discussion"
+        } do %>
+    <%= avatar notification.creator, size: 28 %>
+    <div data-layout="column" data-gapped="none" class="activity-item-content">
+      <span class="utility-line-clamped">
+        <% if notification.source_type == "Mention" %>
+          <strong><%= notification.creator.mention_name %></strong> mentioned you in <strong><%= record.search_result_name %></strong>
+        <% elsif notification.source_type == "Message" && record %>
+          <strong><%= notification.creator.mention_name %></strong> commented on <strong><%= record.search_result_name %></strong>
+        <% else %>
+          <strong><%= notification.payload.title %></strong>
+        <% end %>
+      </span>
+      <% if message %>
+        <span class="utility-line-clamped mention-preview"><%= message.body.to_plain_text.squish %></span>
+      <% end %>
+      <small class="utility-line-clamped">
+        <%= project.name %> · <%= time_tag notification.created_at, format: :short %>
+      </small>
+    </div>
+  <% end %>
+
+  <div class="notification-actions">
+    <% if notification.read? %>
+      <%= button_to notification_reading_path(notification),
+            method: :delete,
+            data: { intent: "tertiary", size: "sm", circled: true },
+            aria: { label: "Mark as unread" },
+            title: "Mark as unread" do %>
+        <%= icon "circle" %>
+      <% end %>
+    <% else %>
+      <%= button_to notification_reading_path(notification),
+            method: :post,
+            data: { intent: "tertiary", size: "sm", circled: true },
+            aria: { label: "Mark as read" },
+            title: "Mark as read" do %>
+        <%= icon "check" %>
+      <% end %>
+    <% end %>
+  </div>
+</li>

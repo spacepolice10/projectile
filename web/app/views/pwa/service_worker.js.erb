@@ -1,0 +1,42 @@
+self.addEventListener("push", (event) => {
+  if (!event.data) return
+
+  const data = event.data.json()
+  event.waitUntil(Promise.all([ showNotification(data), updateBadgeCount(data.options) ]))
+})
+
+async function showNotification({ title, options }) {
+  return self.registration.showNotification(title, options)
+}
+
+async function updateBadgeCount(options) {
+  const badge = options?.data?.badge
+  return self.navigator.setAppBadge?.(badge || 0)
+}
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close()
+
+  const path = event.notification.data?.path || "/incoming"
+  const url = new URL(path, self.location.origin).href
+  event.waitUntil(openURL(url))
+})
+
+async function openURL(url) {
+  const clients = await self.clients.matchAll({ type: "window", includeUncontrolled: true })
+  const focused = clients.find((client) => client.focused)
+
+  if (focused && "navigate" in focused) {
+    await focused.navigate(url)
+    return focused.focus()
+  }
+
+  const existing = clients.find((client) => client.url === url && "focus" in client)
+  if (existing) {
+    return existing.focus()
+  }
+
+  if (self.clients.openWindow) {
+    return self.clients.openWindow(url)
+  }
+}

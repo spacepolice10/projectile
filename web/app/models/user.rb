@@ -12,6 +12,9 @@ class User < ApplicationRecord
   has_many :activities, foreign_key: :creator_id, dependent: :restrict_with_error, inverse_of: :creator
   has_many :mentions, foreign_key: :mentionee_id, dependent: :destroy, inverse_of: :mentionee
   has_many :sent_mentions, class_name: "Mention", foreign_key: :mentioner_id, dependent: :destroy, inverse_of: :mentioner
+  has_many :notifications, dependent: :destroy
+  has_many :sent_notifications, class_name: "Notification", foreign_key: :creator_id, dependent: :destroy, inverse_of: :creator
+  has_many :push_subscriptions, class_name: "Push::Subscription", dependent: :destroy
   has_many :messages, dependent: :restrict_with_error
   has_many :favorites, dependent: :destroy
   has_many :project_memberships, dependent: :destroy

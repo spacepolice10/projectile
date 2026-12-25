@@ -1,0 +1,105 @@
+@layer components {
+  .tabbar-incoming {
+    position: relative;
+  }
+
+  .tabbar-badge {
+    position: absolute;
+    inset-block-start: -0.25rem;
+    inset-inline-end: -0.25rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 1.125rem;
+    block-size: 1.125rem;
+    padding-inline: 0.3rem;
+    border-radius: var(--radius-full);
+    background-color: var(--color-accent-1);
+    color: var(--color-invert-accent-1);
+    font-size: 0.6875rem;
+    font-weight: var(--font-weight-strong);
+    line-height: 1;
+    pointer-events: none;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .notifications-list:empty {
+    display: none;
+  }
+
+  .notifications-read-section:has(.notifications-list:empty) {
+    display: none;
+  }
+
+  .notifications-section-heading {
+    margin: 0;
+    padding-inline: var(--space-h-half);
+    color: var(--color-invert-3);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-medium);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .notification-item {
+    gap: var(--space-h-half);
+
+    & > .task-link {
+      flex: 1;
+      min-inline-size: 0;
+    }
+
+    &[data-read="false"] {
+      border-inline-start: 3px solid var(--color-accent-1);
+    }
+
+    &[data-read="true"] {
+      opacity: 0.72;
+    }
+  }
+
+  .notification-actions {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+
+    & form {
+      margin: 0;
+      display: inline-flex;
+    }
+  }
+
+  .notifications-push-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-h-half);
+    padding: var(--space-v) var(--space-h);
+    border: var(--border-subtle);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-2);
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .notifications-push-copy {
+    min-inline-size: 0;
+    flex: 1;
+
+    & > strong {
+      font-size: var(--font-size-sm);
+      font-weight: var(--font-weight-strong);
+      color: var(--color-invert-1);
+    }
+
+    & > small {
+      color: var(--color-invert-3);
+      font-size: var(--font-size-xs);
+    }
+  }
+}

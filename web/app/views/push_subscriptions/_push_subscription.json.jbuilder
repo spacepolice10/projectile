@@ -1,0 +1,5 @@
+json.id push_subscription.id
+json.endpoint push_subscription.endpoint
+json.user_agent push_subscription.user_agent
+json.created_at push_subscription.created_at
+json.url push_subscription_url(push_subscription)
