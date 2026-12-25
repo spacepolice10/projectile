@@ -35,7 +35,9 @@ export default class extends Controller {
 
     const handle = openDialog(content, {
       position: trigger.dataset.dialogPosition || "bottom",
+      mobilePosition: trigger.dataset.dialogMobilePosition || undefined,
       halfSnap: trigger.dataset.dialogHalfSnap === "true",
+      scrollPadding: trigger.dataset.dialogScrollPadding,
       stacking: trigger.dataset.dialogStacking ?? null,
       id,
       className: trigger.dataset.dialogClass || undefined,

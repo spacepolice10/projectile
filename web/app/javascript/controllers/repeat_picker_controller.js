@@ -58,7 +58,7 @@ export default class extends Controller {
     this.sheet = openDialog(form, {
       id: this.dialogIdValue || undefined,
       className: "picker-dialog repeat-picker-dialog",
-      position: "bottom",
+      position: "side",
       halfSnap: true,
       label: "Repeat",
       restoreFocus: this.hasTriggerTarget ? this.triggerTarget : undefined,

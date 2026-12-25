@@ -33,7 +33,7 @@ class NoteWorkflowsTest < ActionDispatch::IntegrationTest
     membership = project.project_memberships.find_by!(user: member)
 
     get project_notes_path(project)
-    assert_select "a.note-card[href=?][data-dialog='true'][data-dialog-position='bottom']", project_note_path(project, record) do
+    assert_select "a.note-card[href=?][data-dialog='true'][data-dialog-position='side']", project_note_path(project, record) do
       assert_select ".note-card-title", text: "Plan"
       assert_select ".note-card-excerpt", text: "Initial plan details Next steps"
     end

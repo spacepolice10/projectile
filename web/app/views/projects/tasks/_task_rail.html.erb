@@ -35,7 +35,7 @@
     <% has_note = task.note.present? %>
     <%= link_to project_task_path(project, record),
           class: "task-link",
-          data: { turbo_frame: "_top", turbo_prefetch: false, dialog: true, dialog_position: "bottom", dialog_half_snap: "true", dialog_label: "Task" } do %>
+          data: { turbo_frame: "_top", turbo_prefetch: false, dialog: true, dialog_position: "side", dialog_half_snap: "true", dialog_label: "Task" } do %>
       <p class="task-body">
         <%= task.body.to_plain_text.presence || "Untitled task" %>
       </p>

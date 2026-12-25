@@ -10,7 +10,7 @@ class MessageWorkflowsTest < ActionDispatch::IntegrationTest
 
     sign_in_as owner
     get project_tasks_path(project)
-    assert_select "a.record-discussion[href=?][data-dialog='true'][data-dialog-position='bottom'][aria-label='Discussion']", discussion_path
+    assert_select "a.record-discussion[href=?][data-dialog='true'][data-dialog-position='side'][data-dialog-mobile-position='center'][aria-label='Discussion']", discussion_path
     get project_task_path(project, record)
     assert_select "nav[data-tabs]", count: 0
     assert_select "a[href=?]", discussion_path, count: 0
@@ -97,7 +97,7 @@ class MessageWorkflowsTest < ActionDispatch::IntegrationTest
 
     sign_in_as owner
     get project_notes_path(project)
-    assert_select "a.record-discussion[href=?][data-dialog='true'][data-dialog-position='bottom'][aria-label='Discussion, 1']", project_record_messages_path(project, note) do
+    assert_select "a.record-discussion[href=?][data-dialog='true'][data-dialog-position='side'][data-dialog-mobile-position='center'][aria-label='Discussion, 1']", project_record_messages_path(project, note) do
       assert_select ".record-discussion-count", text: "1"
     end
     get project_note_path(project, note)

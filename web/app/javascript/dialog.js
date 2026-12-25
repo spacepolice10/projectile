@@ -44,12 +44,14 @@ export function openDialog(content, options = {}) {
   targetArea.classList.add("dialog-area")
 
   const mobile = isMobileViewport()
-  const requestedPosition = options.position === "side" ? "side" : "bottom"
-  const position = (mobile && requestedPosition === "side") ? "bottom" : requestedPosition
-  const isVertical = position === "bottom"
-  const halfSnap = normalizeBoolean(options.halfSnap ?? options.half_snap, false)
+  const requestedPosition = normalizePosition(options.position)
+  const mobilePosition = options.mobilePosition ? normalizePosition(options.mobilePosition) : "bottom"
+  const position = (mobile && requestedPosition === "side") ? mobilePosition : requestedPosition
+  const isVertical = position !== "side"
+  const halfSnap = position === "bottom" && normalizeBoolean(options.halfSnap ?? options.half_snap, false)
+  const scrollPadding = normalizeBoolean(options.scrollPadding ?? options.scroll_padding, false)
 
-  const snapSpec = resolveSnaps({ position, mobile, halfSnap })
+  const snapSpec = resolveSnaps({ position, mobile, halfSnap, scrollPadding })
 
   const id = ++nextDialogId
   const timeline = `--dialog-${id}`
@@ -68,6 +70,7 @@ export function openDialog(content, options = {}) {
   scroller.dataset.dialogId = String(id)
   scroller.dataset.dialogPosition = position
   scroller.dataset.dialogHalfSnap = String(halfSnap)
+  scroller.dataset.dialogScrollPadding = String(scrollPadding)
   if (snapSpec.maxCss) scroller.style.setProperty("--max", snapSpec.maxCss)
 
   const tracker = document.createElement("div")
@@ -101,6 +104,7 @@ export function openDialog(content, options = {}) {
   section.dataset.dialogId = String(id)
   section.dataset.dialogPosition = position
   section.dataset.dialogHalfSnap = String(halfSnap)
+  section.dataset.dialogScrollPadding = String(scrollPadding)
   section.dataset.open = "true"
   if (options.dataset) {
     Object.entries(options.dataset).forEach(([ key, value ]) => {
@@ -112,7 +116,8 @@ export function openDialog(content, options = {}) {
   }
   section.style.viewTimeline = `${timeline} ${isVertical ? "block" : "inline"}`
 
-  if (isVertical && options.showHandle !== false) {
+  const showHandle = options.showHandle !== undefined ? Boolean(options.showHandle) : position === "bottom"
+  if (showHandle) {
     const handleBar = document.createElement("div")
     handleBar.className = "dialog-handle"
     handleBar.setAttribute("aria-hidden", "true")
@@ -240,6 +245,7 @@ export function openDialog(content, options = {}) {
     body,
     position,
     halfSnap,
+    scrollPadding,
     isOpen: () => !destroyed && !closing,
     snapTo: (target, { instant = false } = {}) => {
       if (destroyed || closing) return
@@ -317,27 +323,59 @@ function normalizeBoolean(value, fallback = false) {
   return fallback
 }
 
-function resolveSnaps({ position, mobile, halfSnap }) {
+function normalizePosition(value) {
+  if (value === "side" || value === "center") return value
+  return "bottom"
+}
+
+function resolveSnaps({ position, mobile, halfSnap, scrollPadding }) {
   if (position === "side") {
     return {
       maxCss: null,
-      markers: [ "0px", "var(--dialog-width, min(calc(100cqw - var(--space-h)), 36rem))" ],
+      markers: [ "0px", "calc(var(--dialog-width) + var(--_dialog-edge-x))" ],
       initialIndex: 1,
     }
   }
+
+  if (position === "center") {
+    return {
+      maxCss: null,
+      markers: [ "0cqh", "100cqh" ],
+      initialIndex: 1,
+    }
+  }
+
+  if (scrollPadding) {
+    if (halfSnap) {
+      return {
+        maxCss: "90cqh",
+        markers: [ "0cqh", "50cqh", "90cqh" ],
+        initialIndex: 1,
+      }
+    }
+
+    const fullHeight = mobile ? "100cqh" : "90cqh"
+    return {
+      maxCss: fullHeight,
+      markers: [ "0cqh", fullHeight ],
+      initialIndex: 1,
+    }
+  }
+
+  const paddedFull = "calc(100cqh - var(--_dialog-edge-top) - var(--_dialog-edge-bottom))"
+  const maxHeight = (mobile && !halfSnap) ? paddedFull : `min(90cqh, ${paddedFull})`
 
   if (halfSnap) {
     return {
-      maxCss: "90cqh",
-      markers: [ "0cqh", "50cqh", "90cqh" ],
+      maxCss: maxHeight,
+      markers: [ "0cqh", "50cqh", "calc(var(--max) + var(--_dialog-edge-bottom))" ],
       initialIndex: 1,
     }
   }
 
-  const fullHeight = mobile ? "100cqh" : "90cqh"
   return {
-    maxCss: fullHeight,
-    markers: [ "0cqh", fullHeight ],
+    maxCss: maxHeight,
+    markers: [ "0cqh", "calc(var(--max) + var(--_dialog-edge-bottom))" ],
     initialIndex: 1,
   }
 }

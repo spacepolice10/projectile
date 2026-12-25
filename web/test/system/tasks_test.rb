@@ -36,7 +36,7 @@ class TasksTest < ActionDispatch::SystemTestCase
 
     click_button "Task lists"
 
-    within "#task_lists_dialog[data-open][data-dialog-position='bottom']" do
+    within "#task_lists_dialog[data-open][data-dialog-position='side']" do
       assert_selector "#task_list_inbox a[aria-current='page']"
       click_link "Favorites"
     end
@@ -122,7 +122,7 @@ class TasksTest < ActionDispatch::SystemTestCase
       link.hover
       link.click
     end
-    assert_selector ".dialog-section[data-open][data-dialog-position='bottom'][aria-label='Task']"
+    assert_selector ".dialog-section[data-open][data-dialog-position='side'][aria-label='Task']"
     assert_equal "same-document", page.evaluate_script("window.__tasksPageMarker")
     within ".dialog-section[data-open] article.task-detail" do
       assert_selector ".task-detail-title", text: "Call dentist"
@@ -199,7 +199,7 @@ class TasksTest < ActionDispatch::SystemTestCase
     within first_task do
       find("a.record-discussion[aria-label='Discussion']").click
     end
-    within ".dialog-section[data-open][data-dialog-position='bottom'] article.discussion-detail" do
+    within ".dialog-section[data-open][data-dialog-position='side'] article.discussion-detail" do
       assert_no_selector ".discussion-detail-header a"
       assert_selector "h2.utility-line-clamped", text: "Call Dr. Dentist"
       assert_selector "#messages-empty", text: "No messages yet."
@@ -282,8 +282,8 @@ class TasksTest < ActionDispatch::SystemTestCase
         }
       })()
     JS
-    assert_in_delta 0, short_metrics["left"], 1
-    assert_in_delta short_metrics["areaWidth"], short_metrics["width"], 1
+    assert_operator short_metrics["left"], :>, 4
+    assert_operator short_metrics["width"], :<, short_metrics["areaWidth"]
     assert_in_delta short_metrics["viewportHeight"] * 0.5, short_metrics["top"], 40
     assert_in_delta short_metrics["viewportHeight"] * 0.9, short_metrics["height"], 10
     assert_equal "auto", short_metrics["overflowY"]

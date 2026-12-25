@@ -83,7 +83,7 @@ export default class extends Controller {
     this.sheet = openDialog(container, {
       id: this.dialogIdValue || undefined,
       className: "picker-dialog project-picker-dialog",
-      position: "bottom",
+      position: "side",
       halfSnap: true,
       label: this.labelValue,
       restoreFocus: this.hasTriggerTarget ? this.triggerTarget : undefined,
