@@ -1,5 +1,5 @@
 <% content_for(:title, "Edit profile · Projectile") %>
-<% in_dialog = turbo_frame_request_id == "workspace_dialog_frame" %>
+<% in_dialog = turbo_frame_request_id == "dialog_frame" %>
 
 <% profile_body = capture do %>
   <%= form_with model: @user, url: profile_path, data: { container_size: ("sm" unless in_dialog), layout: "column", gapped: "md", surface: "linen" } do |form| %>
@@ -28,9 +28,9 @@
 <% end %>
 
 <% if in_dialog %>
-  <%= turbo_frame_tag "workspace_dialog_frame" do %>
+  <%= turbo_frame_tag "dialog_frame" do %>
     <article data-layout="column" data-gapped="md">
-      <header class="workspace-dialog-header">
+      <header class="dialog-header-bar">
         <h2>Edit profile</h2>
       </header>
 

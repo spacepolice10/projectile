@@ -10,13 +10,13 @@ class MessageWorkflowsTest < ActionDispatch::IntegrationTest
 
     sign_in_as owner
     get project_tasks_path(project)
-    assert_select "a.record-discussion[href=?][data-workspace-dialog='true'][aria-label='Discussion']", discussion_path
+    assert_select "a.record-discussion[href=?][data-dialog='true'][data-dialog-position='bottom'][aria-label='Discussion']", discussion_path
     get project_task_path(project, record)
     assert_select "nav[data-tabs]", count: 0
     assert_select "a[href=?]", discussion_path, count: 0
-    get discussion_path, headers: { "Turbo-Frame" => "workspace_dialog_frame" }
+    get discussion_path, headers: { "Turbo-Frame" => "dialog_frame" }
     assert_response :success
-    assert_select "turbo-frame#workspace_dialog_frame article.discussion-detail" do
+    assert_select "turbo-frame#dialog_frame article.discussion-detail" do
       assert_select ".discussion-detail-header a", count: 0
       assert_select ".discussion-detail-header h2.utility-line-clamped", text: "Task"
       assert_select ".task-rail", count: 0
@@ -97,7 +97,7 @@ class MessageWorkflowsTest < ActionDispatch::IntegrationTest
 
     sign_in_as owner
     get project_notes_path(project)
-    assert_select "a.record-discussion[href=?][data-workspace-dialog='true'][aria-label='Discussion, 1']", project_record_messages_path(project, note) do
+    assert_select "a.record-discussion[href=?][data-dialog='true'][data-dialog-position='bottom'][aria-label='Discussion, 1']", project_record_messages_path(project, note) do
       assert_select ".record-discussion-count", text: "1"
     end
     get project_note_path(project, note)

@@ -1,6 +1,6 @@
 <% content_for(:title, "Your new access code · Projectile") %>
 <% content_for(:head) { tag.meta(name: "turbo-cache-control", content: "no-cache") } %>
-<% in_dialog = turbo_frame_request_id == "workspace_dialog_frame" %>
+<% in_dialog = turbo_frame_request_id == "dialog_frame" %>
 
 <% secret_body = capture do %>
   <div data-container-size="<%= "sm" unless in_dialog %>" data-layout="column" data-gapped="md" data-surface="linen">
@@ -10,11 +10,11 @@
 <% end %>
 
 <% if in_dialog %>
-  <%= turbo_frame_tag "workspace_dialog_frame" do %>
+  <%= turbo_frame_tag "dialog_frame" do %>
     <article data-layout="column" data-gapped="md">
-      <header class="workspace-dialog-header">
-        <div class="workspace-dialog-header-leading">
-          <%= link_to access_codes_path, data: { intent: "tertiary", size: "sm", circled: true, turbo_frame: "workspace_dialog_frame" }, aria: { label: "Back to access codes" } do %>
+      <header class="dialog-header-bar">
+        <div class="dialog-header-leading">
+          <%= link_to access_codes_path, data: { intent: "tertiary", size: "sm", circled: true, turbo_frame: "dialog_frame" }, aria: { label: "Back to access codes" } do %>
             <%= icon "arrow-left" %>
           <% end %>
           <h2>Your new access code</h2>

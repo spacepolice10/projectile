@@ -4,7 +4,7 @@ class Profiles::WallpapersController < ApplicationController
     @user.wallpaper = params[:wallpaper]
 
     if @user.save
-      if turbo_frame_request_id == "workspace_dialog_frame"
+      if turbo_frame_request_id == "dialog_frame"
         redirect_to edit_profile_path, status: :see_other
       else
         redirect_back fallback_location: edit_profile_path, status: :see_other

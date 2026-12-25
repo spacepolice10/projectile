@@ -1,28 +1,17 @@
 @layer components {
-  dialog.search-dialog {
-    inset-block: auto 0;
-    inset-inline: 0;
-    inline-size: min(100%, var(--container-xs));
-    block-size: min(75dvh, 100dvb - env(safe-area-inset-top, 0px));
-    max-block-size: min(75dvh, 100dvb - env(safe-area-inset-top, 0px));
-    margin-block: auto 0;
-    margin-inline: auto;
-    padding: 0;
-    border-end-start-radius: 0;
-    border-end-end-radius: 0;
-    border-block-end: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
+  .dialog-section.search-dialog {
+    --dialog-inline-size: var(--container-xs);
+
+    & > .dialog-body {
+      padding: 0;
+    }
   }
 
   .search-dialog-header {
-    position: sticky;
-    inset-block-start: 0;
-    z-index: var(--z-dialog);
     display: flex;
     flex-direction: column;
     gap: var(--space-v);
-    padding: var(--space-v) var(--space-h);
+    padding: var(--space-v-half) var(--space-h) var(--space-v);
     background-color: var(--card-bg, var(--color-1));
     border-block-end: var(--border-subtle);
   }

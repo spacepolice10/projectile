@@ -1,5 +1,5 @@
 <% content_for(:title, "Incoming · Projectile") %>
-<% in_tray = turbo_frame_request_id == "tray_dialog_wrap" %>
+<% in_tray = turbo_frame_request_id == "dialog_frame" %>
 
 <% incoming_body = capture do %>
   <div class="workspace">
@@ -14,9 +14,9 @@
 <% end %>
 
 <% if in_tray %>
-  <%= turbo_frame_tag "tray_dialog_wrap" do %>
+  <%= turbo_frame_tag "dialog_frame" do %>
     <section data-layout="column" data-gapped="md">
-      <header class="tray-dialog-header">
+      <header class="dialog-header-bar">
         <h2>Incoming</h2>
       </header>
       <%= incoming_body %>

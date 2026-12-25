@@ -1,5 +1,5 @@
 <% content_for(:title, "Access codes · Projectile") %>
-<% in_dialog = turbo_frame_request_id == "workspace_dialog_frame" %>
+<% in_dialog = turbo_frame_request_id == "dialog_frame" %>
 
 <% access_codes_body = capture do %>
   <% if @access_codes.any? %>
@@ -26,11 +26,11 @@
 <% end %>
 
 <% if in_dialog %>
-  <%= turbo_frame_tag "workspace_dialog_frame" do %>
+  <%= turbo_frame_tag "dialog_frame" do %>
     <article data-layout="column" data-gapped="md">
-      <header class="workspace-dialog-header">
+      <header class="dialog-header-bar">
         <h2>Access codes</h2>
-        <%= link_to "New", new_access_code_path, data: { intent: "accent", size: "sm", turbo_frame: "workspace_dialog_frame" } %>
+        <%= link_to "New", new_access_code_path, data: { intent: "accent", size: "sm", turbo_frame: "dialog_frame" } %>
       </header>
 
       <%= access_codes_body %>

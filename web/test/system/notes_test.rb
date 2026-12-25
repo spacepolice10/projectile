@@ -1,14 +1,16 @@
 require "test_helper"
 require "action_dispatch/system_test_case"
 
-module CapybaraChromeStorageReset
-  def reset!
-    super
-  rescue Selenium::WebDriver::Error::InvalidArgumentError => error
-    raise unless error.message.include?("not a valid URL")
+unless defined?(CapybaraChromeStorageReset)
+  module CapybaraChromeStorageReset
+    def reset!
+      super
+    rescue Selenium::WebDriver::Error::InvalidArgumentError => error
+      raise unless error.message.include?("not a valid URL")
+    end
   end
+  Capybara::Selenium::Driver::ChromeDriver.prepend(CapybaraChromeStorageReset)
 end
-Capybara::Selenium::Driver::ChromeDriver.prepend(CapybaraChromeStorageReset)
 
 class NotesTest < ActionDispatch::SystemTestCase
   driven_by :selenium, using: :headless_chrome, screen_size: [ 1440, 900 ]
@@ -31,16 +33,14 @@ class NotesTest < ActionDispatch::SystemTestCase
     page.execute_script("window.__notesPageMarker = 'same-document'")
     find("a.note-card", text: "Sprint notes").click
 
-    assert_selector "dialog#workspace_dialog.workspace-dialog.workspace-side-dialog[open]"
+    assert_selector ".dialog-section[data-open][data-dialog-position='bottom'][aria-label='Note']"
     assert_equal "same-document", page.evaluate_script("window.__notesPageMarker")
-    desktop_note_rect = page.evaluate_script("document.querySelector('dialog#workspace_dialog').getBoundingClientRect().toJSON()")
-    assert_operator desktop_note_rect["right"], :>, page.evaluate_script("window.innerWidth") - 40
 
     page.execute_script(<<~JS)
       document.addEventListener('auto-save:saved', ({ target }) => target.dataset.saved = 'true')
     JS
 
-    within "dialog#workspace_dialog article.note-detail" do
+    within ".dialog-section[data-open] article.note-detail" do
       assert_no_selector "[data-surface='linen']"
       assert_no_link "Edit note"
       assert_no_selector "a.record-detail-link"
@@ -50,20 +50,22 @@ class NotesTest < ActionDispatch::SystemTestCase
       assert_selector "form#note-form[data-saved='true']", wait: 5
     end
     page.send_keys(:escape)
-    assert_no_selector "dialog#workspace_dialog[open]"
+    assert_no_selector ".dialog-section[data-open]"
+    assert_no_selector ".dialog-section"
 
     within "#record_#{note_record.id}" do
       find("a.record-discussion[aria-label='Discussion']").click
     end
 
-    within "dialog#workspace_dialog.workspace-side-dialog article.discussion-detail" do
+    within ".dialog-section[data-open][data-dialog-position='bottom'] article.discussion-detail" do
       assert_no_selector ".discussion-detail-header a"
       assert_selector "h2.utility-line-clamped", text: "Sprint notes"
       find("form.message-composer .lexxy-editor__content").send_keys("Looks good", :enter)
       assert_selector "#messages .message-body", text: "Looks good"
     end
     page.send_keys(:escape)
-    assert_no_selector "dialog#workspace_dialog[open]"
+    assert_no_selector ".dialog-section[data-open]"
+    assert_no_selector ".dialog-section"
     assert_equal "same-document", page.evaluate_script("window.__notesPageMarker")
     assert_includes note_record.note.reload.body.to_plain_text, "updated"
 
@@ -77,33 +79,36 @@ class NotesTest < ActionDispatch::SystemTestCase
     page.execute_script("window.__mobileNotesMarker = 'same-document'")
     find("a.note-card", text: "Sprint notes").click
 
-    assert_selector "dialog#workspace_dialog.workspace-dialog[open] article.note-detail form#note-form"
+    assert_selector ".dialog-section[data-open][data-dialog-position='bottom'][data-dialog-half-snap='true'] article.note-detail form#note-form"
     assert_equal "same-document", page.evaluate_script("window.__mobileNotesMarker")
-    sleep 0.2
+    sleep 0.35
     mobile_metrics = page.evaluate_script(<<~JS)
       (() => {
-        const dialog = document.querySelector("dialog#workspace_dialog")
+        const area = document.getElementById("dialog_area")
+        const dialog = document.querySelector(".dialog-section[data-open]")
+        const body = dialog.querySelector(".dialog-body")
         const rect = dialog.getBoundingClientRect()
-        const style = getComputedStyle(dialog)
+        const bodyStyle = getComputedStyle(body)
         return {
           left: rect.left,
+          top: rect.top,
           width: rect.width,
           height: rect.height,
-          bottom: rect.bottom,
-          viewportWidth: window.innerWidth,
-          viewportHeight: window.innerHeight,
-          overflowY: style.overflowY
+          areaWidth: area.clientWidth,
+          viewportHeight: area.clientHeight,
+          overflowY: bodyStyle.overflowY
         }
       })()
     JS
     assert_in_delta 0, mobile_metrics["left"], 1
-    assert_in_delta mobile_metrics["viewportWidth"], mobile_metrics["width"], 1
-    assert_in_delta mobile_metrics["viewportHeight"], mobile_metrics["bottom"], 1
+    assert_in_delta mobile_metrics["areaWidth"], mobile_metrics["width"], 1
+    assert_in_delta mobile_metrics["viewportHeight"] * 0.5, mobile_metrics["top"], 40
     assert_equal "auto", mobile_metrics["overflowY"]
-    assert_operator mobile_metrics["height"], :<, mobile_metrics["viewportHeight"] * 0.84
+    assert_in_delta mobile_metrics["viewportHeight"] * 0.9, mobile_metrics["height"], 10
 
     page.send_keys(:escape)
-    assert_no_selector "dialog#workspace_dialog[open]"
+    assert_no_selector ".dialog-section[data-open]"
+    assert_no_selector ".dialog-section"
   ensure
     page.current_window.resize_to(1440, 900)
   end
