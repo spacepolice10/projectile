@@ -37,7 +37,7 @@
   }
 
   body {
-    min-block-size: 100svb;
+    min-block-size: 100dvh;
   }
 
   h1,
