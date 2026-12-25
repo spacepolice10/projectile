@@ -57,12 +57,20 @@ without a session cookie do not need a CSRF token.
 
 ## Task details and subtasks
 
+- Set or clear a task's optional `task.assignee_id` with a user ID or `null`.
+  Only contributors and the project creator may be assigned; followers, viewers,
+  and non-members return `422` (`errors.assignee_id`). Downgrading or removing a
+  member clears their task assignments in that project. Task payloads expose
+  `assignee_id` and `assignee` (using `{ id, name, avatar_url }`, or `null`).
+  `GET /upcoming` includes incomplete tasks due in the next 5 days that were
+  either created by or assigned to the current user.
 - Set or clear a task's optional `task.deadline` with a `YYYY-MM-DD` string or
   `null`, and optional `task.repeat_rule` (`daily`, `weekdays`, `every:N:days`,
   `weekly[:wday]`, `every:N:weeks[:wday]`, `monthly[:day|last]`,
   `every:N:months[:day|last]`, `yearly[:MM-DD]`, or `null`). Task payloads
   expose `repeat_rule` and `repeat_label`; completing a repeating task spawns
-  the next open occurrence anchored to its deadline. Task details accept an
+  the next open occurrence anchored to its deadline and carries forward the
+  current assignee. Task details accept an
   optional rich-text `task.note`, separate from `task.body`, and return `note`,
   `note_html`, and a `subtasks` array. Send `Prefer: return=minimal` on task
   and note updates to receive an empty `200` response instead of a new copy of

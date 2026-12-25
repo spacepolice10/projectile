@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_223000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_060000) do
   create_table "access_codes", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "code_digest", null: false
@@ -256,6 +256,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_223000) do
     t.datetime "updated_at", null: false
     t.date "deadline"
     t.string "repeat_rule"
+    t.integer "assignee_id"
+    t.index ["assignee_id"], name: "index_tasks_on_assignee_id"
   end
 
   create_table "users", force: :cascade do |t|
@@ -306,6 +308,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_223000) do
   add_foreign_key "sessions", "users"
   add_foreign_key "subtasks", "tasklists"
   add_foreign_key "tasklists", "tasks"
+  add_foreign_key "tasks", "users", column: "assignee_id"
   add_foreign_key "webhooks", "projects"
   add_foreign_key "webhooks", "users"
 

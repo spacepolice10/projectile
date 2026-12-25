@@ -248,7 +248,8 @@
     color: var(--color-accent-1);
   }
 
-  .task-project-control {
+  .task-project-control,
+  .task-assignee-control {
     grid-column: 1 / -1;
     min-inline-size: 0;
   }

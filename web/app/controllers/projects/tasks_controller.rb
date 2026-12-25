@@ -10,6 +10,10 @@ class Projects::TasksController < ApplicationController
   def index
     if request.format.json?
       set_record_page @project.records.tasks
+      ActiveRecord::Associations::Preloader.new(
+        records: @page.records.map(&:recordable),
+        associations: { assignee: :avatar_attachment }
+      ).call
       render :index
     else
       render_task_list_view(
@@ -56,6 +60,7 @@ class Projects::TasksController < ApplicationController
   def show
     set_lists
     set_movable_projects
+    set_assignable_members
   end
 
   def new
@@ -110,6 +115,7 @@ class Projects::TasksController < ApplicationController
   def edit
     set_lists
     set_movable_projects
+    set_assignable_members
   end
 
   def update
@@ -122,6 +128,7 @@ class Projects::TasksController < ApplicationController
         format.html do
           set_lists
           set_movable_projects
+          set_assignable_members
           render :edit, status: :unprocessable_entity
         end
         format.json { render json: { errors: @record.errors.to_hash }, status: :unprocessable_entity }
@@ -136,6 +143,11 @@ class Projects::TasksController < ApplicationController
       if project_changed
         @record.project = target_project
         @record.list_id = nil unless attributes.key?(:list_id) && target_project.lists.exists?(attributes[:list_id])
+        if @task.assignee_id.present? && !attributes.key?(:assignee_id)
+          unless target_project.project_memberships.exists?(user_id: @task.assignee_id, role: %i[ contributor creator ])
+            attributes[:assignee_id] = nil
+          end
+        end
         raise ActiveRecord::Rollback unless @record.save
         @record.activities.update_all(project_id: target_project.id)
         @project = target_project
@@ -158,6 +170,7 @@ class Projects::TasksController < ApplicationController
       respond_to do |format|
         format.turbo_stream do
           @message_counts = { @record.id => @record.messages.count }
+          set_assignable_members
           set_task_counts
         end if turbo_frame_request? && !project_changed
         format.html do
@@ -179,6 +192,7 @@ class Projects::TasksController < ApplicationController
         format.html do
           set_lists
           set_movable_projects
+          set_assignable_members
           render :edit, status: :unprocessable_entity
         end
         format.json { render json: { errors: @task.errors.to_hash.presence || @record.errors.to_hash }, status: :unprocessable_entity }
@@ -213,6 +227,10 @@ class Projects::TasksController < ApplicationController
       @projects = creatable_projects
     end
 
+    def set_assignable_members
+      @assignable_members = @project.assignable_members.to_a
+    end
+
     def resolve_target_project
       requested_id = (request.request_parameters["project_id"] || request.request_parameters.dig("task", "project_id") || request.query_parameters["project_id"]).presence
       return nil unless requested_id && requested_id.to_i != @project.id
@@ -230,7 +248,7 @@ class Projects::TasksController < ApplicationController
     end
 
     def task_params
-      params.fetch(:task, {}).permit(:body, :completed, :deadline, :note, :list_id, :repeat_rule)
+      params.fetch(:task, {}).permit(:body, :completed, :deadline, :note, :list_id, :repeat_rule, :assignee_id)
     end
 
     def task_list_fallback_path(record)
@@ -253,6 +271,7 @@ class Projects::TasksController < ApplicationController
       fields << "note" if @task.rich_text_note&.saved_change_to_body?
       fields << "deadline" if @task.saved_change_to_deadline?
       fields << "repeat_rule" if @task.saved_change_to_repeat_rule?
+      fields << "assignee" if @task.saved_change_to_assignee_id?
       fields << "list" if !project_changed && @record.saved_change_to_list_id?
       fields << "project" if project_changed
       @record.record_activity(:updated, fields: fields) if fields.any?

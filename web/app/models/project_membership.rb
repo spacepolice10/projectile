@@ -14,6 +14,8 @@ class ProjectMembership < ApplicationRecord
   validate :preserve_creator_membership, on: :update
 
   before_destroy :protect_creator_membership
+  after_update :clear_task_assignments_if_unassignable
+  after_destroy :clear_task_assignments_on_removal
 
   def self.assignable_role?(role)
     ASSIGNABLE_ROLE_LIST.include?(role.to_s)
@@ -81,5 +83,19 @@ class ProjectMembership < ApplicationRecord
         errors.add(:base, "Cannot remove the project creator")
         throw :abort
       end
+    end
+
+    def clear_task_assignments_if_unassignable
+      clear_project_task_assignments if saved_change_to_role? && !allowed_create_record?
+    end
+
+    def clear_task_assignments_on_removal
+      clear_project_task_assignments unless destroyed_by_association&.active_record == Project
+    end
+
+    def clear_project_task_assignments
+      Task.joins(:record)
+          .where(assignee_id: user_id, records: { project_id: project_id })
+          .update_all(assignee_id: nil)
     end
 end

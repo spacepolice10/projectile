@@ -8,6 +8,14 @@ json.completed task.completed
 json.deadline task.deadline
 json.repeat_rule task.repeat_rule
 json.repeat_label task.repeat&.label
+json.assignee_id task.assignee_id
+if task.assignee
+  json.assignee do
+    json.partial! "users/user", user: task.assignee
+  end
+else
+  json.assignee nil
+end
 json.user do
   json.partial! "users/user", user: record.user
 end

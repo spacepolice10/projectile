@@ -1,5 +1,6 @@
 <%= turbo_stream.replace_all "##{dom_id(@record, :rail)}", partial: "projects/tasks/task_rail", locals: { project: @project, record: @record } %>
 <%= turbo_stream.replace_all "##{dom_id(@record, :detail_rail)}", partial: "projects/tasks/detail_header", locals: { project: @project, record: @record } %>
+<%= turbo_stream.replace_all "##{dom_id(@record, :assignee)}", partial: "projects/tasks/assignee", locals: { project: @project, record: @record, task: @task, assignable_members: @assignable_members, editable: current_project_membership.allowed_update_record?(@record) } %>
 <%= turbo_stream.replace_all "##{dom_id(@record, :deadline)}", partial: "projects/tasks/deadline", locals: { project: @project, record: @record, task: @task, editable: current_project_membership.allowed_update_record?(@record) } %>
 <%= turbo_stream.replace_all "##{dom_id(@record, :repeat)}", partial: "projects/tasks/repeat", locals: { project: @project, record: @record, task: @task, editable: current_project_membership.allowed_update_record?(@record) } %>
 <% if @spawned_record %>

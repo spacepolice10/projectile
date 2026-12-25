@@ -9,6 +9,17 @@
             url: project_task_path(project, record),
             editable: editable %>
     </div>
+    <% assignable_members = local_assigns.fetch(:assignable_members, []) %>
+    <% if project.shareable? || task.assignee %>
+      <div class="task-assignee-control">
+        <%= render "projects/tasks/assignee",
+              project: project,
+              record: record,
+              task: task,
+              assignable_members: assignable_members,
+              editable: editable %>
+      </div>
+    <% end %>
     <%= render "projects/tasks/deadline", project: project, record: record, task: task, editable: editable %>
     <%= render "projects/tasks/repeat", project: project, record: record, task: task, editable: editable %>
   </div>
