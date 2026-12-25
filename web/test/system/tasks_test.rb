@@ -144,6 +144,7 @@ class TasksTest < ActionDispatch::SystemTestCase
     assert_selector "#dialog_area .deadline-picker-dialog[data-open]"
     assert_selector ".dialog-section[aria-label='Task'][data-has-descendants='true']"
     within "#dialog_area .deadline-picker-dialog" do
+      assert_no_selector "input[aria-label='Deadline']:focus"
       find("input[aria-label='Deadline']").send_keys("Feb 18 2027", :enter)
     end
     assert_no_selector "#dialog_area .deadline-picker-dialog[data-open]"
@@ -155,6 +156,7 @@ class TasksTest < ActionDispatch::SystemTestCase
 
     assert_selector "#dialog_area .repeat-picker-dialog[data-open]"
     within "#dialog_area .repeat-picker-dialog" do
+      assert_no_selector "input[aria-label='Repeat']:focus"
       find("input[aria-label='Repeat']").send_keys("every 2 weeks", :enter)
     end
     assert_no_selector "#dialog_area .repeat-picker-dialog[data-open]"

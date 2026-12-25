@@ -15,7 +15,7 @@
       <%= render "shared/uploadable", form: form, record: @user, remove_path: user_avatar_path(@user) %>
 
       <%= form.label :name, "Your name" %>
-      <%= form.text_field :name, required: true, autofocus: true, autocomplete: "name", maxlength: 240, placeholder: "Your name" %>
+      <%= form.text_field :name, required: true, autocomplete: "name", maxlength: 240, placeholder: "Your name" %>
 
       <%= form.label :email_address, "Email" %>
       <%= form.email_field :email_address, disabled: true %>

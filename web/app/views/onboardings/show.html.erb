@@ -20,7 +20,7 @@
       <%= render "shared/uploadable", form: form, record: @user %>
 
       <%= form.label :name, "Your name" %>
-      <%= form.text_field :name, required: true, autofocus: true, autocomplete: "name", maxlength: 240, placeholder: "Your name" %>
+      <%= form.text_field :name, required: true, autocomplete: "name", maxlength: 240, placeholder: "Your name" %>
     </div>
 
     <%= form.submit "Continue", data: { intent: "accent", width: "full" } %>

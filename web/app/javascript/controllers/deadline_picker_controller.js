@@ -116,8 +116,6 @@ export default class extends Controller {
     this.sheet.section.addEventListener("keydown", (event) => {
       this.#navigate(event, textfield, defaults, results, search)
     })
-
-    textfield.focus({ preventScroll: true })
   }
 
   close() {

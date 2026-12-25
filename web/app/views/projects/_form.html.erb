@@ -36,7 +36,7 @@
               remove_path: (project_avatar_path(project) if project.persisted?) %>
 
         <%= form.label :name, "Project name" %>
-        <%= form.text_field :name, required: true, autofocus: true, placeholder: "Project name" %>
+        <%= form.text_field :name, required: true, placeholder: "Project name" %>
       <% end %>
 
       <%= form.label :description, "Short description" %>
