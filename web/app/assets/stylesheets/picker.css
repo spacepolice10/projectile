@@ -31,7 +31,7 @@
     margin: 0;
     padding: var(--space-v-half) var(--space-h-half);
     border: 0;
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-xs);
     background: transparent;
     background-image: none;
     box-shadow: none;
@@ -101,8 +101,6 @@
   }
 
   .picker-trigger {
-    --card-radius: var(--radius-sm);
-
     anchor-name: --picker-anchor;
     display: flex;
     align-items: center;
@@ -112,11 +110,11 @@
     min-block-size: var(--control-height);
     padding-block: var(--space-v-half);
     padding-inline: 0.75rem;
-    border: var(--card-border);
-    border-radius: var(--card-radius);
-    background-color: var(--card-bg);
+    border: var(--border-subtle);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-1);
     background-image: none;
-    box-shadow: var(--card-shadow);
+    box-shadow: var(--shadow-cavited);
     color: var(--color-invert-1);
     font-size: var(--font-size-base-reading);
     font-weight: var(--font-weight-regular);
@@ -129,19 +127,21 @@
 
     &:focus-visible {
       outline: var(--ring);
-      outline-offset: -2px;
+      outline-offset: -1px;
+      border-color: var(--color-accent-1);
     }
 
     &:active:not(:disabled) {
       background-color: var(--color-2);
       background-image: none;
-      box-shadow: var(--card-shadow);
+      box-shadow: var(--shadow-cavited);
       transform: none;
     }
 
     @media (hover: hover) and (pointer: fine) {
       &:hover:not(:disabled) {
         background-color: var(--color-2);
+        border-color: color-mix(in oklch, var(--color-invert-3) 50%, transparent);
       }
     }
 
@@ -176,7 +176,7 @@
     max-inline-size: 100%;
 
     & > .picker-trigger {
-      --card-radius: var(--radius-full);
+      border-radius: var(--radius-full);
 
       inline-size: auto;
       max-inline-size: 9.5rem;
@@ -274,7 +274,7 @@
 
   @media (width > 40rem) {
     dialog.picker-dialog {
-      --card-radius: var(--radius-sm);
+      --card-radius: var(--radius-lg);
 
       position-area: block-end span-inline-end;
       position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;

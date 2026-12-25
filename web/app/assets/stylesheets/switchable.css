@@ -34,7 +34,7 @@
       inset: 0;
       border-radius: inherit;
       background-color: light-dark(oklch(0.8 0.01 80), oklch(0.16 0.005 82));
-      box-shadow: var(--shadow-inset);
+      box-shadow: var(--shadow-cavited);
       transition: background-color var(--duration-fast) ease-out;
     }
 
@@ -50,7 +50,7 @@
         radial-gradient(circle at 32% 28%, oklch(1 0 none / 0.72), transparent 46%),
         linear-gradient(128deg, oklch(1 0 none / 0.34), transparent 42% 62%, oklch(1 0 none / 0.16) 78%, transparent 88%),
         var(--background-surface-gradient);
-      box-shadow: var(--shadow-sm);
+      box-shadow: var(--shadow-raised);
       translate: 0 0;
       rotate: 0deg;
     }
@@ -76,7 +76,7 @@
 
     &:active:not(:disabled)::after {
       scale: 0.96;
-      box-shadow: var(--shadow-inset);
+      box-shadow: var(--shadow-cavited);
     }
 
     &:disabled {

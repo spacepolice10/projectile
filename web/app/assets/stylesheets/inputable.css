@@ -21,13 +21,14 @@
     border: var(--border-subtle);
     border-radius: var(--radius-sm);
     background-color: var(--color-1);
-    box-shadow: var(--shadow-sm);
+    box-shadow: var(--shadow-cavited);
     color: var(--color-invert-1);
     font-size: var(--font-size-base-typing);
     caret-color: var(--color-accent-1);
     transition:
       border-color var(--duration-fast) ease-out,
-      background-color var(--duration-fast) ease-out;
+      background-color var(--duration-fast) ease-out,
+      box-shadow var(--duration-fast) ease-out;
 
     &::placeholder {
       color: var(--color-invert-3);
@@ -36,7 +37,7 @@
 
     &:focus-visible {
       outline: var(--ring);
-      outline-offset: var(--ring-offset);
+      outline-offset: -1px;
       border-color: var(--color-accent-1);
     }
 
@@ -55,6 +56,7 @@
     &:disabled {
       opacity: var(--opacity-half);
       background-color: var(--color-2);
+      box-shadow: none;
       cursor: not-allowed;
     }
   }
@@ -85,7 +87,7 @@
       border-radius: var(--radius-sm);
       background-color: var(--color-2);
       background-image: var(--background-surface-gradient);
-      box-shadow: var(--shadow-sm);
+      box-shadow: var(--shadow-raised);
       color: var(--color-invert-1);
       font: inherit;
       font-weight: var(--font-weight-medium);
@@ -100,6 +102,7 @@
       cursor: not-allowed;
 
       &::file-selector-button {
+        box-shadow: none;
         cursor: not-allowed;
       }
     }
@@ -167,7 +170,7 @@ lexxy-editor {
   border: var(--border-subtle);
   border-radius: var(--radius-sm);
   background-color: var(--color-1);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-cavited);
 
   & .lexxy-editor__content {
     font-size: var(--font-size-base-typing);
@@ -175,7 +178,7 @@ lexxy-editor {
 
   &:focus-within {
     outline: var(--ring);
-    outline-offset: var(--ring-offset);
+    outline-offset: -1px;
     border-color: var(--color-accent-1);
   }
 }
@@ -265,17 +268,14 @@ lexxy-editor lexxy-toolbar {
     min-block-size: var(--control-height);
     padding-block: var(--_composer-padding);
     padding-inline: var(--space-h-half);
-    border: 1px solid light-dark(
-      oklch(0.18 0.012 80 / 0.12),
-      oklch(0 0 none / 0.32)
-    );
+    border: var(--border-subtle);
     border-radius: var(--_composer-radius);
     background-color: var(--_composer-surface);
-    box-shadow: var(--shadow-inset);
+    box-shadow: var(--shadow-cavited);
 
     &:focus-within {
       outline: var(--ring);
-      outline-offset: var(--ring-offset);
+      outline-offset: -1px;
       border-color: var(--color-accent-1);
       background-color: var(--color-1);
     }

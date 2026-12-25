@@ -7,15 +7,15 @@
     .pressable) {
     --pressable-bg: var(--color-2);
     --pressable-fg: var(--color-invert-1);
-    --pressable-border: 1px solid light-dark(color-mix(in oklch, var(--color-2), oklch(0 0 none) 8%),
-        color-mix(in oklch, var(--color-2), oklch(1 0 none) 9%));
+    --pressable-border: 1px solid light-dark(color-mix(in oklch, var(--color-2), oklch(0 0 none) 12%),
+        color-mix(in oklch, var(--color-2), oklch(1 0 none) 12%));
     --pressable-gradient: var(--background-surface-gradient);
-    --pressable-shadow: var(--shadow-sm);
+    --pressable-shadow: var(--shadow-raised);
 
     --pressable-hovered-bg: var(--color-3);
-    --pressable-active-bg: var(--color-4);
+    --pressable-active-bg: var(--color-3);
     --pressable-active-gradient: none;
-    --pressable-active-shadow: var(--shadow-inset);
+    --pressable-active-shadow: var(--shadow-cavited);
 
     display: inline-flex;
     align-items: center;
@@ -60,7 +60,7 @@
       border: var(--pressable-active-border, var(--pressable-border));
       box-shadow: var(--pressable-active-shadow, var(--pressable-shadow));
       color: var(--pressable-active-fg, var(--pressable-fg));
-      transform: scale(0.985);
+      transform: scale(0.96);
     }
 
     &:disabled,
@@ -73,27 +73,39 @@
     &[data-intent="primary"] {
       --pressable-bg: var(--color-invert-1);
       --pressable-fg: var(--color-1);
-      --pressable-border: 1px solid color-mix(in oklch, var(--color-invert-1), oklch(0 0 none) 10%);
-      --pressable-hovered-bg: color-mix(in oklch, var(--color-invert-1) 86%, var(--color-1));
-      --pressable-active-bg: color-mix(in oklch, var(--color-invert-1) 76%, var(--color-1));
+      --pressable-border: 1px solid color-mix(in oklch, var(--color-invert-1), oklch(0 0 none) 18%);
+      --pressable-hovered-bg: color-mix(in oklch, var(--color-invert-1) 88%, var(--color-1));
+      --pressable-active-bg: color-mix(in oklch, var(--color-invert-1) 78%, var(--color-1));
+      --pressable-shadow:
+        inset 0 1px 0 oklch(1 0 none / 0.22),
+        inset 0 -1px 0 oklch(0 0 none / 0.28),
+        var(--shadow-sm);
       font-weight: var(--font-weight-strong);
     }
 
     &[data-intent="accent"] {
       --pressable-bg: var(--color-accent-1);
       --pressable-fg: var(--color-invert-accent-1);
-      --pressable-border: 1px solid color-mix(in oklch, var(--color-accent-1), oklch(0 0 none) 10%);
-      --pressable-hovered-bg: color-mix(in oklch, var(--color-accent-1) 88%, var(--color-invert-1));
-      --pressable-active-bg: color-mix(in oklch, var(--color-accent-1) 78%, var(--color-invert-1));
+      --pressable-border: 1px solid color-mix(in oklch, var(--color-accent-1), oklch(0 0 none) 18%);
+      --pressable-hovered-bg: color-mix(in oklch, var(--color-accent-1) 90%, var(--color-invert-1));
+      --pressable-active-bg: color-mix(in oklch, var(--color-accent-1) 80%, var(--color-invert-1));
+      --pressable-shadow:
+        inset 0 1px 0 oklch(1 0 none / 0.35),
+        inset 0 -1px 0 color-mix(in oklch, var(--color-accent-1), oklch(0 0 none) 28%),
+        var(--shadow-sm);
       font-weight: var(--font-weight-strong);
     }
 
     &[data-intent="danger"] {
       --pressable-bg: var(--color-negative);
       --pressable-fg: var(--color-invert-negative);
-      --pressable-border: 1px solid color-mix(in oklch, var(--color-negative), oklch(0 0 none) 10%);
-      --pressable-hovered-bg: color-mix(in oklch, var(--color-negative) 88%, var(--color-invert-negative));
-      --pressable-active-bg: color-mix(in oklch, var(--color-negative) 78%, var(--color-invert-negative));
+      --pressable-border: 1px solid color-mix(in oklch, var(--color-negative), oklch(0 0 none) 18%);
+      --pressable-hovered-bg: color-mix(in oklch, var(--color-negative) 90%, var(--color-invert-negative));
+      --pressable-active-bg: color-mix(in oklch, var(--color-negative) 80%, var(--color-invert-negative));
+      --pressable-shadow:
+        inset 0 1px 0 oklch(1 0 none / 0.3),
+        inset 0 -1px 0 color-mix(in oklch, var(--color-negative), oklch(0 0 none) 28%),
+        var(--shadow-sm);
     }
 
     &[data-intent="secondary"] {
@@ -104,6 +116,7 @@
       --pressable-hovered-bg: var(--color-2);
       --pressable-hovered-fg: var(--color-invert-1);
       --pressable-active-bg: var(--color-3);
+      --pressable-active-shadow: var(--shadow-cavited);
     }
 
     &[data-intent="secondary"][data-width="full"] {

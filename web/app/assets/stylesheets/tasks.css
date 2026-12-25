@@ -101,11 +101,11 @@
     border: var(--border-subtle);
     border-radius: var(--radius-sm);
     background-color: var(--color-1);
-    box-shadow: var(--shadow-inset);
+    box-shadow: var(--shadow-cavited);
 
     &:focus-within {
       outline: var(--ring);
-      outline-offset: var(--ring-offset);
+      outline-offset: -1px;
       border-color: var(--color-accent-1);
     }
 

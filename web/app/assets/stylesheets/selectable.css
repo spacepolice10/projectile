@@ -10,18 +10,19 @@
     border: var(--border-subtle);
     border-radius: var(--radius-sm);
     background-color: var(--color-1);
-    box-shadow: var(--shadow-sm);
+    box-shadow: var(--shadow-cavited);
     color: var(--color-invert-1);
     font-size: var(--font-size-base-typing);
     cursor: pointer;
     touch-action: manipulation;
     transition:
       border-color var(--duration-fast) ease-out,
-      background-color var(--duration-fast) ease-out;
+      background-color var(--duration-fast) ease-out,
+      box-shadow var(--duration-fast) ease-out;
 
     &:focus-visible {
       outline: var(--ring);
-      outline-offset: var(--ring-offset);
+      outline-offset: -1px;
       border-color: var(--color-accent-1);
     }
 
@@ -36,6 +37,7 @@
     &:disabled {
       opacity: var(--opacity-half);
       background-color: var(--color-2);
+      box-shadow: none;
       cursor: not-allowed;
     }
   }
@@ -54,7 +56,7 @@
         padding-block: var(--space-v-half);
         padding-inline: var(--space-h-half);
         border: var(--border-subtle);
-        border-radius: var(--radius-sm);
+        border-radius: var(--radius-lg);
         background-color: var(--color-1);
         color: var(--color-invert-1);
         box-shadow: var(--shadow-lg);
@@ -76,7 +78,7 @@
       & option {
         padding-block: var(--space-v-half);
         padding-inline: var(--space-h-half);
-        border-radius: var(--radius-sm);
+        border-radius: var(--radius-xs);
       }
 
       & option:checked {

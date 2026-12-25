@@ -6,7 +6,7 @@
   }
 
   :is(dialog.dialog, dialog.composer-dialog) {
-    --card-border: 1px solid light-dark(oklch(0.18 0.012 80 / 0.16), oklch(1 0 none / 0.14));
+    --card-border: var(--border-subtle);
     --card-shadow: var(--shadow-lg);
 
     padding-block: var(--space-v);
