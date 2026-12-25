@@ -45,6 +45,8 @@ class NotesTest < ActionDispatch::SystemTestCase
       assert_no_link "Edit note"
       assert_no_selector "a.record-detail-link"
       assert_selector "footer.record-detail-footer"
+      assert_no_selector "lexxy-toolbar"
+      assert_no_selector ".auto-save-status"
       assert_selector "form#note-form .lexxy-editor__content", text: "Initial draft"
       find("form#note-form .lexxy-editor__content").send_keys(" updated")
       assert_selector "form#note-form[data-saved='true']", wait: 5

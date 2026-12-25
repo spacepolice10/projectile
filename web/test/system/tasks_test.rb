@@ -127,6 +127,7 @@ class TasksTest < ActionDispatch::SystemTestCase
     within ".dialog-section[data-open] article.task-detail" do
       assert_selector "input.task-detail-inline-input[aria-label='Task'][value='Call dentist']"
       assert_no_selector "a.task-edit"
+      assert_no_selector "lexxy-toolbar"
       assert_no_selector ".auto-save-status"
       find("button.task-checkbox").click
       assert_selector ".task-rail--completed button.task-checkbox--completed"

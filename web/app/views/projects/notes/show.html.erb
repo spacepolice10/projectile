@@ -32,7 +32,6 @@
         </ul>
       <% end %>
       <%= render "projects/notes/editor", form: form, field: :body, autofocus: in_dialog %>
-      <%= render "shared/auto_save_status" %>
       <%= form.submit "Save note", data: { auto_save_target: "submit", intent: "secondary", size: "sm" } %>
     <% end %>
   <% else %>

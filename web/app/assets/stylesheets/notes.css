@@ -164,23 +164,6 @@
     }
   }
 
-  .auto-save-status {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: var(--space-h-half);
-    padding-block: var(--space-v-half);
-    padding-inline: var(--space-h);
-    border-block-start: 1px solid var(--_note-paper-divider);
-    background-color: var(--_note-paper-bar);
-
-    & > small {
-      color: var(--color-invert-3);
-      font-size: var(--font-size-2xs);
-      line-height: 1;
-    }
-  }
-
 #note-form {
   flex: 1;
   min-block-size: 0;
@@ -243,7 +226,6 @@ lexxy-editor.note-editor {
   --lexxy-text-size: var(--font-size-base-typing);
   --lexxy-editor-rows: 14lh;
   --lexxy-editor-padding: var(--space-v) 0.875rem;
-  --lexxy-toolbar-button-size: 2rem;
 
   display: flex;
   flex-direction: column;
@@ -290,44 +272,6 @@ lexxy-editor.note-editor {
 .task-note-form lexxy-editor.note-editor {
   --lexxy-editor-rows: 7lh;
   --lexxy-editor-padding: var(--space-v) var(--space-h-half);
-}
-
-lexxy-editor.note-editor lexxy-toolbar {
-  padding-block: var(--space-v-half);
-  padding-inline: var(--space-h);
-  background-color: var(--_note-paper-bar, var(--color-2));
-  border-block-end: 1px solid var(--_note-paper-divider, color-mix(in oklch, var(--color-invert-4) 18%, transparent));
-
-  & button {
-    min-block-size: 0;
-    padding: 0;
-    border: 0;
-    border-radius: var(--radius-sm);
-    background-color: transparent;
-    background-image: none;
-    box-shadow: none;
-    color: var(--color-invert-2);
-
-    &[aria-pressed="true"] {
-      background-color: var(--lexxy-color-selected);
-      color: var(--color-invert-1);
-    }
-  }
-
-  & .lexxy-editor__toolbar-dropdown-list button,
-  & .lexxy-editor__toolbar-dropdown-actions button,
-  & .lexxy-editor__toolbar-dropdown-reset {
-    padding-block: 0.35rem;
-    padding-inline: 0.65rem;
-  }
-}
-
-@media (hover: hover) and (pointer: fine) {
-  lexxy-editor.note-editor lexxy-toolbar button:hover:not([aria-disabled="true"], [aria-pressed="true"]) {
-    background-color: var(--_note-paper-hover, var(--color-3));
-    box-shadow: none;
-    color: var(--color-invert-1);
-  }
 }
 
 @media (width <= 40rem) {
