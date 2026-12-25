@@ -36,6 +36,7 @@
   <%= link_to path,
         class: class_names("search-result-link", ("search-dialog-item" if combobox), link_class),
         role: ("option" if combobox),
+        aria: ({ selected: "false" } if combobox),
         tabindex: ("-1" if combobox),
         data: data do %>
     <%= yield %>

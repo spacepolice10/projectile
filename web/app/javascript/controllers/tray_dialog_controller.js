@@ -1,80 +1,56 @@
 import { Controller } from "@hotwired/stimulus"
+import { defaultDialogArea, isMobileViewport, openDialog } from "dialog"
 
 export default class extends Controller {
-  static targets = [ "dialog", "wrap" ]
+  sheet = null
 
   disconnect() {
-    this.#cancelClear()
-    if (this.hasDialogTarget && this.dialogTarget.open) {
-      this.dialogTarget.close()
-    }
+    this.sheet?.close({ instant: true })
+    this.sheet = null
   }
 
   intercept(event) {
     if (event.defaultPrevented || event.button !== 0) return
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
 
-    const workspaceLink = event.target.closest("a[data-workspace-dialog]")
-    if (workspaceLink && this.hasDialogTarget && this.dialogTarget.open && this.dialogTarget.contains(workspaceLink)) {
-      this.close()
-      return
-    }
-
     const link = event.target.closest("a[data-tray-dialog]")
-    if (!link || (this.hasDialogTarget && this.dialogTarget.contains(link))) return
+    if (!link || this.sheet?.section.contains(link)) return
 
     event.preventDefault()
     this.open(link.href, link.dataset.trayDialogLabel)
   }
 
   open(url, label) {
-    if (!this.hasDialogTarget || !url) return
+    if (!url) return
 
-    this.#cancelClear()
-    this.dialogTarget.setAttribute("aria-label", label || "Tray")
-    this.wrapTarget.setAttribute("src", url)
-
-    if (!this.dialogTarget.open) {
-      this.dialogTarget.showModal()
+    if (this.sheet?.isOpen()) {
+      this.sheet.close({ instant: true })
     }
+
+    const frame = document.createElement("turbo-frame")
+    frame.id = "tray_dialog_wrap"
+    frame.setAttribute("src", url)
+
+    const mobile = isMobileViewport()
+    const snaps = mobile ? null : [ 0.8 ]
+    const initial = mobile ? null : 0.8
+
+    this.sheet = openDialog(defaultDialogArea(), frame, snaps, initial, {
+      id: "tray_dialog",
+      className: "tray-dialog",
+      position: "bottom",
+      label: label || "Tray",
+      onClose: (handle) => {
+        if (this.sheet === handle) this.sheet = null
+      },
+    })
   }
 
   close(event) {
-    if (!this.hasDialogTarget || !this.dialogTarget.open) return
+    if (!this.sheet?.isOpen()) return
 
     event?.preventDefault()
-    if (this.dialogTarget.contains(document.activeElement)) {
-      document.activeElement.blur()
-    }
-    this.dialogTarget.close()
-  }
-
-  closeOnBackdrop(event) {
-    if (event.target !== this.dialogTarget) return
-
-    const rect = this.dialogTarget.getBoundingClientRect()
-    const outside =
-      event.clientX < rect.left ||
-      event.clientX > rect.right ||
-      event.clientY < rect.top ||
-      event.clientY > rect.bottom
-
-    if (outside) this.close()
-  }
-
-  reset() {
-    this.#cancelClear()
-    const delay = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 140
-    this.clearTimeout = window.setTimeout(() => {
-      if (this.dialogTarget.open) return
-      this.wrapTarget.removeAttribute("src")
-      this.wrapTarget.innerHTML = ""
-    }, delay)
-  }
-
-  #cancelClear() {
-    if (!this.clearTimeout) return
-    window.clearTimeout(this.clearTimeout)
-    this.clearTimeout = null
+    const instant = event?.type === "turbo:before-cache"
+    this.sheet.close({ instant })
   }
 }

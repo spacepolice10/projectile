@@ -1,64 +1,51 @@
 <% recent_records = Search::Selection.in_menu(Current.user).filter_map(&:searchable) %>
-<div
-  data-controller="search-dialog"
-  data-search-dialog-path-value="<%= search_path %>"
-  data-action="click@document->search-dialog#intercept keydown@window->search-dialog#typeToSearch keydown.meta+k@document->search-dialog#openShortcut keydown.ctrl+k@document->search-dialog#openShortcut turbo:before-cache@document->search-dialog#close"
->
-  <dialog
-    id="search_dialog"
-    class="dialog card search-dialog"
-    closedby="any"
-    aria-labelledby="search_dialog_title"
-    data-search-dialog-target="dialog"
-    data-action="click->search-dialog#closeOnBackdrop close->search-dialog#reset"
-  >
-    <header class="search-dialog-header">
-      <div class="search-dialog-titlebar">
-        <h2 id="search_dialog_title">Search</h2>
+<template data-search-dialog-target="template">
+  <header class="search-dialog-header">
+    <div class="search-dialog-titlebar">
+      <h2 id="search_dialog_title">Search</h2>
+      <button
+        type="button"
+        data-intent="tertiary"
+        data-size="sm"
+        data-circled="true"
+        aria-label="Close"
+        data-action="search-dialog#close"
+      >
+        <%= icon "x" %>
+      </button>
+    </div>
+
+    <%= form_with url: search_path, method: :get, class: "search-dialog-form", data: { search_dialog_target: "form", action: "submit->search-dialog#preventSubmit" } do %>
+      <div class="task-composer">
+        <span class="task-composer-icon" aria-hidden="true"><%= icon "search" %></span>
+        <input
+          type="text"
+          role="combobox"
+          name="search_term"
+          placeholder="Search tasks, notes, and posts…"
+          value=""
+          autocomplete="off"
+          aria-label="Search"
+          aria-autocomplete="list"
+          aria-controls="search_dialog_results"
+          data-search-dialog-target="input"
+          data-action="input->search-dialog#search keydown->search-dialog#navigate"
+        >
         <button
           type="button"
           data-intent="tertiary"
           data-size="sm"
-          data-circled="true"
-          aria-label="Close"
-          data-action="search-dialog#close"
+          data-circled="false"
+          aria-label="Clear search"
+          data-action="search-dialog#clear"
         >
-          <%= icon "x" %>
+          <%= icon "backspace" %>
         </button>
       </div>
+    <% end %>
+  </header>
 
-      <%= form_with url: search_path, method: :get, class: "search-dialog-form", data: { search_dialog_target: "form", action: "submit->search-dialog#preventSubmit" } do %>
-        <div class="task-composer">
-          <span class="task-composer-icon" aria-hidden="true"><%= icon "search" %></span>
-          <input
-            type="text"
-            role="combobox"
-            name="search_term"
-            placeholder="Search tasks, notes, and posts…"
-            value=""
-            autocomplete="off"
-            aria-label="Search"
-            aria-autocomplete="list"
-            aria-controls="search_dialog_results"
-            data-search-dialog-target="input"
-            data-action="input->search-dialog#search keydown->search-dialog#navigate"
-          >
-          <button
-            type="button"
-            data-intent="tertiary"
-            data-size="sm"
-            data-circled="false"
-            aria-label="Clear search"
-            data-action="search-dialog#clear"
-          >
-            <%= icon "backspace" %>
-          </button>
-        </div>
-      <% end %>
-    </header>
-
-    <div id="search_dialog_results" class="search-dialog-results" aria-label="Results">
-      <%= render "searches/results", records: recent_records, search_term: "", combobox: true %>
-    </div>
-  </dialog>
-</div>
+  <div id="search_dialog_results" class="search-dialog-results" aria-label="Results">
+    <%= render "searches/results", records: recent_records, search_term: "", combobox: true %>
+  </div>
+</template>

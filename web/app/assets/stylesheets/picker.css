@@ -96,14 +96,9 @@
     font-size: var(--font-size-sm);
   }
 
-  .picker-field {
-    anchor-scope: --picker-anchor;
-  }
-
   .picker-trigger {
     --card-radius: var(--radius-sm);
 
-    anchor-name: --picker-anchor;
     display: flex;
     align-items: center;
     justify-content: flex-start;
@@ -263,47 +258,12 @@
     margin-inline: 0;
   }
 
-  .picker-trigger[aria-expanded="true"] .picker-trigger-chevron,
-  .picker-field:has(.picker-dialog:is(:popover-open, [open])) .picker-trigger-chevron {
+  .picker-trigger[aria-expanded="true"] .picker-trigger-chevron {
     rotate: 180deg;
   }
 
-  .picker-field > dialog.picker-dialog {
-    position-anchor: --picker-anchor;
-  }
-
-  @media (width > 40rem) {
-    dialog.picker-dialog {
-      --card-radius: var(--radius-sm);
-
-      position-area: block-end span-inline-end;
-      position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
-      inset: auto;
-      inline-size: max(anchor-size(inline), var(--picker-dialog-min-width, 16rem));
-      max-inline-size: min(calc(100vw - var(--space-h)), var(--picker-dialog-max-width, 22rem));
-      max-block-size: min(24rem, 60dvh);
-      margin: 0;
-      margin-block: var(--space-v-half);
-      translate: 0 -0.25rem;
-
-      &:modal,
-      &[open],
-      &:popover-open {
-        translate: 0 0;
-
-        @starting-style {
-          opacity: 0;
-          translate: 0 -0.25rem;
-        }
-      }
-
-      &::backdrop,
-      &:modal::backdrop,
-      &[open]::backdrop,
-      &:popover-open::backdrop {
-        background-color: transparent;
-      }
-    }
+  .dialog-section.picker-dialog {
+    --dialog-inline-size: var(--picker-dialog-max-width, 24rem);
   }
 
   .task-schedule-controls {

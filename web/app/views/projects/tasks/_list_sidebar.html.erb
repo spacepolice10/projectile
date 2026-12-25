@@ -12,14 +12,4 @@
   <div class="workspace-sidebar-content" data-workspace-sidebar-target="content">
     <%= render "projects/tasks/list_nav", project: project, lists: lists, active_list: active_list %>
   </div>
-
-  <dialog id="workspace_sidebar_dialog"
-          class="dialog card workspace-side-dialog"
-          aria-label="Task lists"
-          data-workspace-sidebar-target="dialog"
-          data-action="click->workspace-sidebar#closeOnBackdrop close->workspace-sidebar#reset">
-    <turbo-frame id="workspace_sidebar_dialog_frame"
-                 data-workspace-sidebar-target="frame">
-    </turbo-frame>
-  </dialog>
 </turbo-frame>

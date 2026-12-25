@@ -1,11 +1,14 @@
 import { Controller } from "@hotwired/stimulus"
+import { defaultDialogArea, openDialog } from "dialog"
 
 export default class extends Controller {
-  static targets = [ "content", "dialog", "frame", "trigger" ]
+  static targets = [ "content", "trigger" ]
   static values = {
     src: String,
     query: { type: String, default: "(width > 80rem)" }
   }
+
+  sheet = null
 
   connect() {
     this.media = window.matchMedia(this.queryValue)
@@ -15,59 +18,46 @@ export default class extends Controller {
 
   disconnect() {
     this.media?.removeEventListener("change", this.handleMediaChange)
-    this.#cancelClear()
+    this.sheet?.close({ instant: true })
+    this.sheet = null
     this.#restoreContent()
-    if (this.hasDialogTarget && this.dialogTarget.open) {
-      this.dialogTarget.close()
-    }
   }
 
   open() {
-    if (!this.hasDialogTarget || this.dialogTarget.open) return
+    if (this.sheet?.isOpen()) return
 
-    this.#cancelClear()
     this.#stashContent()
     this.triggerTargets.forEach((trigger) => trigger.setAttribute("aria-expanded", "true"))
-    this.frameTarget.setAttribute("src", this.srcValue)
-    this.dialogTarget.showModal()
+
+    const frame = document.createElement("turbo-frame")
+    frame.id = "workspace_sidebar_dialog_frame"
+    frame.setAttribute("src", this.srcValue)
+
+    this.sheet = openDialog(defaultDialogArea(), frame, null, null, {
+      id: "workspace_sidebar_dialog",
+      className: "workspace-side-dialog",
+      position: "right",
+      maxSize: "min(calc(100cqw - var(--space-h)), 24rem)",
+      label: "Task lists",
+      onClose: (handle) => {
+        if (this.sheet === handle) this.sheet = null
+        this.triggerTargets.forEach((trigger) => trigger.setAttribute("aria-expanded", "false"))
+        this.#restoreContent()
+      },
+    })
   }
 
   close(event) {
-    if (!this.hasDialogTarget || !this.dialogTarget.open) return
+    if (!this.sheet?.isOpen()) return
 
     event?.preventDefault()
-    this.dialogTarget.close()
-  }
-
-  closeOnBackdrop(event) {
-    if (event.target !== this.dialogTarget) return
-
-    const rect = this.dialogTarget.getBoundingClientRect()
-    const outside =
-      event.clientX < rect.left ||
-      event.clientX > rect.right ||
-      event.clientY < rect.top ||
-      event.clientY > rect.bottom
-
-    if (outside) this.close()
-  }
-
-  reset() {
-    this.triggerTargets.forEach((trigger) => trigger.setAttribute("aria-expanded", "false"))
-    this.#restoreContent()
-    this.#cancelClear()
-
-    const delay = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 140
-    this.clearTimeout = window.setTimeout(() => {
-      if (this.dialogTarget.open) return
-      this.frameTarget.removeAttribute("src")
-      this.frameTarget.innerHTML = ""
-    }, delay)
+    const instant = event?.type === "turbo:before-cache"
+    this.sheet.close({ instant })
   }
 
   handleMediaChange() {
-    if (this.media.matches && this.hasDialogTarget && this.dialogTarget.open) {
-      this.dialogTarget.close()
+    if (this.media.matches && this.sheet?.isOpen()) {
+      this.sheet.close()
     }
   }
 
@@ -85,11 +75,5 @@ export default class extends Controller {
     this.contentAnchor.replaceWith(this.stashedContent)
     this.stashedContent = null
     this.contentAnchor = null
-  }
-
-  #cancelClear() {
-    if (!this.clearTimeout) return
-    window.clearTimeout(this.clearTimeout)
-    this.clearTimeout = null
   }
 }

@@ -59,7 +59,7 @@ class MentionWorkflowsTest < ActionDispatch::IntegrationTest
     get incoming_path
     assert_response :success
     assert_select "nav.tabbar a[href=?][data-tray-dialog='true'][data-tray-dialog-label='Incoming']", incoming_path
-    assert_select "#tray_dialog turbo-frame#tray_dialog_wrap"
+    assert_select ".dialog-host[data-controller~='tray-dialog'] #dialog_area.dialog-area"
     assert_select "#incoming li", count: 1
     assert_select "#incoming li", text: /Alex mentioned you in Ship mentions/
 

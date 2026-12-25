@@ -47,23 +47,11 @@
   <% end %>
 </nav>
 
-<div
-  class="contained-dialog-backdrop"
-  hidden
-  data-contained-dialog-target="backdrop"
-  data-action="click->contained-dialog#close"
-  aria-hidden="true"
-></div>
+<div class="dialog-area dialog-area--contained"
+     data-dialog-area="sidebar"
+     data-contained-dialog-target="area"></div>
 
-<dialog
-  id="tabbar_dialog"
-  class="dialog card"
-  closedby="none"
-  tabindex="-1"
-  aria-label="Quick add"
-  data-contained-dialog-target="dialog"
-  data-action="close->contained-dialog#reset"
->
+<template data-contained-dialog-target="template">
   <nav
     class="tabbar-dialog-actions"
     aria-label="Create"
@@ -82,4 +70,4 @@
       <%= icon "note" %>New note
     <% end %>
   </nav>
-</dialog>
+</template>

@@ -29,11 +29,45 @@
     <%= javascript_importmap_tags %>
   </head>
 
+  <% project_shell = authenticated? && (controller_path.in?(%w[ projects favorites upcoming incoming activities searches ]) || controller_path.start_with?("projects/")) %>
   <body data-wallpaper="<%= current_wallpaper %>" data-controller="timezone-cookie back-navigation" data-action="click->back-navigation#go">
     <%= render "shared/toasts_host" %>
-    <%= render "shared/composer_dialog" if authenticated? %>
-    <%= render "searches/dialog" if authenticated? %>
-    <% if authenticated? && (controller_path.in?(%w[ projects favorites upcoming incoming activities searches ]) || controller_path.start_with?("projects/")) %>
+    <% if authenticated? %>
+      <%
+        dialog_controllers = %w[ composer-dialog search-dialog ]
+        dialog_actions = [
+          "keydown.shift+t@document->composer-dialog#openTask",
+          "keydown.shift+n@document->composer-dialog#openNote",
+          "turbo:before-cache@document->composer-dialog#close",
+          "turbo:submit-end->composer-dialog#handleSubmitEnd",
+          "click@document->search-dialog#intercept",
+          "keydown@window->search-dialog#typeToSearch",
+          "keydown.meta+k@document->search-dialog#openShortcut",
+          "keydown.ctrl+k@document->search-dialog#openShortcut",
+          "turbo:before-cache@document->search-dialog#close"
+        ]
+        if project_shell
+          dialog_controllers += %w[ workspace-dialog tray-dialog ]
+          dialog_actions += [
+            "click@document->workspace-dialog#intercept",
+            "turbo:before-cache@document->workspace-dialog#close",
+            "click@document->tray-dialog#intercept",
+            "turbo:before-cache@document->tray-dialog#close"
+          ]
+        end
+      %>
+      <div class="dialog-host"
+           data-controller="<%= dialog_controllers.join(" ") %>"
+           data-search-dialog-path-value="<%= search_path %>"
+           data-action="<%= dialog_actions.join(" ") %>">
+        <div id="dialog_area" class="dialog-area dialog-area--viewport" data-dialog-area></div>
+        <%= render "shared/composer_dialog" %>
+        <%= render "searches/dialog" %>
+      </div>
+    <% else %>
+      <div id="dialog_area" class="dialog-area dialog-area--viewport" data-dialog-area></div>
+    <% end %>
+    <% if project_shell %>
       <% navigation_page = controller_path == "projects" && action_name.in?(%w[ index show ]) %>
       <div class="project-brand">
         <%= render "shared/logo" %>
@@ -42,8 +76,6 @@
         <%= render "shared/project_sidebar", project: (@project if @project&.persisted?) %>
         <div class="project-content"><%= yield %></div>
       </div>
-      <%= render "shared/workspace_dialog" %>
-      <%= render "shared/tray_dialog" %>
     <% else %>
       <%= yield %>
     <% end %>

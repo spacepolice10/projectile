@@ -1,6 +1,6 @@
 <% membership = current_project_membership if project %>
 <aside id="project_sidebar" class="project-sidebar card" aria-label="Project sidebar" data-controller="contained-dialog"
-       data-action="keydown.esc@window->contained-dialog#close turbo:before-cache@document->contained-dialog#close">
+       data-action="turbo:before-cache@document->contained-dialog#close">
   <header class="project-sidebar-heading">
     <%= link_to search_path,
           class: "project-sidebar-search",

@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
+import { closeAllDialogs, defaultDialogArea, hasOpenDialog, isMobileViewport, openDialog } from "dialog"
 import { debounce } from "helpers/debounce"
 import { navigateCombobox } from "helpers/combobox"
 
@@ -7,7 +8,7 @@ const DEFAULT_DEBOUNCE_MS = 80
 const EDITABLE_SELECTOR = "input, textarea, select, [contenteditable], [role=textbox], lexxy-editor, .lexxy-editor__content"
 
 export default class extends Controller {
-  static targets = [ "dialog", "form", "input", "item" ]
+  static targets = [ "template", "form", "input", "item" ]
   static values = {
     path: String,
     debounceMs: { type: Number, default: DEFAULT_DEBOUNCE_MS },
@@ -16,17 +17,16 @@ export default class extends Controller {
   #abort = null
   #debouncedSearch = null
   #currentPosition = -1
+  sheet = null
 
   connect() {
     this.#debouncedSearch = debounce(() => this.#performSearch(), this.debounceMsValue)
-    this.#selectFirstItem()
   }
 
   disconnect() {
     this.#cancelPendingSearch()
-    if (this.hasDialogTarget && this.dialogTarget.open) {
-      this.dialogTarget.close()
-    }
+    this.sheet?.close({ instant: true })
+    this.sheet = null
   }
 
   intercept(event) {
@@ -43,7 +43,7 @@ export default class extends Controller {
   openShortcut(event) {
     if (event.defaultPrevented) return
     if (event.target.closest?.(EDITABLE_SELECTOR)) return
-    if (document.querySelector("dialog[open]")) return
+    if (hasOpenDialog()) return
 
     event.preventDefault()
     this.open()
@@ -54,61 +54,70 @@ export default class extends Controller {
     if (event.ctrlKey || event.metaKey || event.altKey) return
     if (!/^\p{L}$/u.test(event.key)) return
     if (event.target.closest?.(EDITABLE_SELECTOR)) return
-    if (document.querySelector("dialog[open]")) return
+    if (hasOpenDialog()) return
 
     event.preventDefault()
     this.open(event.key)
   }
 
   open(initialQuery = null) {
-    if (!this.hasDialogTarget) return
+    if (!this.hasTemplateTarget) return
 
-    document.getElementById("tabbar_dialog")?.close()
+    const sidebarArea = document.querySelector("[data-dialog-area='sidebar']")
+    if (sidebarArea) closeAllDialogs(sidebarArea, { instant: true })
+
+    if (!this.sheet?.isOpen()) {
+      const fragment = this.templateTarget.content.cloneNode(true)
+      const header = fragment.querySelector(".search-dialog-header")
+      const results = fragment.querySelector("#search_dialog_results")
+
+      const mobile = isMobileViewport()
+      const snaps = mobile ? null : [ 0.75 ]
+      const initial = mobile ? null : 0.75
+
+      this.sheet = openDialog(defaultDialogArea(), results, snaps, initial, {
+        id: "search_dialog",
+        className: "search-dialog",
+        position: "bottom",
+        header,
+        labelledBy: "search_dialog_title",
+        autoFocus: false,
+        onClose: (handle) => {
+          if (this.sheet === handle) {
+            this.#cancelPendingSearch()
+            this.sheet = null
+          }
+        },
+      })
+    }
+
+    if (!this.hasInputTarget) return
 
     if (initialQuery !== null) {
       this.inputTarget.value = initialQuery
-    }
-
-    if (!this.dialogTarget.open) {
-      this.dialogTarget.showModal()
     }
 
     this.inputTarget.focus({ preventScroll: true })
     const end = this.inputTarget.value.length
     this.inputTarget.setSelectionRange(end, end)
 
+    this.#selectFirstItem()
+
     if (initialQuery !== null) {
       this.inputTarget.dispatchEvent(new Event("input", { bubbles: true }))
+    } else {
+      this.#cancelPendingSearch()
+      this.#abort = new AbortController()
+      this.#performSearch()
     }
   }
 
-  close() {
+  close(event) {
     this.#cancelPendingSearch()
-    if (this.hasDialogTarget && this.dialogTarget.open) {
-      this.dialogTarget.close()
-    }
-  }
+    if (!this.sheet?.isOpen()) return
 
-  reset() {
-    this.#cancelPendingSearch()
-    if (!this.hasInputTarget) return
-
-    this.inputTarget.value = ""
-    this.#abort = new AbortController()
-    this.#performSearch()
-  }
-
-  closeOnBackdrop(event) {
-    if (event.target !== this.dialogTarget) return
-
-    const rect = this.dialogTarget.getBoundingClientRect()
-    const outside =
-      event.clientX < rect.left ||
-      event.clientX > rect.right ||
-      event.clientY < rect.top ||
-      event.clientY > rect.bottom
-
-    if (outside) this.close()
+    const instant = event?.type === "turbo:before-cache"
+    this.sheet.close({ instant })
   }
 
   preventSubmit(event) {
@@ -122,11 +131,12 @@ export default class extends Controller {
   }
 
   clear() {
+    if (!this.hasInputTarget) return
     this.inputTarget.value = ""
     this.#cancelPendingSearch()
     this.#abort = new AbortController()
     this.#performSearch()
-    this.inputTarget.focus()
+    this.inputTarget.focus({ preventScroll: true })
   }
 
   navigate(event) {
@@ -189,7 +199,7 @@ export default class extends Controller {
   }
 
   async #performSearch() {
-    if (!this.#abort || this.#abort.signal.aborted) return
+    if (!this.#abort || this.#abort.signal.aborted || !this.hasInputTarget) return
 
     const url = new URL(this.pathValue || "/search", window.location.origin)
     const searchTerm = this.inputTarget.value.trim()
@@ -205,6 +215,7 @@ export default class extends Controller {
       if (!response.ok) return
 
       const html = await response.text()
+      if (!this.sheet?.isOpen()) return
       Turbo.renderStreamMessage(html)
     } catch (error) {
       if (error.name !== "AbortError") console.error("Search failed:", error)

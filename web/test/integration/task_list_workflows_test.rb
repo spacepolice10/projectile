@@ -67,7 +67,8 @@ class TaskListWorkflowsTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "header.page-header button[aria-label='Task lists'][aria-controls='workspace_sidebar_dialog']"
     assert_select "turbo-frame#task_list_sidebar button.workspace-sidebar-trigger", text: "Task lists"
-    assert_select "turbo-frame#task_list_sidebar dialog#workspace_sidebar_dialog turbo-frame#workspace_sidebar_dialog_frame"
+    assert_select "main[data-controller='workspace-sidebar'][data-workspace-sidebar-src-value=?]", project_task_lists_path(project, active: "inbox")
+    assert_select "#dialog_area.dialog-area"
     assert_select "turbo-frame#task_pane ##{dom_id(project, :inbox_tasks)} li", text: /Plan release/, count: 1
 
     get project_task_lists_path(project, active: "inbox"), headers: { "Turbo-Frame" => "workspace_sidebar_dialog_frame" }

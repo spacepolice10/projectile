@@ -1,75 +1,122 @@
 import { Controller } from "@hotwired/stimulus"
+import { defaultDialogArea, isMobileViewport, openDialog } from "dialog"
 import { navigateCombobox } from "helpers/combobox"
 
 export default class extends Controller {
-  static targets = [ "trigger", "triggerAvatar", "triggerName", "dialog", "textfield", "list", "hint", "input" ]
+  static targets = [ "trigger", "triggerAvatar", "triggerName", "dialogTemplate", "input" ]
   static values = {
     selectedId: String,
-    mode: { type: String, default: "field" }
+    mode: { type: String, default: "field" },
+    dialogId: String,
+    label: { type: String, default: "Project" }
   }
+
+  sheet = null
 
   connect() {
     if (this.modeValue === "field" && this.hasSelectedIdValue && this.selectedIdValue) {
       this.#applySelection(this.selectedIdValue)
     }
-    this.search()
   }
 
-  toggle(event) {
-    const open = event.newState === "open"
-    if (this.hasTriggerTarget) {
-      this.triggerTarget.setAttribute("aria-expanded", String(open))
-    }
-    if (!open) return
+  disconnect() {
+    this.sheet?.close({ instant: true })
+    this.sheet = null
+  }
 
-    this.textfieldTarget.value = ""
-    this.search()
-    this.textfieldTarget.focus()
+  open() {
+    if (!this.hasDialogTemplateTarget) return
+    if (this.sheet?.isOpen()) {
+      this.close()
+      return
+    }
+
+    const fragment = this.dialogTemplateTarget.content.cloneNode(true)
+    const container = fragment.firstElementChild
+    if (!container) return
+
+    const textfield = container.querySelector("[data-picker-textfield]")
+    const list = container.querySelector("[data-picker-list]")
+    const hint = container.querySelector("[data-picker-hint]")
+
+    this.#syncSelectedButtons(list, this.selectedIdValue)
+
+    const filter = () => {
+      const query = textfield.value.trim().toLowerCase()
+      let visibleCount = 0
+
+      for (const item of list.querySelectorAll("li")) {
+        const button = item.querySelector("button")
+        const matches = !query || (button?.dataset.searchText || "").includes(query)
+        item.hidden = !matches
+        if (matches) visibleCount += 1
+      }
+
+      hint.hidden = visibleCount > 0
+    }
+
+    textfield.addEventListener("input", filter)
+
+    list.addEventListener("click", (event) => {
+      const button = event.target.closest("button[data-project-id]")
+      if (!button) return
+
+      if (this.modeValue === "patch") {
+        if (button.dataset.projectId === this.selectedIdValue) {
+          event.preventDefault()
+          this.close()
+        }
+      } else {
+        this.#applySelection(button.dataset.projectId)
+        this.close()
+      }
+    })
+
+    if (container.tagName === "FORM") {
+      container.addEventListener("turbo:submit-end", () => this.close())
+    }
+
+    const mobile = isMobileViewport()
+    const snaps = mobile ? null : [ 0.5 ]
+    const initial = mobile ? null : 0.5
+
+    if (this.hasTriggerTarget) {
+      this.triggerTarget.setAttribute("aria-expanded", "true")
+    }
+
+    this.sheet = openDialog(defaultDialogArea(), container, snaps, initial, {
+      id: this.dialogIdValue || undefined,
+      className: "picker-dialog project-picker-dialog",
+      position: "bottom",
+      label: this.labelValue,
+      restoreFocus: this.hasTriggerTarget ? this.triggerTarget : undefined,
+      autoFocus: false,
+      onClose: (handle) => {
+        if (this.sheet === handle) this.sheet = null
+        if (this.hasTriggerTarget) {
+          this.triggerTarget.setAttribute("aria-expanded", "false")
+        }
+      },
+    })
+
+    if (!this.sheet) return
+
+    this.sheet.section.addEventListener("keydown", (event) => {
+      this.#navigate(event, textfield, list, filter)
+    })
+
+    textfield.focus({ preventScroll: true })
   }
 
   close() {
-    if (this.hasDialogTarget) {
-      if (this.dialogTarget.matches(":popover-open")) {
-        this.dialogTarget.hidePopover()
-      } else if (this.dialogTarget.open) {
-        this.dialogTarget.close()
-      }
-    }
-    if (this.hasTriggerTarget) this.triggerTarget.focus()
+    this.sheet?.close()
   }
 
-  select(event) {
-    const id = event.currentTarget.dataset.projectId
-    if (id) this.#applySelection(id)
-    this.close()
-  }
-
-  choosePatch(event) {
-    if (event.currentTarget.dataset.projectId === this.selectedIdValue) {
-      event.preventDefault()
-      this.close()
-    }
-  }
-
-  search() {
-    const query = this.textfieldTarget.value.trim().toLowerCase()
-    let visibleCount = 0
-
-    for (const item of this.listTarget.querySelectorAll("li")) {
-      const button = item.querySelector("button")
-      const matches = !query || (button?.dataset.searchText || "").includes(query)
-      item.hidden = !matches
-      if (matches) visibleCount += 1
-    }
-
-    this.hintTarget.hidden = visibleCount > 0
-  }
-
-  navigate(event) {
+  #navigate(event, textfield, list, filter) {
     if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
-    const buttons = [...this.listTarget.querySelectorAll("li:not([hidden]) button")]
+    const buttons = [ ...list.querySelectorAll("li:not([hidden]) button") ]
 
-    if (event.key === "Enter" && event.target === this.textfieldTarget) {
+    if (event.key === "Enter" && event.target === textfield) {
       event.preventDefault()
       if (buttons[0]) {
         if (this.modeValue === "patch") {
@@ -82,19 +129,19 @@ export default class extends Controller {
           buttons[0].click()
         }
       }
-    } else if (["ArrowDown", "ArrowUp"].includes(event.key)) {
+    } else if ([ "ArrowDown", "ArrowUp" ].includes(event.key)) {
       event.preventDefault()
       const direction = event.key === "ArrowDown" ? "down" : "up"
       const index = navigateCombobox(buttons.indexOf(event.target), direction, buttons.length)
-      const target = buttons[index] || this.textfieldTarget
-      target.focus()
+      const target = buttons[index] || textfield
+      target.focus({ preventScroll: true })
     } else if (event.key === "Escape") {
       event.preventDefault()
       event.stopPropagation()
-      if (this.textfieldTarget.value.trim()) {
-        this.textfieldTarget.value = ""
-        this.search()
-        this.textfieldTarget.focus()
+      if (textfield.value.trim()) {
+        textfield.value = ""
+        filter()
+        textfield.focus({ preventScroll: true })
       } else {
         this.close()
       }
@@ -102,7 +149,8 @@ export default class extends Controller {
   }
 
   #applySelection(id) {
-    const buttons = [...this.listTarget.querySelectorAll("button[data-project-id]")]
+    if (!this.hasDialogTemplateTarget) return
+    const buttons = [ ...this.dialogTemplateTarget.content.querySelectorAll("button[data-project-id]") ]
     const selected = buttons.find((button) => button.dataset.projectId === String(id))
     if (!selected) return
 
@@ -116,11 +164,13 @@ export default class extends Controller {
 
     const avatar = selected.querySelector(".project-picker-avatar")
     if (this.hasTriggerAvatarTarget && avatar) {
-      this.triggerAvatarTarget.replaceChildren(...[...avatar.childNodes].map((node) => node.cloneNode(true)))
+      this.triggerAvatarTarget.replaceChildren(...[ ...avatar.childNodes ].map((node) => node.cloneNode(true)))
     }
+  }
 
-    for (const button of buttons) {
-      const isSelected = button === selected
+  #syncSelectedButtons(list, selectedId) {
+    for (const button of list.querySelectorAll("button[data-project-id]")) {
+      const isSelected = button.dataset.projectId === String(selectedId)
       button.setAttribute("aria-pressed", String(isSelected))
       const check = button.querySelector(".project-picker-check")
       if (check) check.hidden = !isSelected
