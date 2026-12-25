@@ -2,6 +2,11 @@ class User < ApplicationRecord
   include ActionText::Attachable
   include Avatarable
 
+  WALLPAPERS = Human::WALLPAPERS
+  DEFAULT_WALLPAPER = Human::DEFAULT_WALLPAPER
+
+  delegated_type :identity, types: %w[ Human Agent ], dependent: :destroy, inverse_of: :user, autosave: true
+
   has_many :sessions, dependent: :destroy
   has_many :access_codes, dependent: :destroy
   has_many :webhooks, dependent: :destroy
@@ -17,38 +22,32 @@ class User < ApplicationRecord
   has_many :project_memberships, dependent: :destroy
   has_many :sent_project_invitations, class_name: "ProjectInvitation", foreign_key: :inviter_id, dependent: :destroy, inverse_of: :inviter
   has_many :joined_projects, through: :project_memberships, source: :project
+  has_many :spawned_agents, class_name: "Agent", foreign_key: :spawned_by_id, dependent: :nullify, inverse_of: :spawned_by
 
-  WALLPAPERS = %w[ cutting-mat spalted-wood green-blur ].freeze
-  DEFAULT_WALLPAPER = "cutting-mat"
+  delegate :email_address, :onboarding_finished_at, :onboarding_finished_at=, :wallpaper, :wallpaper=, to: :human, allow_nil: true
 
-  normalizes :email_address, with: ->(e) { e.strip.downcase }
   normalizes :name, with: ->(name) { name.strip }
-  normalizes :wallpaper, with: ->(wallpaper) { wallpaper.presence }
-  validates :email_address, format: { with: URI::MailTo::EMAIL_REGEXP }, uniqueness: true, length: { maximum: 254 }
   validates :name, length: { maximum: 240 }
   validates :name, presence: true, on: :profile
-  validates :wallpaper, inclusion: { in: WALLPAPERS }, allow_nil: true
+  validates :name, presence: true, if: :agent?
+  validates_associated :identity, if: :human?
 
   def wallpaper_id
-    WALLPAPERS.include?(wallpaper) ? wallpaper : DEFAULT_WALLPAPER
+    human? ? human.wallpaper_id : DEFAULT_WALLPAPER
+  end
+
+  def onboarding_finished?
+    human? ? human.onboarding_finished? : true
   end
 
   def self.authenticate_by_code(challenge:, code:)
-    transaction do
-      if (email_address = AuthCode.consume!(challenge: challenge, code: code))
-        find_or_create_by!(email_address: email_address).tap(&:ensure_personal_project!)
-      end
-    end
+    Human.authenticate_by_code(challenge: challenge, code: code)&.user
   end
 
   def ensure_personal_project!
     with_lock do
       personal_project || projects.create!(personal: true)
     end
-  end
-
-  def onboarding_finished?
-    onboarding_finished_at.present?
   end
 
   def mention_name

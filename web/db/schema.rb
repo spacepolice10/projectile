@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_223000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_080000) do
   create_table "access_codes", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "code_digest", null: false
@@ -20,6 +20,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_223000) do
     t.datetime "updated_at", null: false
     t.index ["code_digest"], name: "index_access_codes_on_code_digest", unique: true
     t.index ["user_id"], name: "index_access_codes_on_user_id"
+  end
+
+  create_table "agents", force: :cascade do |t|
+    t.string "provider"
+    t.text "system_prompt"
+    t.integer "spawned_by_id"
+    t.json "scopes", default: [], null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["spawned_by_id"], name: "index_agents_on_spawned_by_id"
   end
 
   create_table "action_text_rich_texts", force: :cascade do |t|
@@ -96,6 +106,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_223000) do
     t.index ["favoritable_type", "favoritable_id"], name: "index_favorites_on_favoritable"
     t.index ["user_id", "favoritable_type", "favoritable_id"], name: "index_favorites_on_user_and_favoritable", unique: true
     t.index ["user_id"], name: "index_favorites_on_user_id"
+  end
+
+  create_table "humans", force: :cascade do |t|
+    t.string "email_address", null: false
+    t.datetime "onboarding_finished_at"
+    t.string "wallpaper"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["email_address"], name: "index_humans_on_email_address", unique: true
   end
 
   create_table "lists", force: :cascade do |t|
@@ -259,13 +278,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_223000) do
   end
 
   create_table "users", force: :cascade do |t|
-    t.string "email_address", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "name"
-    t.datetime "onboarding_finished_at"
-    t.string "wallpaper"
-    t.index ["email_address"], name: "index_users_on_email_address", unique: true
+    t.string "identity_type", null: false
+    t.integer "identity_id", null: false
+    t.index ["identity_type", "identity_id"], name: "index_users_on_identity_type_and_identity_id", unique: true
   end
 
   create_table "webhooks", force: :cascade do |t|
@@ -287,6 +305,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_223000) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "activities", "projects"
   add_foreign_key "activities", "users", column: "creator_id"
+  add_foreign_key "agents", "users", column: "spawned_by_id"
   add_foreign_key "favorites", "users"
   add_foreign_key "lists", "projects"
   add_foreign_key "mentions", "projects"

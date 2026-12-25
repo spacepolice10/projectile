@@ -6,7 +6,7 @@ class MentionWorkflowsTest < ActionDispatch::IntegrationTest
     @owner.update!(name: "Alex")
     @member = users(:two)
     @member.update!(name: "Sam")
-    @outsider = User.create!(email_address: "outsider@example.com", name: "Jordan", onboarding_finished_at: Time.current)
+    @outsider = User.create!(name: "Jordan", identity: Human.create!(email_address: "outsider@example.com", onboarding_finished_at: Time.current))
     @project = @owner.projects.create!(name: "Launch")
     @membership = @project.project_memberships.create!(user: @member, role: :contributor)
     @record = @project.records.create!(user: @owner, recordable: Task.new(body: "Ship mentions"))

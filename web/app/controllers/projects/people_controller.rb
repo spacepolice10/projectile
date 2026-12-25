@@ -6,7 +6,7 @@ class Projects::PeopleController < ApplicationController
 
   def index
     @memberships = @project.project_memberships
-      .includes(user: :avatar_attachment)
+      .includes(user: [ :avatar_attachment, :identity ])
       .order(role: :desc, created_at: :asc, id: :asc)
     @pending_invitations_number = current_project_membership.allowed_manage_members? ? @project.project_invitations.pending.count : 0
   end

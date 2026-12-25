@@ -5,8 +5,9 @@ class Projects::MentionsController < ApplicationController
 
   def index
     @users = @project.members
-      .includes(:avatar_attachment)
-      .order(Arel.sql("LOWER(COALESCE(NULLIF(users.name, ''), users.email_address)) ASC"), id: :asc)
+      .includes(:avatar_attachment, :identity)
+      .joins("LEFT JOIN humans ON users.identity_type = 'Human' AND users.identity_id = humans.id")
+      .order(Arel.sql("LOWER(COALESCE(NULLIF(users.name, ''), humans.email_address, '')) ASC"), id: :asc)
 
     respond_to do |format|
       format.html { render layout: false }

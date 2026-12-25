@@ -11,11 +11,11 @@ class OnboardingWorkflowsTest < ActionDispatch::IntegrationTest
       @code = request_code_for(" New@example.com ")
       post authentication_confirmation_path, params: { code: "invalid" }
     end
-    assert_not User.exists?(email_address: "new@example.com")
-    assert_difference [ "User.count", "Project.count", "ProjectMembership.count" ], 1 do
+    assert_not Human.exists?(email_address: "new@example.com")
+    assert_difference [ "User.count", "Human.count", "Project.count", "ProjectMembership.count" ], 1 do
       post authentication_confirmation_path, params: { code: @code.downcase }
     end
-    user = User.find_by!(email_address: "new@example.com")
+    user = Human.find_by!(email_address: "new@example.com").user
     project = user.personal_project
     assert project.personal?
     assert_equal "Personal", project.name

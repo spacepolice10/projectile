@@ -80,7 +80,7 @@ class Projects::MessagesController < ApplicationController
     end
 
     def set_messages
-      scoped = @record.messages.includes({ user: :avatar_attachment }, :rich_text_body)
+      scoped = @record.messages.includes({ user: [ :avatar_attachment, :identity ] }, :rich_text_body)
 
       @messages =
         if params[:before].present?
