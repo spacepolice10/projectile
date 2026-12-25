@@ -1,6 +1,6 @@
 <% record_name = @record.search_result_name %>
 <% content_for(:title, "#{record_name} · #{@project.name} · Projectile") %>
-<% in_dialog = turbo_frame_request_id == "workspace_dialog_frame" %>
+<% in_dialog = turbo_frame_request_id == "dialog_frame" %>
 <% back_path = @record.post? ? project_dashboard_path(@project) : polymorphic_path([ @project, @record.recordable_name.to_sym ], id: @record) %>
 <% messages_url = project_record_messages_path(@project, @record) %>
 <% discussion_data = {
@@ -32,7 +32,7 @@
 <% end %>
 
 <% if in_dialog %>
-  <%= turbo_frame_tag "workspace_dialog_frame" do %>
+  <%= turbo_frame_tag "dialog_frame" do %>
     <%= tag.article class: "discussion-detail", data: discussion_data.merge(layout: "column", gapped: "md") do %>
       <header class="discussion-detail-header">
         <h2 class="utility-line-clamped" title="<%= record_name %>"><%= record_name %></h2>

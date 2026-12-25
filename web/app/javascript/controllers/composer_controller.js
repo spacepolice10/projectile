@@ -1,29 +1,19 @@
 import { Controller } from "@hotwired/stimulus"
+import { closeAllDialogs, openDialog } from "dialog"
 
 export default class extends Controller {
-  static targets = [ "dialog", "backdrop", "frame", "template" ]
+  static targets = [ "template" ]
+
+  sheet = null
 
   connect() {
     document.addEventListener("click", this.#interceptClick, { capture: true })
   }
 
-  open() {
-    this.#cancelClear()
-    document.getElementById("tabbar_dialog")?.close()
-
-    const kind = this.frameTarget.querySelector("[data-composer-kind]")?.dataset.composerKind
-    if (kind) {
-      this.dialogTarget.dataset.composerKind = kind
-    } else {
-      delete this.dialogTarget.dataset.composerKind
-    }
-
-    this.backdropTarget.hidden = false
-    if (!this.dialogTarget.open) {
-      this.dialogTarget.show()
-    }
-
-    this.#focusEditor()
+  disconnect() {
+    document.removeEventListener("click", this.#interceptClick, { capture: true })
+    this.sheet?.close({ instant: true })
+    this.sheet = null
   }
 
   openTask(event) {
@@ -42,37 +32,51 @@ export default class extends Controller {
     const template = this.templateTargets.find((el) => el.dataset.composerKind === kind)
     if (!template) return false
 
-    this.#cancelClear()
-    this.frameTarget.removeAttribute("src")
-    this.frameTarget.replaceChildren(template.content.cloneNode(true))
+    closeAllDialogs({ instant: true })
+
+    const frame = document.createElement("turbo-frame")
+    frame.id = "composer_dialog_frame"
+    frame.replaceChildren(template.content.cloneNode(true))
 
     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content
-    const tokenInput = this.frameTarget.querySelector('input[name="authenticity_token"]')
+    const tokenInput = frame.querySelector('input[name="authenticity_token"]')
     if (csrfToken && tokenInput) {
       tokenInput.value = csrfToken
     }
 
     if (projectId) {
-      const picker = this.frameTarget.querySelector("[data-controller~='project-picker']")
+      const picker = frame.querySelector("[data-controller~='project-picker']")
       if (picker) {
         picker.dataset.projectPickerSelectedIdValue = projectId
       } else {
-        const select = this.frameTarget.querySelector('select[name="project_id"]')
+        const select = frame.querySelector('select[name="project_id"]')
         const option = select?.querySelector(`option[value="${CSS.escape(projectId)}"]`)
         if (option) select.value = projectId
       }
     }
 
-    this.open()
+    this.sheet = openDialog(frame, {
+      id: "composer_dialog",
+      position: "bottom",
+      halfSnap: kind !== "note",
+      label: "Composer",
+      dataset: { composerKind: kind },
+      autoFocus: false,
+      onClose: (handle) => {
+        if (this.sheet === handle) this.sheet = null
+      },
+    })
+
+    this.#focusEditor(frame)
     return true
   }
 
   close(event) {
-    if (!this.dialogTarget.open) return
+    if (!this.sheet?.isOpen()) return
 
     event?.preventDefault()
-    this.dialogTarget.close()
-    this.reset()
+    const instant = event?.type === "turbo:before-cache"
+    this.sheet.close({ instant })
   }
 
   handleSubmitEnd(event) {
@@ -80,24 +84,6 @@ export default class extends Controller {
     if (event.target.dataset.composerCloseOnSubmit === "true") {
       this.close()
     }
-  }
-
-  reset() {
-    this.backdropTarget.hidden = true
-    this.#cancelClear()
-    const delay = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 140
-    this.clearTimeout = window.setTimeout(() => {
-      if (this.dialogTarget.open) return
-      delete this.dialogTarget.dataset.composerKind
-      this.frameTarget.removeAttribute("src")
-      this.frameTarget.innerHTML = ""
-    }, delay)
-  }
-
-  disconnect() {
-    document.removeEventListener("click", this.#interceptClick, { capture: true })
-    this.#cancelClear()
-    if (this.dialogTarget.open) this.dialogTarget.close()
   }
 
   #interceptClick = (event) => {
@@ -114,16 +100,10 @@ export default class extends Controller {
     event.preventDefault()
   }
 
-  #cancelClear() {
-    if (!this.clearTimeout) return
-    window.clearTimeout(this.clearTimeout)
-    this.clearTimeout = null
-  }
-
-  #focusEditor() {
+  #focusEditor(container) {
     requestAnimationFrame(() => {
-      const target = this.frameTarget.querySelector(".lexxy-editor__content, [autofocus]")
-      target?.focus()
+      const target = container.querySelector(".lexxy-editor__content, [autofocus]")
+      target?.focus({ preventScroll: true })
     })
   }
 

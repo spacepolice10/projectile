@@ -58,24 +58,27 @@ class ProjectNavigationTest < ActionDispatch::IntegrationTest
       assert_select ".project-sidebar > nav.tabbar", count: 1 do
         assert_select "a[href=?][aria-label='Favorites']", favorites_path, count: 1
         assert_select "a[href=?][aria-label='Activity']", activities_path, count: 1
-        assert_select "button[data-action='contained-dialog#open'][aria-controls='tabbar_dialog']", count: (path == project_path(project) ? 1 : 0)
+        assert_select "button[data-dialog='true'][aria-controls='tabbar_dialog']", count: (path == project_path(project) ? 1 : 0)
       end
       if path == project_path(project)
         assert_select ".project-sidebar > nav.tabbar[data-mobile-hidden]", count: 0
-        assert_select ".project-sidebar > dialog#tabbar_dialog[data-contained-dialog-target='dialog']", count: 1 do
+        assert_select ".project-sidebar > template#tabbar_dialog_template", count: 1 do
           assert_select "a[href=?]", new_project_path, text: "New project"
           assert_select "a[href=?]", composer_task_path, text: "New task"
           assert_select "a[href=?]", composer_note_path, text: "New note"
         end
       else
         assert_select ".project-sidebar > nav.tabbar[data-mobile-hidden]", count: 1
-        assert_select "dialog#tabbar_dialog", count: 0
+        assert_select "template#tabbar_dialog_template", count: 0
       end
       if path == project_tasks_path(project)
         assert_select ".project-content nav.collection-actions", count: 1 do
           assert_select "a[href=?][data-intent='accent']", composer_task_path(project_id: project.id), text: "Task"
         end
-        assert_select ".project-content turbo-frame#task_list_sidebar #task_list_new_form form[action=?]", project_task_lists_path(project)
+        assert_select ".project-content turbo-frame#task_list_sidebar #task_list_inbox"
+        assert_select ".project-content turbo-frame#task_list_sidebar #task_list_favorites"
+        assert_select ".project-content turbo-frame#task_list_sidebar #task_list_completed"
+        assert_select ".project-content turbo-frame#task_list_sidebar #task_list_all"
         assert_select ".project-content header.page-header.page-header--mobile-only", count: 1
       elsif path == project_notes_path(project)
         assert_select ".project-content nav.collection-actions", count: 1 do
@@ -89,7 +92,6 @@ class ProjectNavigationTest < ActionDispatch::IntegrationTest
     end
 
     [
-      new_project_task_list_path(project),
       edit_project_path(project)
     ].each do |path|
       get path

@@ -7,10 +7,15 @@
           data-intent="tertiary"
           data-circled="true"
           aria-label="Task lists"
-          aria-controls="workspace_sidebar_dialog"
+          aria-controls="task_lists_dialog"
           aria-expanded="false"
-          data-workspace-sidebar-target="trigger"
-          data-action="workspace-sidebar#open">
+          data-dialog="true"
+          data-dialog-template="#task_lists_dialog_template"
+          data-dialog-position="bottom"
+          data-dialog-half-snap="true"
+          data-dialog-label="Task lists"
+          data-dialog-close-above="(width > 80rem)"
+          data-dialog-stash=".workspace-sidebar-content">
     <%= icon "list" %>
   </button>
 </header>

@@ -12,6 +12,7 @@ without a session cookie do not need a CSRF token.
 | --- | --- | --- |
 | Access codes | `GET/POST /access_codes`, `DELETE /access_codes/:id`, `GET /access_codes/current` | List, one-time secret (`Cache-Control: no-store`), `204`, or current metadata |
 | Webhooks | `GET/POST /webhooks`, `DELETE /webhooks/:id` | Webhook list, one-time `intake_url` (`Cache-Control: no-store`), or `204` |
+| Project webhooks | `GET/POST /projects/:project_id/webhooks`, `GET/PATCH/DELETE /projects/:project_id/webhooks/:id` | Project-scoped webhook list (creators see all project webhooks, contributors see their own), one-time `intake_url` (`201` + `Location`, `Cache-Control: no-store`), rename/pause/resume (`200`), or `204` |
 | Incoming webhooks | `POST /webhooks/:code` | Created task or note summary (`201` + `Location`), authenticated by webhook code |
 | Profile | `GET/PATCH /profile` | Current user profile |
 | Favorites | `GET /favorites` | Current user's favorited tasks, notes, and posts across joined projects, newest favorite first |
@@ -69,8 +70,7 @@ without a session cookie do not need a CSRF token.
   the record; validation errors still return JSON.
 - Move a task or note to another project where the caller can create records by
   sending top-level `project_id` on `PATCH /projects/:project_id/tasks/:id` or
-  `PATCH /projects/:project_id/notes/:id` (moving a task clears its `list_id`
-  unless a list ID in the target project is supplied). The response returns the
+  `PATCH /projects/:project_id/notes/:id`. The response returns the
   updated record with canonical URLs under the destination project.
 - Subtask writes accept `subtask.name` (plain text) and `subtask.completed`
   (boolean, default `false`). The first subtask creates the task's checklist.
@@ -78,25 +78,15 @@ without a session cookie do not need a CSRF token.
   requires permission to update the parent task. Completing a subtask does not
   change the parent task's completion status.
 
-## Task lists
-
-Lists belong to a project's Tasks tool only. Project members can read lists; only
-the project creator can create, rename, or remove them. Create or rename with
-`{ "list": { "name": "Launch" } }`. Each list object includes `task_number`
-(count of open tasks in that list). Deleting a list permanently deletes its tasks.
+## Task views
 
 Built-in task views return paginated plain JSON arrays:
-- `GET /projects/:project_id/tasks/inbox` — open unlisted tasks (`list_id: null`).
-- `GET /projects/:project_id/tasks/all` — all open tasks across the project.
-- `GET /projects/:project_id/tasks/completed` — all completed tasks across the project.
+- `GET /projects/:project_id/tasks/inbox` — open tasks in the project.
+- `GET /projects/:project_id/tasks/favorites` — tasks in the project favorited by the current user.
+- `GET /projects/:project_id/tasks/completed` — completed tasks in the project.
+- `GET /projects/:project_id/tasks/all` (and `GET /projects/:project_id/tasks`) — all tasks in the project.
 
-Project-wide `GET /projects/:project_id/tasks` returns all tasks. Task objects
-include `list_id`, which is `null` for Inbox (unlisted) tasks. Omit `list_id`
-when creating an Inbox task, supply a list ID from the same project to file it
-in a list, or set it to `null` to move it back to Inbox. Moves preserve the
-task's URL and discussion.
-
-List and task validation errors return `422` with
+Task validation errors return `422` with
 `{ "errors": { "attribute": ["message"] } }`.
 
 ## Quick add
@@ -108,12 +98,15 @@ request to the project-scoped task, note, or post route.
 
 ## Incoming webhooks
 
-Create a project-scoped webhook with `POST /webhooks` (`{ "webhook": { "name": "...", "project_id": 1 } }`)
-to receive a one-time `intake_url` (`Cache-Control: no-store`). External senders
-can `POST` JSON (`{ "type": "task" | "note", "body": "Plain text" }`) directly
-to `POST /webhooks/:code` without a session or bearer token. The webhook
-inherits its creator's current project permission and returns `403` if their
-permission to create records is revoked.
+Webhooks are owned by a project and managed by the project creator. Create one
+with `POST /projects/:project_id/webhooks` (`{ "webhook": { "name": "..." } }`)
+to receive a one-time `intake_url` (`Cache-Control: no-store`). Project webhooks
+also support `GET /projects/:project_id/webhooks`, `GET /projects/:project_id/webhooks/:id`,
+`PATCH /projects/:project_id/webhooks/:id` (`{ "webhook": { "name": "...", "active": false } }`),
+and `DELETE /projects/:project_id/webhooks/:id`.
+External senders can `POST` JSON (`{ "type": "task" | "note", "body": "Plain text" }`) directly
+to `POST /webhooks/:code` without a session or bearer token. Paused or revoked webhooks
+return `404`.
 
 ## Routes that remain HTML or asset-only
 

@@ -1,16 +1,16 @@
 require "test_helper"
 require "action_dispatch/system_test_case"
 
-# Chrome 158 rejects Storage.clearDataForOrigin with origin "*", which Capybara 3.40
-# sends while resetting the browser. The session is already on about:blank by then.
-module CapybaraChromeStorageReset
-  def reset!
-    super
-  rescue Selenium::WebDriver::Error::InvalidArgumentError => error
-    raise unless error.message.include?("not a valid URL")
+unless defined?(CapybaraChromeStorageReset)
+  module CapybaraChromeStorageReset
+    def reset!
+      super
+    rescue Selenium::WebDriver::Error::InvalidArgumentError => error
+      raise unless error.message.include?("not a valid URL")
+    end
   end
+  Capybara::Selenium::Driver::ChromeDriver.prepend(CapybaraChromeStorageReset)
 end
-Capybara::Selenium::Driver::ChromeDriver.prepend(CapybaraChromeStorageReset)
 
 class ProjectLayoutTest < ActionDispatch::SystemTestCase
   driven_by :selenium, using: :headless_chrome, screen_size: [ 1200, 900 ]
@@ -32,29 +32,23 @@ class ProjectLayoutTest < ActionDispatch::SystemTestCase
     within ".project-sidebar" do
       assert_selector ".project-rail .project-sidebar-initials", text: "WO", style: { "width" => "48px", "height" => "48px" }
       find("button[aria-label='Open']").click
-      assert_selector "dialog[open]"
     end
-    assert_contained_dialog
-    assert_selector ".contained-dialog-backdrop", style: { "background-color" => "rgba(0, 0, 0, 0)" }
-    assert_not page.evaluate_script("document.querySelector('#tabbar_dialog').matches(':modal')")
+    assert_selector "#dialog_area #tabbar_dialog[data-open][aria-modal='true']"
     page.send_keys :escape
-    assert_no_selector "dialog[open]"
+    assert_no_selector "#tabbar_dialog[data-open]"
     assert_selector ".tabbar button[aria-expanded='false']:focus"
 
     within ".project-sidebar" do
       find("button[aria-label='Open']").click
-      assert_selector "dialog[open]"
     end
-    find(".contained-dialog-backdrop").click(x: 8, y: 8)
-    assert_no_selector "dialog[open]"
+    assert_selector "#dialog_area #tabbar_dialog[data-open]"
+    find("#dialog_area .dialog-tracker").click(x: 8, y: 8)
+    assert_no_selector "#tabbar_dialog[data-open]"
 
     assert_no_selector ".project-content header.page-header"
-    within(".project-sidebar") { find("button[aria-label='Open']").click }
-    assert_selector "dialog[open]"
-    within(".project-content") { find(".post-composer .lexxy-editor__content").click }
     visit projects_path
     assert_current_path projects_path
-    assert_no_selector "dialog[open]"
+    assert_no_selector "#tabbar_dialog[data-open]"
 
     page.current_window.resize_to(390, 844)
     visit project_path(project)
@@ -62,10 +56,9 @@ class ProjectLayoutTest < ActionDispatch::SystemTestCase
     assert_no_selector ".project-content"
     assert_selector ".project-navigation .project-sidebar-initials", text: "WO"
     within(".project-sidebar") { find("button[aria-label='Open']").click }
-    assert_selector "dialog[open]"
-    assert_contained_dialog
+    assert_selector "#dialog_area #tabbar_dialog[data-open]"
     page.send_keys :escape
-    assert_no_selector "dialog[open]"
+    assert_no_selector "#tabbar_dialog[data-open]"
     within(".project-sidebar") { click_link "Notes" }
     assert_selector ".project-content h1", text: "Notes"
     assert_no_selector ".project-sidebar > .project-navigation"
@@ -125,21 +118,4 @@ class ProjectLayoutTest < ActionDispatch::SystemTestCase
     assert_equal "workspace", page.evaluate_script("document.querySelector(\".project-rail a[aria-label='Workspace']\").morphProbe")
     assert_equal "harbor", page.evaluate_script("document.querySelector(\".project-rail a[aria-label='Harbor']\").morphProbe")
   end
-
-  private
-    def assert_contained_dialog
-      bounds = page.evaluate_script(<<~JS)
-        ['.project-sidebar', '#tabbar_dialog', '.contained-dialog-backdrop'].map(selector => {
-          const rect = document.querySelector(selector).getBoundingClientRect();
-          return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom };
-        })
-      JS
-      aside, *overlays = bounds
-      overlays.each do |overlay|
-        assert_operator overlay["left"], :>=, aside["left"]
-        assert_operator overlay["right"], :<=, aside["right"]
-        assert_operator overlay["top"], :>=, aside["top"]
-        assert_operator overlay["bottom"], :<=, aside["bottom"]
-      end
-    end
 end

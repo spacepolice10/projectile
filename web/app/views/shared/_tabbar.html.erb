@@ -6,8 +6,11 @@
     aria-expanded="false"
     data-intent="primary"
     data-circled="true"
-    data-action="contained-dialog#open"
-    data-contained-dialog-target="trigger"
+    data-dialog="true"
+    data-dialog-template="#tabbar_dialog_template"
+    data-dialog-position="bottom"
+    data-dialog-half-snap="true"
+    data-dialog-label="Quick add"
   >
     <%= icon("plus") %>
   </button>
@@ -23,8 +26,11 @@
         data: {
           intent: current_page?(upcoming_path) ? "default" : "secondary",
           circled: true,
-          workspace_dialog: true,
-          workspace_dialog_label: "Upcoming"
+          dialog: true,
+          dialog_position: "bottom",
+          dialog_half_snap: "false",
+          dialog_desktop_only: true,
+          dialog_label: "Upcoming"
         } do %>
     <%= icon "calendar" %>
   <% end %>
@@ -34,8 +40,10 @@
         data: {
           intent: current_page?(incoming_path) ? "default" : "secondary",
           circled: true,
-          tray_dialog: true,
-          tray_dialog_label: "Incoming"
+          dialog: true,
+          dialog_position: "bottom",
+          dialog_half_snap: "false",
+          dialog_label: "Incoming"
         } do %>
     <%= icon "mail" %>
   <% end %>
@@ -47,23 +55,7 @@
   <% end %>
 </nav>
 
-<div
-  class="contained-dialog-backdrop"
-  hidden
-  data-contained-dialog-target="backdrop"
-  data-action="click->contained-dialog#close"
-  aria-hidden="true"
-></div>
-
-<dialog
-  id="tabbar_dialog"
-  class="dialog card"
-  closedby="none"
-  tabindex="-1"
-  aria-label="Quick add"
-  data-contained-dialog-target="dialog"
-  data-action="close->contained-dialog#reset"
->
+<template id="tabbar_dialog_template">
   <nav
     class="tabbar-dialog-actions"
     aria-label="Create"
@@ -82,4 +74,4 @@
       <%= icon "note" %>New note
     <% end %>
   </nav>
-</dialog>
+</template>

@@ -42,11 +42,6 @@
 
       <%= render "projects/tasks/details_fields", form: form %>
 
-      <% if @lists&.any? %>
-        <%= label_tag :task_list_id, "List" %>
-        <%= select_tag "task[list_id]", options_from_collection_for_select(@lists, :id, :name, record.list_id), include_blank: "No list", id: "task_list_id" %>
-      <% end %>
-
       <label>
         <%= form.check_box :completed %>
         Completed

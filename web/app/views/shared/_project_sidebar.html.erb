@@ -1,6 +1,5 @@
 <% membership = current_project_membership if project %>
-<aside id="project_sidebar" class="project-sidebar card" aria-label="Project sidebar" data-controller="contained-dialog"
-       data-action="keydown.esc@window->contained-dialog#close turbo:before-cache@document->contained-dialog#close">
+<aside id="project_sidebar" class="project-sidebar card" aria-label="Project sidebar">
   <header class="project-sidebar-heading">
     <%= link_to search_path,
           class: "project-sidebar-search",
@@ -38,6 +37,7 @@
       </div>
       <% if membership %>
         <% people_section = controller_path.in?(%w[ projects/people projects/invitations ]) %>
+        <% webhook_section = controller_path == "projects/webhooks" %>
         <div class="project-navigation-actions" data-layout="flex" data-gapped="xs">
           <% if membership.allowed_update_project? %>
             <%= link_to "Settings", edit_project_path(project), data: { intent: "default", size: "sm" }, aria: { current: ("page" if current_page?(edit_project_path(project))) } %>
@@ -45,11 +45,14 @@
           <% if project.personal? %>
             <% if membership.allowed_update_project? %>
               <%= link_to "Profile", edit_profile_path,
-                    data: { intent: "default", size: "sm", turbo_frame: "_top", turbo_prefetch: false, workspace_dialog: true, workspace_dialog_label: "Profile" },
+                    data: { intent: "default", size: "sm", turbo_frame: "_top", turbo_prefetch: false, dialog: true, dialog_position: "bottom", dialog_half_snap: "false", dialog_desktop_only: true, dialog_label: "Profile" },
                     aria: { current: ("page" if current_page?(edit_profile_path)) } %>
             <% end %>
           <% else %>
             <%= link_to "People", project_people_path(project), data: { intent: "default", size: "sm" }, aria: { current: ("page" if people_section) } %>
+          <% end %>
+          <% if membership.allowed_update_project? %>
+            <%= link_to "Webhooks", project_webhooks_path(project), data: { intent: "default", size: "sm" }, aria: { current: ("page" if webhook_section) } %>
           <% end %>
         </div>
       <% end %>
@@ -57,7 +60,7 @@
 
     <nav aria-label="Project" data-layout="column" data-gapped="xs">
       <% dashboard_section = current_page?(project_path(project)) || current_page?(project_dashboard_path(project)) || controller_path == "projects/posts" || (controller_path == "projects/messages" && @record&.recordable_name == "post") %>
-      <% task_section = controller_path.in?(%w[ projects/tasks projects/tasks/subtasks projects/lists ]) || (controller_path == "projects/messages" && @record&.recordable_name == "task") %>
+      <% task_section = controller_path.in?(%w[ projects/tasks projects/tasks/subtasks ]) || (controller_path == "projects/messages" && @record&.recordable_name == "task") %>
       <% note_section = controller_path == "projects/notes" || (controller_path == "projects/messages" && @record&.recordable_name == "note") %>
       <% [["Dashboard", "dashboard", project_dashboard_path(project), dashboard_section],
           ["Tasks", "tasks", project_tasks_path(project), task_section],

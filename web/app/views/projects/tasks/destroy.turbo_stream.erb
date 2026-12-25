@@ -1,9 +1,5 @@
 <%= turbo_stream.remove dom_id(@record) %>
+<%= turbo_stream.update "task_list_inbox_count", @inbox_count %>
+<%= turbo_stream.update "task_list_favorites_count", @favorites_count %>
+<%= turbo_stream.update "task_list_completed_count", @completed_count %>
 <%= turbo_stream.update "task_list_all_count", @all_count %>
-<% if @destroyed_completed %>
-  <%= turbo_stream.update "task_list_completed_count", @completed_count %>
-<% elsif @destroyed_list %>
-  <%= turbo_stream.update dom_id(@destroyed_list, :count), @open_counts_by_list.fetch(@destroyed_list.id, 0) %>
-<% else %>
-  <%= turbo_stream.update "task_list_inbox_count", @inbox_count %>
-<% end %>

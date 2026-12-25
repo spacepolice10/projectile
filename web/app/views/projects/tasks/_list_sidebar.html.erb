@@ -2,24 +2,23 @@
              class="workspace-sidebar task-list-sidebar card">
   <button type="button"
           class="workspace-sidebar-trigger"
-          aria-controls="workspace_sidebar_dialog"
+          aria-controls="task_lists_dialog"
           aria-expanded="false"
-          data-workspace-sidebar-target="trigger"
-          data-action="workspace-sidebar#open">
+          data-dialog="true"
+          data-dialog-template="#task_lists_dialog_template"
+          data-dialog-position="bottom"
+          data-dialog-half-snap="true"
+          data-dialog-label="Task lists"
+          data-dialog-close-above="(width > 80rem)"
+          data-dialog-stash=".workspace-sidebar-content">
     <span>Task lists</span>
   </button>
 
-  <div class="workspace-sidebar-content" data-workspace-sidebar-target="content">
-    <%= render "projects/tasks/list_nav", project: project, lists: lists, active_list: active_list %>
+  <div class="workspace-sidebar-content">
+    <%= render "projects/tasks/list_nav", project: project, active_list: active_list %>
   </div>
 
-  <dialog id="workspace_sidebar_dialog"
-          class="dialog card workspace-side-dialog"
-          aria-label="Task lists"
-          data-workspace-sidebar-target="dialog"
-          data-action="click->workspace-sidebar#closeOnBackdrop close->workspace-sidebar#reset">
-    <turbo-frame id="workspace_sidebar_dialog_frame"
-                 data-workspace-sidebar-target="frame">
-    </turbo-frame>
-  </dialog>
+  <template id="task_lists_dialog_template">
+    <%= render "projects/tasks/list_nav", project: project, active_list: active_list %>
+  </template>
 </turbo-frame>

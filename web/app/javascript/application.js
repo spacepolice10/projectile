@@ -2,6 +2,9 @@
 import "@hotwired/turbo-rails"
 import "controllers"
 import "lexxy"
+import { openDialog } from "dialog"
+
+window.openDialog = openDialog
 
 document.addEventListener("turbo:before-render", (event) => {
   event.detail.render = (currentBody, newBody) =>

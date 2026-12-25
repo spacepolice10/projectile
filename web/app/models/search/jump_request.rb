@@ -46,7 +46,7 @@ class Search::JumpRequest
 
     def project_items
       memberships = ProjectMembership.where(user: @user).index_by(&:project_id)
-      projects = Project.visible_to(@user).includes(:lists, :avatar_attachment).order(:created_at, :id)
+      projects = Project.visible_to(@user).includes(:avatar_attachment).order(:created_at, :id)
 
       projects.flat_map do |project|
         membership = memberships[project.id]
@@ -62,10 +62,6 @@ class Search::JumpRequest
           end
           if membership.allowed_update_project?
             items << build_item("Settings", project.name, routes.edit_project_path(project), "settings", project: project, priority: 3)
-          end
-
-          project.lists.each do |list|
-            items << build_item(list.name, "#{project.name} · Task list", routes.project_task_list_path(project, list), "list", project: project, priority: 4)
           end
         end
 
