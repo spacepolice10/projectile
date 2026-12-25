@@ -15,47 +15,11 @@ end
 class TasksTest < ActionDispatch::SystemTestCase
   driven_by :selenium, using: :headless_chrome, screen_size: [ 1440, 900 ]
 
-  test "deleting a task list warns before removing its tasks" do
+  test "limited width turns the task lists sidebar into a vertical button that opens the task views dialog" do
     owner = users(:one)
     project = owner.projects.create!(name: "Workspace")
-    visit new_authentication_path
-    cookie_jar = ActionDispatch::TestRequest.create.cookie_jar
-    cookie_jar.signed[:session_id] = owner.sessions.create!.id
-    page.driver.browser.manage.add_cookie(name: "session_id", value: cookie_jar[:session_id])
-
-    visit project_tasks_path(project)
-    within("#task_list_new_form") { click_button "New list" }
-    within("#task_lists") do
-      assert_link "New list"
-      find("a[aria-label='Edit New list']").click
-      find("input[aria-label='List name']").set("Launch")
-      find("button[aria-label='Save list']").click
-      click_link "Launch"
-    end
-    assert_selector "#task_lists a[aria-current='page']", text: "Launch"
-
-    editor = find("form.task-composer .lexxy-editor__content")
-    editor.click
-    editor.send_keys("Ship release", :enter)
-    assert_selector "ul[id^='tasks_list_'] .task-link", text: "Ship release"
-    assert_selector "#task_lists .task-list-count", text: "1"
-
-    within("#task_lists") { find("a[aria-label='Edit Launch']").click }
-    warning = /Delete Launch and its tasks\?/
-    dismiss_confirm(warning) { find("button[aria-label='Remove Launch']").click }
-    assert_selector "ul[id^='tasks_list_'] .task-link", text: "Ship release"
-
-    accept_confirm(warning) { find("button[aria-label='Remove Launch']").click }
-    assert_current_path project_tasks_path(project)
-    assert_no_link "Launch"
-    assert_no_selector ".task-link", text: "Ship release"
-  end
-
-  test "limited width turns the task lists sidebar into a vertical button that lazily loads a dialog" do
-    owner = users(:one)
-    project = owner.projects.create!(name: "Workspace")
-    launch = project.lists.create!(name: "Launch")
-    project.records.create!(user: owner, list: launch, recordable: Task.new(body: "Ship release"))
+    task = project.records.create!(user: owner, recordable: Task.new(body: "Ship release"))
+    task.favorites.create!(user: owner)
 
     visit new_authentication_path
     cookie_jar = ActionDispatch::TestRequest.create.cookie_jar
@@ -74,11 +38,11 @@ class TasksTest < ActionDispatch::SystemTestCase
 
     within "#task_lists_dialog[data-open][data-dialog-position='bottom']" do
       assert_selector "#task_list_inbox a[aria-current='page']"
-      click_link "Launch"
+      click_link "Favorites"
     end
 
-    assert_current_path project_task_list_path(project, launch)
-    assert_selector "ul[id^='tasks_list_'] .task-link", text: "Ship release"
+    assert_current_path favorites_project_tasks_path(project)
+    assert_selector ".task-link", text: "Ship release"
 
     page.current_window.resize_to(390, 844)
     assert_no_selector ".workspace-sidebar-content", visible: true
@@ -88,7 +52,7 @@ class TasksTest < ActionDispatch::SystemTestCase
 
     header_trigger.click
     within "#task_lists_dialog[data-open][data-dialog-position='bottom']" do
-      assert_selector "##{dom_id(launch)} a[aria-current='page']"
+      assert_selector "#task_list_favorites a[aria-current='page']"
       click_link "Inbox"
     end
 

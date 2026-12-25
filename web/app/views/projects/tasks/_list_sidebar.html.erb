@@ -1,4 +1,3 @@
-<% active_param = active_list.is_a?(List) ? active_list.id : active_list %>
 <turbo-frame id="task_list_sidebar"
              class="workspace-sidebar task-list-sidebar card">
   <button type="button"
@@ -6,7 +5,7 @@
           aria-controls="task_lists_dialog"
           aria-expanded="false"
           data-dialog="true"
-          data-dialog-src="<%= project_task_lists_path(project, active: active_param) %>"
+          data-dialog-template="#task_lists_dialog_template"
           data-dialog-position="bottom"
           data-dialog-half-snap="true"
           data-dialog-label="Task lists"
@@ -16,6 +15,10 @@
   </button>
 
   <div class="workspace-sidebar-content">
-    <%= render "projects/tasks/list_nav", project: project, lists: lists, active_list: active_list %>
+    <%= render "projects/tasks/list_nav", project: project, active_list: active_list %>
   </div>
+
+  <template id="task_lists_dialog_template">
+    <%= render "projects/tasks/list_nav", project: project, active_list: active_list %>
+  </template>
 </turbo-frame>

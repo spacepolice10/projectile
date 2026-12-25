@@ -120,9 +120,8 @@ class NoteWorkflowsTest < ActionDispatch::IntegrationTest
     destination = owner.projects.create!(name: "Destination")
     outsider_project = other_user.projects.create!(name: "Outsider", visibility: :public)
     outsider_project.project_memberships.create!(user: owner, role: :follower)
-    list = source.lists.create!(name: "Launch")
 
-    task_record = source.records.create!(user: owner, list: list, recordable: Task.new(body: "Move me"))
+    task_record = source.records.create!(user: owner, recordable: Task.new(body: "Move me"))
     task_record.record_activity(:created, creator: owner)
     note_record = source.records.create!(user: owner, recordable: Note.new(body: "<p>Move note</p>"))
     note_record.record_activity(:created, creator: owner)
@@ -135,7 +134,6 @@ class NoteWorkflowsTest < ActionDispatch::IntegrationTest
     patch project_task_path(source, task_record), params: { project_id: destination.id }
     assert_redirected_to project_task_path(destination, task_record)
     assert_equal destination.id, task_record.reload.project_id
-    assert_nil task_record.list_id
     assert task_record.activities.all? { |activity| activity.project_id == destination.id }
 
     follow_redirect!

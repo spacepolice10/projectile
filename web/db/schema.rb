@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_090823) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_091620) do
   create_table "access_codes", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "code_digest", null: false
@@ -98,14 +98,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_090823) do
     t.index ["user_id"], name: "index_favorites_on_user_id"
   end
 
-  create_table "lists", force: :cascade do |t|
-    t.integer "project_id", null: false
-    t.string "name", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["project_id"], name: "index_lists_on_project_id"
-  end
-
   create_table "mentions", force: :cascade do |t|
     t.integer "project_id", null: false
     t.string "mentionable_type", null: false
@@ -191,8 +183,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_090823) do
     t.integer "recordable_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.integer "list_id"
-    t.index ["list_id"], name: "index_records_on_list_id"
     t.index ["project_id", "recordable_type", "created_at", "id"], name: "index_records_for_project_pagination"
     t.index ["project_id"], name: "index_records_on_project_id"
     t.index ["recordable_type", "recordable_id"], name: "index_records_on_recordable", unique: true
@@ -286,7 +276,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_090823) do
   add_foreign_key "activities", "projects"
   add_foreign_key "activities", "users", column: "creator_id"
   add_foreign_key "favorites", "users"
-  add_foreign_key "lists", "projects"
   add_foreign_key "mentions", "projects"
   add_foreign_key "mentions", "users", column: "mentionee_id"
   add_foreign_key "mentions", "users", column: "mentioner_id"
@@ -296,7 +285,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_090823) do
   add_foreign_key "project_memberships", "projects"
   add_foreign_key "project_memberships", "users"
   add_foreign_key "projects", "users"
-  add_foreign_key "records", "lists"
   add_foreign_key "records", "projects"
   add_foreign_key "records", "users"
   add_foreign_key "search_records", "projects", on_delete: :cascade

@@ -5,21 +5,19 @@
 
 <%= turbo_stream_from @project, "tasks" %>
 
-<% active_param = @active_list.is_a?(List) ? @active_list.id : @active_list %>
 <main>
-  <%= render "projects/tasks/header", project: @project, active_param: active_param %>
+  <%= render "projects/tasks/header", project: @project %>
 
   <div class="workspace">
     <%= render "projects/tasks/pane",
           project: @project,
-          list: @list,
           show_composer: @show_composer,
           collection_id: @collection_id,
           empty_id: @empty_id,
           empty_message: @empty_message,
           page: @page,
           next_path: @next_path %>
-    <%= render "projects/tasks/list_sidebar", project: @project, lists: @lists, active_list: @active_list %>
+    <%= render "projects/tasks/list_sidebar", project: @project, active_list: @active_list %>
   </div>
 
   <% if current_project_membership.allowed_create_record? %>

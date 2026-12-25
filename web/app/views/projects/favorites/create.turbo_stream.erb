@@ -1,1 +1,4 @@
 <%= turbo_stream.replace_all "##{dom_id(@record, :favorite)}", partial: "projects/favorites/button", locals: { project: @project, record: @record } %>
+<% if @favorites_count %>
+  <%= turbo_stream.update "task_list_favorites_count", @favorites_count %>
+<% end %>

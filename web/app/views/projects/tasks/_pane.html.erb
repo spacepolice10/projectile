@@ -1,7 +1,7 @@
 <turbo-frame id="task_pane" class="task-pane">
   <div class="task-pane-body" data-layout="column" data-gapped="md">
     <% if show_composer && current_project_membership.allowed_create_record? %>
-      <%= render "projects/tasks/composer", project: project, list: list %>
+      <%= render "projects/tasks/composer", project: project %>
     <% end %>
 
     <ul id="<%= collection_id %>" data-list role="list">

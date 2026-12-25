@@ -70,8 +70,7 @@ without a session cookie do not need a CSRF token.
   the record; validation errors still return JSON.
 - Move a task or note to another project where the caller can create records by
   sending top-level `project_id` on `PATCH /projects/:project_id/tasks/:id` or
-  `PATCH /projects/:project_id/notes/:id` (moving a task clears its `list_id`
-  unless a list ID in the target project is supplied). The response returns the
+  `PATCH /projects/:project_id/notes/:id`. The response returns the
   updated record with canonical URLs under the destination project.
 - Subtask writes accept `subtask.name` (plain text) and `subtask.completed`
   (boolean, default `false`). The first subtask creates the task's checklist.
@@ -79,25 +78,15 @@ without a session cookie do not need a CSRF token.
   requires permission to update the parent task. Completing a subtask does not
   change the parent task's completion status.
 
-## Task lists
-
-Lists belong to a project's Tasks tool only. Project members can read lists; only
-the project creator can create, rename, or remove them. Create or rename with
-`{ "list": { "name": "Launch" } }`. Each list object includes `task_number`
-(count of open tasks in that list). Deleting a list permanently deletes its tasks.
+## Task views
 
 Built-in task views return paginated plain JSON arrays:
-- `GET /projects/:project_id/tasks/inbox` — open unlisted tasks (`list_id: null`).
-- `GET /projects/:project_id/tasks/all` — all open tasks across the project.
-- `GET /projects/:project_id/tasks/completed` — all completed tasks across the project.
+- `GET /projects/:project_id/tasks/inbox` — open tasks in the project.
+- `GET /projects/:project_id/tasks/favorites` — tasks in the project favorited by the current user.
+- `GET /projects/:project_id/tasks/completed` — completed tasks in the project.
+- `GET /projects/:project_id/tasks/all` (and `GET /projects/:project_id/tasks`) — all tasks in the project.
 
-Project-wide `GET /projects/:project_id/tasks` returns all tasks. Task objects
-include `list_id`, which is `null` for Inbox (unlisted) tasks. Omit `list_id`
-when creating an Inbox task, supply a list ID from the same project to file it
-in a list, or set it to `null` to move it back to Inbox. Moves preserve the
-task's URL and discussion.
-
-List and task validation errors return `422` with
+Task validation errors return `422` with
 `{ "errors": { "attribute": ["message"] } }`.
 
 ## Quick add

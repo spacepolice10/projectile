@@ -1,5 +1,4 @@
 <% composer = local_assigns.fetch(:composer, false) %>
-<% list = local_assigns[:list] %>
 <%= form_with model: local_assigns.fetch(:task) { Task.new },
       url: tasks_path,
       class: composer ? "composer-task-form" : "task-composer inline-composer",
@@ -12,7 +11,6 @@
     <%= hidden_field_tag :composer, "1" %>
   <% else %>
     <%= hidden_field_tag :project_id, project.id %>
-    <%= hidden_field_tag "task[list_id]", list.id if list %>
   <% end %>
   <% input = capture do %>
     <span class="task-composer-icon" aria-hidden="true"><%= icon "plus" %></span>
@@ -22,7 +20,7 @@
           "single-line": true,
           autofocus: composer,
           placeholder: "Add a task...",
-          aria: { label: list ? "Add a task to #{list.name}" : "Add a task" },
+          aria: { label: "Add a task" },
           data: {
             task_composer_target: "editor",
             action: "keydown->task-composer#submitOnEnter"

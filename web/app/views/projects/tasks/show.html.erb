@@ -10,16 +10,6 @@
     <%= render "projects/tasks/subtasks/list", project: @project, record: @record, task: @task, editable: editable, invalid_subtask: @subtask %>
   <% end %>
 
-  <% if @record.list %>
-    <div class="record-detail-links card">
-      <%= link_to project_task_list_path(@project, @record.list), class: "record-detail-link", data: { turbo_frame: "_top" } do %>
-        <%= icon "list" %>
-        <span>List: <%= @record.list.name %></span>
-        <span class="record-detail-chevron"><%= icon "chevron-right" %></span>
-      <% end %>
-    </div>
-  <% end %>
-
   <footer class="record-detail-footer">
     <small>Created <%= l(@record.created_at, format: :short) %> by <%= @record.user.name.presence || @record.user.email_address %></small>
     <div class="record-detail-footer-actions">
@@ -44,7 +34,7 @@
     </article>
   <% end %>
 <% else %>
-  <% back_path = @task.completed? ? completed_project_tasks_path(@project) : (@record.list ? project_task_list_path(@project, @record.list) : inbox_project_tasks_path(@project)) %>
+  <% back_path = @task.completed? ? completed_project_tasks_path(@project) : inbox_project_tasks_path(@project) %>
   <main>
     <header class="page-header">
       <%= link_to back_path, data: { intent: "tertiary", circled: true }, aria: { label: "Back to tasks" } do %>

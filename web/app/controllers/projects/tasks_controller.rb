@@ -13,7 +13,7 @@ class Projects::TasksController < ApplicationController
       render :index
     else
       render_task_list_view(
-        scope: @project.records.open_tasks.unlisted,
+        scope: @project.records.open_tasks,
         active_list: :inbox,
         heading: "Inbox",
         next_path: ->(page) { inbox_project_tasks_path(@project, page: page) },
@@ -24,7 +24,7 @@ class Projects::TasksController < ApplicationController
 
   def inbox
     render_task_list_view(
-      scope: @project.records.open_tasks.unlisted,
+      scope: @project.records.open_tasks,
       active_list: :inbox,
       heading: "Inbox",
       next_path: ->(page) { inbox_project_tasks_path(@project, page: page) },
@@ -32,13 +32,14 @@ class Projects::TasksController < ApplicationController
     )
   end
 
-  def all
+  def favorites
     render_task_list_view(
-      scope: @project.records.open_tasks,
-      active_list: :all,
-      heading: "All tasks",
-      next_path: ->(page) { all_project_tasks_path(@project, page: page) },
-      empty_message: "No open tasks."
+      scope: @project.records.tasks.joins(:favorites).where(favorites: { user_id: Current.user.id }),
+      active_list: :favorites,
+      heading: "Favorites",
+      show_composer: false,
+      next_path: ->(page) { favorites_project_tasks_path(@project, page: page) },
+      empty_message: "No favorite tasks."
     )
   end
 
@@ -53,23 +54,29 @@ class Projects::TasksController < ApplicationController
     )
   end
 
+  def all
+    render_task_list_view(
+      scope: @project.records.tasks,
+      active_list: :all,
+      heading: "All tasks",
+      next_path: ->(page) { all_project_tasks_path(@project, page: page) },
+      empty_message: "No tasks yet."
+    )
+  end
+
   def show
-    set_lists
     set_movable_projects
   end
 
   def new
-    set_lists
     @projects = creatable_projects
     @task = Task.new
     @record = @project.records.new(user: Current.user, recordable: @task)
   end
 
   def create
-    attributes = task_params.to_h.symbolize_keys
-    list_id = attributes.delete(:list_id)
-    @task = Task.new(attributes)
-    @record = @project.records.new(user: Current.user, list_id: list_id, recordable: @task)
+    @task = Task.new(task_params)
+    @record = @project.records.new(user: Current.user, recordable: @task)
 
     if request.format.turbo_stream? && @task.body.to_plain_text.blank?
       head :unprocessable_entity
@@ -97,7 +104,6 @@ class Projects::TasksController < ApplicationController
             @projects = creatable_projects
             render "composer/tasks/show", status: :unprocessable_entity
           else
-            set_lists
             @projects = creatable_projects
             render :new, status: :unprocessable_entity
           end
@@ -108,19 +114,16 @@ class Projects::TasksController < ApplicationController
   end
 
   def edit
-    set_lists
     set_movable_projects
   end
 
   def update
     attributes = task_params.to_h.symbolize_keys
-    @previous_list_id = @record.list_id
     target_project = resolve_target_project
     if target_project == :invalid
       respond_to do |format|
         format.turbo_stream { head :unprocessable_entity } if turbo_frame_request?
         format.html do
-          set_lists
           set_movable_projects
           render :edit, status: :unprocessable_entity
         end
@@ -135,15 +138,10 @@ class Projects::TasksController < ApplicationController
     saved = Record.transaction do
       if project_changed
         @record.project = target_project
-        @record.list_id = nil unless attributes.key?(:list_id) && target_project.lists.exists?(attributes[:list_id])
         raise ActiveRecord::Rollback unless @record.save
         @record.activities.update_all(project_id: target_project.id)
         @project = target_project
-      elsif attributes.key?(:list_id)
-        @record.list_id = attributes.delete(:list_id)
-        raise ActiveRecord::Rollback unless @record.save
       end
-      attributes.delete(:list_id) if project_changed
       if attributes.any?
         raise ActiveRecord::Rollback unless @task.update(attributes)
         if @task.saved_change_to_completed? && @task.completed? && @task.repeat.present?
@@ -177,7 +175,6 @@ class Projects::TasksController < ApplicationController
       respond_to do |format|
         format.turbo_stream { head :unprocessable_entity } if turbo_frame_request?
         format.html do
-          set_lists
           set_movable_projects
           render :edit, status: :unprocessable_entity
         end
@@ -187,8 +184,6 @@ class Projects::TasksController < ApplicationController
   end
 
   def destroy
-    @destroyed_list = @record.list
-    @destroyed_completed = @task.completed?
     back_path = task_list_fallback_path(@record)
     @record.destroy!
     respond_to do |format|
@@ -199,10 +194,6 @@ class Projects::TasksController < ApplicationController
   end
 
   private
-    def set_lists
-      @lists = @project.lists.order(:id)
-    end
-
     def creatable_projects
       Project.creatable_records_by(Current.user).includes(:avatar_attachment).order(:name).to_a
     end
@@ -230,14 +221,12 @@ class Projects::TasksController < ApplicationController
     end
 
     def task_params
-      params.fetch(:task, {}).permit(:body, :completed, :deadline, :note, :list_id, :repeat_rule)
+      params.fetch(:task, {}).permit(:body, :completed, :deadline, :note, :repeat_rule)
     end
 
     def task_list_fallback_path(record)
       if record.task.completed?
         completed_project_tasks_path(@project)
-      elsif record.list
-        project_task_list_path(@project, record.list)
       else
         inbox_project_tasks_path(@project)
       end
@@ -253,7 +242,6 @@ class Projects::TasksController < ApplicationController
       fields << "note" if @task.rich_text_note&.saved_change_to_body?
       fields << "deadline" if @task.saved_change_to_deadline?
       fields << "repeat_rule" if @task.saved_change_to_repeat_rule?
-      fields << "list" if !project_changed && @record.saved_change_to_list_id?
       fields << "project" if project_changed
       @record.record_activity(:updated, fields: fields) if fields.any?
     end

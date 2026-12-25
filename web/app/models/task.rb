@@ -27,7 +27,6 @@ class Task < ApplicationRecord
     )
     next_record = record.project.records.create!(
       user: record.user,
-      list_id: record.list_id,
       recordable: next_task
     )
 

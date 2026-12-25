@@ -43,9 +43,9 @@ Rails.application.routes.draw do
         resources :subtasks, module: :tasks
         collection do
           get :inbox
-          get :all
+          get :favorites
           get :completed
-          resources :lists, as: :task_lists
+          get :all
         end
       end
       resources :notes
