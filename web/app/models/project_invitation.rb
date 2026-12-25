@@ -56,7 +56,7 @@ class ProjectInvitation < ApplicationRecord
     def user_is_already_member
       return if email_address.blank? || project.blank?
 
-      member = User.find_by(email_address: email_address)
+      member = Human.find_by(email_address: email_address)&.user
       return unless member && project.project_memberships.exists?(user: member)
 
       errors.add(:email_address, "is already a member of this project")

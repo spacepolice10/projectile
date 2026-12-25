@@ -3,7 +3,7 @@ require "base64"
 
 class ProjectWorkflowsTest < ActionDispatch::IntegrationTest
   test "a personal project follows the owner profile and neither owner nor another user can delete it" do
-    owner = User.create!(email_address: "owner@example.com", name: "Owner", onboarding_finished_at: Time.current)
+    owner = User.create!(name: "Owner", identity: Human.create!(email_address: "owner@example.com", onboarding_finished_at: Time.current))
     project = owner.ensure_personal_project!
     other = users(:two)
     sign_in_as owner

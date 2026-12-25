@@ -1,0 +1,7 @@
+one:
+  email_address: one@example.com
+  onboarding_finished_at: <%= 1.day.ago.to_fs(:db) %>
+
+two:
+  email_address: two@example.com
+  onboarding_finished_at: <%= 1.day.ago.to_fs(:db) %>

@@ -70,7 +70,7 @@ class JsonApiAuthenticationTest < ActionDispatch::IntegrationTest
   end
 
   test "un-onboarded user receives 403 JSON instead of HTML redirect" do
-    user = User.create!(email_address: "newbie@example.com")
+    user = User.create!(identity: Human.create!(email_address: "newbie@example.com"))
     access_code = user.access_codes.create!(description: "Premature")
 
     get access_codes_path, headers: {

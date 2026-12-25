@@ -134,12 +134,12 @@ class ProjectInvitationWorkflowsTest < ActionDispatch::IntegrationTest
       @code = request_code_for("new@example.com")
       post authentication_confirmation_path, params: { code: "invalid" }
     end
-    assert_not User.exists?(email_address: "new@example.com")
+    assert_not Human.exists?(email_address: "new@example.com")
 
-    assert_difference [ "User.count", "Project.count", "ProjectMembership.count" ], 1 do
+    assert_difference [ "User.count", "Human.count", "Project.count", "ProjectMembership.count" ], 1 do
       post authentication_confirmation_path, params: { code: @code }
     end
-    user = User.find_by!(email_address: "new@example.com")
+    user = Human.find_by!(email_address: "new@example.com").user
     assert_redirected_to onboarding_path
     follow_redirect!
     patch onboarding_path, params: { user: { name: "New" } }
@@ -172,7 +172,7 @@ class ProjectInvitationWorkflowsTest < ActionDispatch::IntegrationTest
   test "an existing user accepts, a different user cannot, and revoke removes the link" do
     owner = users(:one)
     member = users(:two)
-    outsider = User.create!(email_address: "outsider@example.com", name: "Outsider", onboarding_finished_at: Time.current)
+    outsider = User.create!(name: "Outsider", identity: Human.create!(email_address: "outsider@example.com", onboarding_finished_at: Time.current))
     project = owner.projects.create!(name: "Open workshop", visibility: :public)
     sign_in_as(owner)
     deliver_invitation(project, email_address: member.email_address, role: "contributor")
@@ -212,7 +212,10 @@ class ProjectInvitationWorkflowsTest < ActionDispatch::IntegrationTest
     sign_in_as(member)
     get invitation_path(pending.code)
     assert_response :not_found
-    assert_not project.project_memberships.joins(:user).exists?(users: { email_address: "later@example.com" })
+    assert_not project.project_memberships
+      .joins(:user)
+      .joins("INNER JOIN humans ON users.identity_type = 'Human' AND users.identity_id = humans.id")
+      .exists?(humans: { email_address: "later@example.com" })
   end
 
   private

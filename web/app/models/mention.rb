@@ -13,8 +13,8 @@ class Mention < ApplicationRecord
   scope :preloaded, -> {
     preload(
       :project,
-      mentioner: :avatar_attachment,
-      mentionee: :avatar_attachment,
+      mentioner: [ :avatar_attachment, :identity ],
+      mentionee: [ :avatar_attachment, :identity ],
       mentionable: [ :rich_text_body, { discussable: [ :project, { recordable: :rich_text_body } ] } ]
     )
   }
