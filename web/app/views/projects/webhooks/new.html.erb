@@ -1,0 +1,16 @@
+<% content_for(:title, "Create webhook · #{@project.name} · Projectile") %>
+
+<main>
+  <%= render "projects/webhooks/header", project: @project %>
+
+  <div class="workspace" data-layout="column" data-gapped="md">
+    <header class="page-header">
+      <%= link_to project_webhooks_path(@project), data: { intent: "tertiary", circled: true }, aria: { label: "Back to webhooks" } do %>
+        <%= icon "arrow-left" %>
+      <% end %>
+      <h1>Create webhook</h1>
+    </header>
+
+    <%= render "form", project: @project, webhook: @webhook %>
+  </div>
+</main>

@@ -1,0 +1,32 @@
+<% content_for(:title, "#{@webhook.name} · Webhooks · #{@project.name} · Projectile") %>
+
+<main>
+  <%= render "projects/webhooks/header", project: @project %>
+
+  <div class="workspace" data-layout="column" data-gapped="md">
+    <section class="card" data-layout="column" data-gapped="sm">
+      <div class="webhook-rail">
+        <span class="webhook-icon"><%= icon "link" %></span>
+        <div class="webhook-info">
+          <strong><%= @webhook.name %></strong>
+          <small>
+            <code><%= @webhook.code_prefix %>…</code>
+            <span aria-hidden="true">·</span>
+            <span><%= @webhook.active? ? "Active" : "Paused" %></span>
+          </small>
+        </div>
+      </div>
+    </section>
+
+    <%= render "form", project: @project, webhook: @webhook %>
+
+    <div class="webhook-controls">
+      <%= link_to "Back to webhooks", project_webhooks_path(@project), data: { intent: "secondary", size: "sm" } %>
+      <%= button_to "Revoke",
+            project_webhook_path(@project, @webhook),
+            method: :delete,
+            form: { data: { turbo_confirm: "Revoke #{@webhook.name}? External apps using it will stop working." } },
+            data: { intent: "danger", size: "sm" } %>
+    </div>
+  </div>
+</main>

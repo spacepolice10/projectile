@@ -1,0 +1,83 @@
+<% content_for(:title, "Webhooks · #{@project.name} · Projectile") %>
+
+<main>
+  <%= render "projects/webhooks/header", project: @project %>
+
+  <div class="workspace" data-layout="column" data-gapped="md">
+    <section class="webhook-create card" data-layout="column" data-gapped="sm">
+      <div class="webhook-section-header">
+        <div>
+          <h2>Webhooks</h2>
+          <p class="dashboard-meta">Send tasks or notes into <%= @project.name %> from external apps using a secret intake URL.</p>
+        </div>
+      </div>
+
+      <%= form_with model: [ @project, @webhook ], url: project_webhooks_path(@project), class: "webhook-create-form" do |form| %>
+        <% if @webhook.errors.any? %>
+          <ul role="alert" class="webhook-errors">
+            <% @webhook.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        <% end %>
+
+        <div class="webhook-create-fields">
+          <%= form.label :name, "Webhook name", class: "visually-hidden" %>
+          <%= form.text_field :name, required: true, maxlength: 255, placeholder: "e.g. Deploy notifications" %>
+          <%= form.submit "Create webhook", data: { intent: "accent", size: "sm" } %>
+        </div>
+      <% end %>
+    </section>
+
+    <% if @webhooks.any? %>
+      <ul data-list role="list">
+        <% @webhooks.each do |webhook| %>
+          <% subtitle_parts = [ webhook.active? ? "Active" : "Paused" ] %>
+          <% if current_project_membership.creator? && webhook.user_id != Current.user.id %>
+            <% subtitle_parts << (webhook.user.name.presence || "User ##{webhook.user_id}") %>
+          <% end %>
+
+          <li>
+            <details data-list-item name="project-webhook">
+              <summary class="webhook-rail">
+                <span class="webhook-icon"><%= icon "link" %></span>
+                <div class="webhook-info">
+                  <strong><%= webhook.name %></strong>
+                  <small>
+                    <code><%= webhook.code_prefix %>…</code>
+                    <span aria-hidden="true">·</span>
+                    <span><%= subtitle_parts.join(" · ") %></span>
+                  </small>
+                </div>
+                <span class="webhook-chevron"><%= icon "chevron-down" %></span>
+              </summary>
+
+              <div class="webhook-actions" data-layout="column" data-gapped="sm">
+                <%= form_with model: [ @project, webhook ], class: "webhook-rename-form" do |form| %>
+                  <%= form.label :name, "Name", class: "visually-hidden" %>
+                  <%= form.text_field :name, required: true, maxlength: 255, id: dom_id(webhook, :name) %>
+                  <%= form.submit "Rename", data: { intent: "default", size: "sm" } %>
+                <% end %>
+
+                <div class="webhook-controls">
+                  <%= button_to webhook.active? ? "Pause" : "Resume",
+                        project_webhook_path(@project, webhook),
+                        method: :patch,
+                        params: { webhook: { active: !webhook.active? } },
+                        data: { intent: "secondary", size: "sm" } %>
+                  <%= button_to "Revoke",
+                        project_webhook_path(@project, webhook),
+                        method: :delete,
+                        form: { data: { turbo_confirm: "Revoke #{webhook.name}? External apps using it will stop working." } },
+                        data: { intent: "danger", size: "sm" } %>
+                </div>
+              </div>
+            </details>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p data-list-empty>No webhooks yet for this project.</p>
+    <% end %>
+  </div>
+</main>

@@ -1,0 +1,23 @@
+<%= form_with model: [ project, webhook ], data: { layout: "column", gapped: "md", surface: "linen" } do |form| %>
+  <% if webhook.errors.any? %>
+    <ul role="alert">
+      <% webhook.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <div data-layout="column" data-gapped="sm">
+    <%= form.label :name %>
+    <%= form.text_field :name, required: true, maxlength: 255, autofocus: true, placeholder: "e.g. Deploy notifications" %>
+
+    <% if webhook.persisted? %>
+      <label class="webhook-checkbox">
+        <%= form.check_box :active %>
+        <span>Active</span>
+      </label>
+    <% end %>
+  </div>
+
+  <%= form.submit webhook.persisted? ? "Save changes" : "Create webhook", data: { intent: "accent", width: "full" } %>
+<% end %>

@@ -1,0 +1,29 @@
+<% content_for(:title, "Your new webhook · #{@project.name} · Projectile") %>
+<% content_for(:head) { tag.meta(name: "turbo-cache-control", content: "no-cache") } %>
+
+<main>
+  <%= render "projects/webhooks/header", project: @project %>
+
+  <div class="workspace" data-layout="column" data-gapped="md">
+    <section class="webhook-secret-card card" data-layout="column" data-gapped="md" data-surface="linen">
+      <div class="webhook-section-header">
+        <div>
+          <h2>Your new webhook is ready</h2>
+          <p class="dashboard-meta">Copy this URL now. It is only shown once.</p>
+        </div>
+      </div>
+
+      <code class="management-secret"><%= webhook_intake_url(@webhook.code) %></code>
+
+      <p>Send a <code>POST</code> request with JSON containing <code>type</code> (<code>task</code> or <code>note</code>) and <code>body</code>:</p>
+
+      <pre class="webhook-example"><code>curl -X POST <%= webhook_intake_url(@webhook.code) %> \
+  -H "Content-Type: application/json" \
+  -d '{"type":"task","body":"Review deploy checklist"}'</code></pre>
+
+      <div>
+        <%= link_to "Back to webhooks", project_webhooks_path(@project), data: { intent: "default", size: "sm" } %>
+      </div>
+    </section>
+  </div>
+</main>

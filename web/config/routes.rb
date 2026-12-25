@@ -59,6 +59,7 @@ Rails.application.routes.draw do
       end
       resources :memberships, only: %i[ update destroy ]
       resources :invitations, only: %i[ index new create destroy ]
+      resources :webhooks, only: %i[ index show new create edit update destroy ]
       resource :following, only: %i[ create destroy ]
     end
   end

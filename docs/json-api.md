@@ -12,6 +12,7 @@ without a session cookie do not need a CSRF token.
 | --- | --- | --- |
 | Access codes | `GET/POST /access_codes`, `DELETE /access_codes/:id`, `GET /access_codes/current` | List, one-time secret (`Cache-Control: no-store`), `204`, or current metadata |
 | Webhooks | `GET/POST /webhooks`, `DELETE /webhooks/:id` | Webhook list, one-time `intake_url` (`Cache-Control: no-store`), or `204` |
+| Project webhooks | `GET/POST /projects/:project_id/webhooks`, `GET/PATCH/DELETE /projects/:project_id/webhooks/:id` | Project-scoped webhook list (creators see all project webhooks, contributors see their own), one-time `intake_url` (`201` + `Location`, `Cache-Control: no-store`), rename/pause/resume (`200`), or `204` |
 | Incoming webhooks | `POST /webhooks/:code` | Created task or note summary (`201` + `Location`), authenticated by webhook code |
 | Profile | `GET/PATCH /profile` | Current user profile |
 | Favorites | `GET /favorites` | Current user's favorited tasks, notes, and posts across joined projects, newest favorite first |
@@ -109,11 +110,15 @@ request to the project-scoped task, note, or post route.
 ## Incoming webhooks
 
 Create a project-scoped webhook with `POST /webhooks` (`{ "webhook": { "name": "...", "project_id": 1 } }`)
-to receive a one-time `intake_url` (`Cache-Control: no-store`). External senders
-can `POST` JSON (`{ "type": "task" | "note", "body": "Plain text" }`) directly
+or `POST /projects/:project_id/webhooks` (`{ "webhook": { "name": "..." } }`)
+to receive a one-time `intake_url` (`Cache-Control: no-store`). Project-scoped webhooks
+also support `GET /projects/:project_id/webhooks` (creators see all webhooks in the project;
+contributors see their own), `GET /projects/:project_id/webhooks/:id`, `PATCH /projects/:project_id/webhooks/:id`
+(`{ "webhook": { "name": "...", "active": false } }`), and `DELETE /projects/:project_id/webhooks/:id`.
+External senders can `POST` JSON (`{ "type": "task" | "note", "body": "Plain text" }`) directly
 to `POST /webhooks/:code` without a session or bearer token. The webhook
 inherits its creator's current project permission and returns `403` if their
-permission to create records is revoked.
+permission to create records is revoked. Paused webhooks (`active: false`) return `404`.
 
 ## Routes that remain HTML or asset-only
 
