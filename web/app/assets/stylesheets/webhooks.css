@@ -1,0 +1,141 @@
+@layer components {
+  .webhook-create {
+    padding: var(--space-v) var(--space-h);
+  }
+
+  .webhook-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-h-half);
+
+    & h2 {
+      font-size: var(--font-size-base-reading);
+      font-weight: var(--font-weight-strong);
+      line-height: var(--line-height-heading);
+    }
+  }
+
+  .webhook-create-fields,
+  .webhook-rename-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-h-half);
+
+    & > input[type="text"] {
+      flex: 1 1 14rem;
+      min-inline-size: 0;
+    }
+  }
+
+  .webhook-rail {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.5rem 0.75rem 0.5rem 0.5rem;
+  }
+
+  .webhook-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    border-radius: var(--list-item-radius, var(--radius-sm));
+    background-color: var(--color-2);
+    color: var(--color-invert-3);
+    box-shadow:
+      0 0 0 1px light-dark(oklch(0.18 0.012 80 / 0.12), oklch(1 0 none / 0.1)),
+      var(--shadow-sm);
+  }
+
+  .webhook-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    flex: 1;
+    min-inline-size: 0;
+
+    & > strong {
+      overflow: hidden;
+      color: var(--color-invert-1);
+      font-size: var(--font-size-base-reading);
+      font-weight: var(--font-weight-strong);
+      line-height: var(--line-height-heading);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    & > small {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4ch;
+      color: var(--color-invert-3);
+      font-size: var(--font-size-xs);
+      line-height: var(--line-height-heading);
+    }
+
+    & code {
+      color: var(--color-invert-2);
+      font-size: var(--font-size-2xs);
+    }
+  }
+
+  .webhook-chevron {
+    flex: none;
+    margin-inline-start: auto;
+    color: var(--color-invert-3);
+  }
+
+  details[open] .webhook-chevron {
+    rotate: 180deg;
+  }
+
+  .webhook-actions {
+    padding-block: var(--space-v);
+    padding-inline: var(--space-h);
+    background-color: light-dark(
+      color-mix(in oklch, var(--color-2) 70%, var(--color-3)),
+      oklch(0.22 0.007 82)
+    );
+    border-block-start: var(--border-subtle);
+    box-shadow: var(--shadow-inset);
+  }
+
+  .webhook-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-h-half);
+  }
+
+  .webhook-checkbox {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-h-half);
+    cursor: pointer;
+  }
+
+  .webhook-secret-card {
+    padding: var(--space-v) var(--space-h);
+  }
+
+  .webhook-example {
+    overflow-x: auto;
+    padding: var(--space-v) var(--space-h);
+    border: var(--border-subtle);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-2);
+    color: var(--color-invert-1);
+    font-size: var(--font-size-xs);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .webhook-chevron {
+      transition: rotate 200ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+  }
+}

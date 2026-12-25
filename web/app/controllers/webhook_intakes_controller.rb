@@ -7,7 +7,6 @@ class WebhookIntakesController < ApplicationController
   def create
     webhook = Webhook.authenticate(params[:code])
     return head :not_found unless webhook
-    return head :forbidden unless webhook.allowed_create_record?
 
     intake = params.permit(:type, :body)
     record = webhook.create_record!(type: intake[:type], body: intake[:body])

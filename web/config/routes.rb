@@ -7,7 +7,6 @@ Rails.application.routes.draw do
     get :current, on: :collection, defaults: { format: :json }
   end
 
-  resources :webhooks, only: %i[ index new create destroy ]
   post "webhooks/:code", to: "webhook_intakes#create", as: :webhook_intake,
     constraints: { code: /wh_[A-Za-z0-9]+/ }, defaults: { format: :json }
 
@@ -59,6 +58,7 @@ Rails.application.routes.draw do
       end
       resources :memberships, only: %i[ update destroy ]
       resources :invitations, only: %i[ index new create destroy ]
+      resources :webhooks, only: %i[ index show new create edit update destroy ]
       resource :following, only: %i[ create destroy ]
     end
   end

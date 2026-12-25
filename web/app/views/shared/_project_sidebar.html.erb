@@ -37,6 +37,7 @@
       </div>
       <% if membership %>
         <% people_section = controller_path.in?(%w[ projects/people projects/invitations ]) %>
+        <% webhook_section = controller_path == "projects/webhooks" %>
         <div class="project-navigation-actions" data-layout="flex" data-gapped="xs">
           <% if membership.allowed_update_project? %>
             <%= link_to "Settings", edit_project_path(project), data: { intent: "default", size: "sm" }, aria: { current: ("page" if current_page?(edit_project_path(project))) } %>
@@ -49,6 +50,9 @@
             <% end %>
           <% else %>
             <%= link_to "People", project_people_path(project), data: { intent: "default", size: "sm" }, aria: { current: ("page" if people_section) } %>
+          <% end %>
+          <% if membership.allowed_update_project? %>
+            <%= link_to "Webhooks", project_webhooks_path(project), data: { intent: "default", size: "sm" }, aria: { current: ("page" if webhook_section) } %>
           <% end %>
         </div>
       <% end %>

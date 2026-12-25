@@ -1,0 +1,22 @@
+<% content_for(:title, "Edit webhook · #{@project.name} · Projectile") %>
+
+<main>
+  <%= render "projects/webhooks/header", project: @project %>
+
+  <div class="workspace" data-layout="column" data-gapped="md">
+    <header class="page-header">
+      <%= link_to project_webhooks_path(@project), data: { intent: "tertiary", circled: true }, aria: { label: "Back to webhooks" } do %>
+        <%= icon "arrow-left" %>
+      <% end %>
+      <h1>Edit webhook</h1>
+    </header>
+
+    <%= render "form", project: @project, webhook: @webhook %>
+
+    <%= button_to "Revoke",
+          project_webhook_path(@project, @webhook),
+          method: :delete,
+          form: { data: { turbo_confirm: "Revoke #{@webhook.name}? External apps using it will stop working." } },
+          data: { intent: "danger", size: "sm" } %>
+  </div>
+</main>

@@ -4,7 +4,7 @@ class WebhookIntakesControllerTest < ActionDispatch::IntegrationTest
   setup do
     @user = users(:one)
     @project = @user.projects.create!(name: "Webhook project")
-    @webhook = @user.webhooks.create!(project: @project, name: "External")
+    @webhook = @project.webhooks.create!(name: "External")
   end
 
   test "creates a task or note without a session" do
@@ -20,8 +20,14 @@ class WebhookIntakesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "rejects unknown or revoked codes" do
+  test "rejects unknown, paused, or revoked codes" do
     code = @webhook.code
+    @webhook.update!(active: false)
+    assert_no_difference -> { Record.count } do
+      post webhook_intake_path(code), params: { type: "task", body: "Hello" }, as: :json
+    end
+    assert_response :not_found
+
     @webhook.destroy!
     assert_no_difference -> { Record.count } do
       post webhook_intake_path(code), params: { type: "task", body: "Hello" }, as: :json
@@ -38,18 +44,12 @@ class WebhookIntakesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "checks current membership and ignores supplied ownership" do
-    contributor = users(:two)
-    membership = @project.project_memberships.create!(user: contributor, role: :contributor)
-    webhook = contributor.webhooks.create!(project: @project, name: "External")
-    post webhook_intake_path(webhook.code), params: { type: "task", body: "Hello", user_id: @user.id, project_id: 0 }, as: :json
+  test "ignores supplied ownership parameters" do
+    other = users(:two)
+    post webhook_intake_path(@webhook.code), params: { type: "task", body: "Hello", user_id: other.id, project_id: 0 }, as: :json
     assert_response :created
-    assert_equal contributor, @project.records.find(response.parsed_body.fetch("id")).user
-
-    membership.update!(role: :follower)
-    assert_no_difference -> { Record.count } do
-      post webhook_intake_path(webhook.code), params: { type: "task", body: "Hello" }, as: :json
-    end
-    assert_response :forbidden
+    record = @project.records.find(response.parsed_body.fetch("id"))
+    assert_equal @project, record.project
+    assert_equal @user, record.user
   end
 end
