@@ -33,16 +33,14 @@ class NotesTest < ActionDispatch::SystemTestCase
     page.execute_script("window.__notesPageMarker = 'same-document'")
     find("a.note-card", text: "Sprint notes").click
 
-    assert_selector "#workspace_dialog.workspace-dialog.workspace-side-dialog[data-open][data-dialog-position='right']"
+    assert_selector ".dialog-section[data-open][data-dialog-position='bottom'][aria-label='Note']"
     assert_equal "same-document", page.evaluate_script("window.__notesPageMarker")
-    desktop_note_rect = page.evaluate_script("document.querySelector('#workspace_dialog').getBoundingClientRect().toJSON()")
-    assert_operator desktop_note_rect["right"], :>, page.evaluate_script("window.innerWidth") - 40
 
     page.execute_script(<<~JS)
       document.addEventListener('auto-save:saved', ({ target }) => target.dataset.saved = 'true')
     JS
 
-    within "#workspace_dialog article.note-detail" do
+    within ".dialog-section[data-open] article.note-detail" do
       assert_no_selector "[data-surface='linen']"
       assert_no_link "Edit note"
       assert_no_selector "a.record-detail-link"
@@ -52,22 +50,22 @@ class NotesTest < ActionDispatch::SystemTestCase
       assert_selector "form#note-form[data-saved='true']", wait: 5
     end
     page.send_keys(:escape)
-    assert_no_selector "#workspace_dialog[data-open]"
-    assert_no_selector "#workspace_dialog"
+    assert_no_selector ".dialog-section[data-open]"
+    assert_no_selector ".dialog-section"
 
     within "#record_#{note_record.id}" do
       find("a.record-discussion[aria-label='Discussion']").click
     end
 
-    within "#workspace_dialog.workspace-side-dialog[data-open] article.discussion-detail" do
+    within ".dialog-section[data-open][data-dialog-position='bottom'] article.discussion-detail" do
       assert_no_selector ".discussion-detail-header a"
       assert_selector "h2.utility-line-clamped", text: "Sprint notes"
       find("form.message-composer .lexxy-editor__content").send_keys("Looks good", :enter)
       assert_selector "#messages .message-body", text: "Looks good"
     end
     page.send_keys(:escape)
-    assert_no_selector "#workspace_dialog[data-open]"
-    assert_no_selector "#workspace_dialog"
+    assert_no_selector ".dialog-section[data-open]"
+    assert_no_selector ".dialog-section"
     assert_equal "same-document", page.evaluate_script("window.__notesPageMarker")
     assert_includes note_record.note.reload.body.to_plain_text, "updated"
 
@@ -81,13 +79,13 @@ class NotesTest < ActionDispatch::SystemTestCase
     page.execute_script("window.__mobileNotesMarker = 'same-document'")
     find("a.note-card", text: "Sprint notes").click
 
-    assert_selector "#workspace_dialog.workspace-dialog[data-open][data-dialog-position='bottom'] article.note-detail form#note-form"
+    assert_selector ".dialog-section[data-open][data-dialog-position='bottom'][data-dialog-half-snap='true'] article.note-detail form#note-form"
     assert_equal "same-document", page.evaluate_script("window.__mobileNotesMarker")
     sleep 0.35
     mobile_metrics = page.evaluate_script(<<~JS)
       (() => {
         const area = document.getElementById("dialog_area")
-        const dialog = document.querySelector("#workspace_dialog")
+        const dialog = document.querySelector(".dialog-section[data-open]")
         const body = dialog.querySelector(".dialog-body")
         const rect = dialog.getBoundingClientRect()
         const bodyStyle = getComputedStyle(body)
@@ -109,8 +107,8 @@ class NotesTest < ActionDispatch::SystemTestCase
     assert_in_delta mobile_metrics["viewportHeight"] * 0.9, mobile_metrics["height"], 10
 
     page.send_keys(:escape)
-    assert_no_selector "#workspace_dialog[data-open]"
-    assert_no_selector "#workspace_dialog"
+    assert_no_selector ".dialog-section[data-open]"
+    assert_no_selector ".dialog-section"
   ensure
     page.current_window.resize_to(1440, 900)
   end

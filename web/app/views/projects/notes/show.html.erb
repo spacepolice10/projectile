@@ -1,6 +1,6 @@
 <% content_for(:title, "#{@note.name} · #{@project.name} · Projectile") %>
 <% editable = current_project_membership.allowed_update_record?(@record) %>
-<% in_dialog = turbo_frame_request_id == "workspace_dialog_frame" %>
+<% in_dialog = turbo_frame_request_id == "dialog_frame" %>
 
 <% note_detail = capture do %>
   <div class="note-project-control">
@@ -59,7 +59,7 @@
 <% end %>
 
 <% if in_dialog %>
-  <%= turbo_frame_tag "workspace_dialog_frame" do %>
+  <%= turbo_frame_tag "dialog_frame" do %>
     <article class="note-detail" data-layout="column" data-gapped="md">
       <%= note_detail %>
     </article>
@@ -75,7 +75,7 @@
 
     <div class="workspace">
       <article class="note-detail" data-layout="column" data-gapped="md">
-        <%= turbo_frame_tag "workspace_dialog_frame" do %>
+        <%= turbo_frame_tag "dialog_frame" do %>
           <div data-layout="column" data-gapped="md">
             <%= note_detail %>
           </div>

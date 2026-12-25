@@ -41,10 +41,6 @@
     display: none;
   }
 
-  .dialog-section.workspace-dialog {
-    --dialog-inline-size: 52rem;
-  }
-
   @media (width > 80rem) {
     :where(.workspace) {
       display: grid;
@@ -65,51 +61,6 @@
     :where(.workspace > .workspace-sidebar) {
       grid-column: 2;
       grid-row: 1;
-    }
-  }
-
-  .dialog-section:is(.workspace-dialog, .workspace-side-dialog) .workspace {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-v-2);
-    inline-size: 100%;
-
-    & > :not(.workspace-sidebar) {
-      inline-size: 100%;
-    }
-  }
-
-  :is(.workspace-dialog, .workspace-side-dialog) [data-list-empty] {
-    color: var(--color-invert-3);
-    text-shadow: none;
-  }
-
-  .workspace-dialog-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-h-half);
-    min-block-size: var(--control-height);
-
-    & > h2 {
-      margin: 0;
-      font-size: var(--font-size-lg);
-      font-weight: var(--font-weight-strong);
-      line-height: var(--line-height-heading);
-    }
-  }
-
-  .workspace-dialog-header-leading {
-    display: flex;
-    align-items: center;
-    gap: var(--space-h-half);
-    min-inline-size: 0;
-
-    & > h2 {
-      margin: 0;
-      font-size: var(--font-size-lg);
-      font-weight: var(--font-weight-strong);
-      line-height: var(--line-height-heading);
     }
   }
 

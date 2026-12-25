@@ -1,5 +1,5 @@
 <% recent_records = Search::Selection.in_menu(Current.user).filter_map(&:searchable) %>
-<template data-search-dialog-target="template">
+<template data-quick-search-target="template">
   <header class="search-dialog-header">
     <div class="search-dialog-titlebar">
       <h2 id="search_dialog_title">Search</h2>
@@ -9,13 +9,13 @@
         data-size="sm"
         data-circled="true"
         aria-label="Close"
-        data-action="search-dialog#close"
+        data-action="quick-search#close"
       >
         <%= icon "x" %>
       </button>
     </div>
 
-    <%= form_with url: search_path, method: :get, class: "search-dialog-form", data: { search_dialog_target: "form", action: "submit->search-dialog#preventSubmit" } do %>
+    <%= form_with url: search_path, method: :get, class: "search-dialog-form", data: { quick_search_target: "form", action: "submit->quick-search#preventSubmit" } do %>
       <div class="task-composer">
         <span class="task-composer-icon" aria-hidden="true"><%= icon "search" %></span>
         <input
@@ -28,8 +28,8 @@
           aria-label="Search"
           aria-autocomplete="list"
           aria-controls="search_dialog_results"
-          data-search-dialog-target="input"
-          data-action="input->search-dialog#search keydown->search-dialog#navigate"
+          data-quick-search-target="input"
+          data-action="input->quick-search#search keydown->quick-search#navigate"
         >
         <button
           type="button"
@@ -37,7 +37,7 @@
           data-size="sm"
           data-circled="false"
           aria-label="Clear search"
-          data-action="search-dialog#clear"
+          data-action="quick-search#clear"
         >
           <%= icon "backspace" %>
         </button>

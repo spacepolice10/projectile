@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
-import { closeAllDialogs, defaultDialogArea, hasOpenDialog, isMobileViewport, openDialog } from "dialog"
+import { hasOpenDialog, openDialog } from "dialog"
 import { debounce } from "helpers/debounce"
 import { navigateCombobox } from "helpers/combobox"
 
@@ -63,22 +63,16 @@ export default class extends Controller {
   open(initialQuery = null) {
     if (!this.hasTemplateTarget) return
 
-    const sidebarArea = document.querySelector("[data-dialog-area='sidebar']")
-    if (sidebarArea) closeAllDialogs(sidebarArea, { instant: true })
-
     if (!this.sheet?.isOpen()) {
       const fragment = this.templateTarget.content.cloneNode(true)
       const header = fragment.querySelector(".search-dialog-header")
       const results = fragment.querySelector("#search_dialog_results")
 
-      const mobile = isMobileViewport()
-      const snaps = mobile ? null : [ 0.75 ]
-      const initial = mobile ? null : 0.75
-
-      this.sheet = openDialog(defaultDialogArea(), results, snaps, initial, {
+      this.sheet = openDialog(results, {
         id: "search_dialog",
         className: "search-dialog",
         position: "bottom",
+        halfSnap: false,
         header,
         labelledBy: "search_dialog_title",
         autoFocus: false,

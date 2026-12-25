@@ -6,10 +6,8 @@
 <%= turbo_stream_from @project, "tasks" %>
 
 <% active_param = @active_list.is_a?(List) ? @active_list.id : @active_list %>
-<main data-controller="workspace-sidebar"
-      data-workspace-sidebar-src-value="<%= project_task_lists_path(@project, active: active_param) %>"
-      data-action="turbo:before-cache@document->workspace-sidebar#close">
-  <%= render "projects/tasks/header", project: @project %>
+<main>
+  <%= render "projects/tasks/header", project: @project, active_param: active_param %>
 
   <div class="workspace">
     <%= render "projects/tasks/pane",

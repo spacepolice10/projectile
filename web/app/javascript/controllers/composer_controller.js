@@ -1,5 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
-import { closeAllDialogs, defaultDialogArea, isMobileViewport, openDialog } from "dialog"
+import { closeAllDialogs, openDialog } from "dialog"
 
 export default class extends Controller {
   static targets = [ "template" ]
@@ -32,12 +32,7 @@ export default class extends Controller {
     const template = this.templateTargets.find((el) => el.dataset.composerKind === kind)
     if (!template) return false
 
-    const sidebarArea = document.querySelector("[data-dialog-area='sidebar']")
-    if (sidebarArea) closeAllDialogs(sidebarArea, { instant: true })
-
-    if (this.sheet?.isOpen()) {
-      this.sheet.close({ instant: true })
-    }
+    closeAllDialogs({ instant: true })
 
     const frame = document.createElement("turbo-frame")
     frame.id = "composer_dialog_frame"
@@ -60,15 +55,10 @@ export default class extends Controller {
       }
     }
 
-    const mobile = isMobileViewport()
-    const desktopRatio = kind === "note" ? 0.75 : 0.45
-    const snaps = mobile ? null : [ desktopRatio ]
-    const initial = mobile ? null : desktopRatio
-
-    this.sheet = openDialog(defaultDialogArea(), frame, snaps, initial, {
+    this.sheet = openDialog(frame, {
       id: "composer_dialog",
-      className: "composer-dialog",
       position: "bottom",
+      halfSnap: kind !== "note",
       label: "Composer",
       dataset: { composerKind: kind },
       autoFocus: false,

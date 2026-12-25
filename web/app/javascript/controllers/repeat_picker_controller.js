@@ -1,5 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
-import { defaultDialogArea, isMobileViewport, openDialog } from "dialog"
+import { openDialog } from "dialog"
 import { repeatSuggestions } from "helpers/repeat_rules"
 import { navigateCombobox } from "helpers/combobox"
 
@@ -51,18 +51,15 @@ export default class extends Controller {
     textfield.addEventListener("input", search)
     form.addEventListener("turbo:submit-end", () => this.close())
 
-    const mobile = isMobileViewport()
-    const snaps = mobile ? null : [ 0.5 ]
-    const initial = mobile ? null : 0.5
-
     if (this.hasTriggerTarget) {
       this.triggerTarget.setAttribute("aria-expanded", "true")
     }
 
-    this.sheet = openDialog(defaultDialogArea(), form, snaps, initial, {
+    this.sheet = openDialog(form, {
       id: this.dialogIdValue || undefined,
       className: "picker-dialog repeat-picker-dialog",
       position: "bottom",
+      halfSnap: true,
       label: "Repeat",
       restoreFocus: this.hasTriggerTarget ? this.triggerTarget : undefined,
       autoFocus: false,

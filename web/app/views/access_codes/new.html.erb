@@ -1,8 +1,8 @@
 <% content_for(:title, "Create an access code · Projectile") %>
-<% in_dialog = turbo_frame_request_id == "workspace_dialog_frame" %>
+<% in_dialog = turbo_frame_request_id == "dialog_frame" %>
 
 <% form_markup = capture do %>
-  <%= form_with model: @access_code, data: { container_size: ("sm" unless in_dialog), layout: "column", gapped: "md", surface: "linen", turbo_frame: ("workspace_dialog_frame" if in_dialog) } do |form| %>
+  <%= form_with model: @access_code, data: { container_size: ("sm" unless in_dialog), layout: "column", gapped: "md", surface: "linen", turbo_frame: ("dialog_frame" if in_dialog) } do |form| %>
     <% if @access_code.errors.any? %>
       <ul role="alert">
         <% @access_code.errors.full_messages.each do |error| %>
@@ -21,11 +21,11 @@
 <% end %>
 
 <% if in_dialog %>
-  <%= turbo_frame_tag "workspace_dialog_frame" do %>
+  <%= turbo_frame_tag "dialog_frame" do %>
     <article data-layout="column" data-gapped="md">
-      <header class="workspace-dialog-header">
-        <div class="workspace-dialog-header-leading">
-          <%= link_to access_codes_path, data: { intent: "tertiary", size: "sm", circled: true, turbo_frame: "workspace_dialog_frame" }, aria: { label: "Back to access codes" } do %>
+      <header class="dialog-header-bar">
+        <div class="dialog-header-leading">
+          <%= link_to access_codes_path, data: { intent: "tertiary", size: "sm", circled: true, turbo_frame: "dialog_frame" }, aria: { label: "Back to access codes" } do %>
             <%= icon "arrow-left" %>
           <% end %>
           <h2>Create an access code</h2>

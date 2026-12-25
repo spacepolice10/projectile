@@ -26,10 +26,8 @@ class ComposerDialogTest < ActionDispatch::SystemTestCase
     visit project_path(workspace)
     page.execute_script("performance.clearResourceTimings()")
 
-    within ".project-sidebar" do
-      find("button[aria-label='Open']").click
-      click_link "New task"
-    end
+    within(".project-sidebar") { find("button[aria-label='Open']").click }
+    within("#tabbar_dialog") { click_link "New task" }
 
     assert_selector "#composer_dialog[data-open][data-composer-kind='task']"
     assert_equal personal.id.to_s, find("#composer_task_project_id", visible: :all).value
@@ -71,10 +69,8 @@ class ComposerDialogTest < ActionDispatch::SystemTestCase
     assert_equal "Preloaded task", created_task.body.to_plain_text
     assert_equal Date.new(2027, 2, 18), created_task.deadline
 
-    within ".project-sidebar" do
-      find("button[aria-label='Open']").click
-      click_link "New note"
-    end
+    within(".project-sidebar") { find("button[aria-label='Open']").click }
+    within("#tabbar_dialog") { click_link "New note" }
 
     assert_selector "#composer_dialog[data-open][data-composer-kind='note']"
     assert_equal personal.id.to_s, find("#composer_note_project_id", visible: :all).value
@@ -87,10 +83,8 @@ class ComposerDialogTest < ActionDispatch::SystemTestCase
     page.send_keys :escape
     assert_no_selector "#composer_dialog[data-open]"
 
-    within ".project-sidebar" do
-      find("button[aria-label='Open']").click
-      click_link "New note"
-    end
+    within(".project-sidebar") { find("button[aria-label='Open']").click }
+    within("#tabbar_dialog") { click_link "New note" }
 
     assert_selector "#composer_dialog[data-open][data-composer-kind='note']"
     assert_equal "", find("#composer_dialog .note-editor .lexxy-editor__content").text.strip

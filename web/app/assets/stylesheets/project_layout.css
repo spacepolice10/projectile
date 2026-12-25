@@ -295,7 +295,7 @@
         box-shadow: none;
         pointer-events: none;
 
-        &>:not(.tabbar, .dialog-area) {
+        &>:not(.tabbar) {
           display: none;
         }
       }

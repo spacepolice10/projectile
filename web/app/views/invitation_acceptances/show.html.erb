@@ -1,4 +1,4 @@
-<% in_dialog = turbo_frame_request_id == "workspace_dialog_frame" %>
+<% in_dialog = turbo_frame_request_id == "dialog_frame" %>
 
 <% invitation_body = capture do %>
   <section data-container-size="<%= "sm" unless in_dialog %>" data-layout="column" data-gapped="md" data-surface="linen">
@@ -15,9 +15,9 @@
 <% end %>
 
 <% if in_dialog %>
-  <%= turbo_frame_tag "workspace_dialog_frame" do %>
+  <%= turbo_frame_tag "dialog_frame" do %>
     <article data-layout="column" data-gapped="md">
-      <header class="workspace-dialog-header">
+      <header class="dialog-header-bar">
         <h2><%= @invitation.project.name %></h2>
       </header>
 

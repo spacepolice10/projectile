@@ -1,5 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
-import { defaultDialogArea, isMobileViewport, openDialog } from "dialog"
+import { openDialog } from "dialog"
 import { navigateCombobox } from "helpers/combobox"
 
 export default class extends Controller {
@@ -76,18 +76,15 @@ export default class extends Controller {
       container.addEventListener("turbo:submit-end", () => this.close())
     }
 
-    const mobile = isMobileViewport()
-    const snaps = mobile ? null : [ 0.5 ]
-    const initial = mobile ? null : 0.5
-
     if (this.hasTriggerTarget) {
       this.triggerTarget.setAttribute("aria-expanded", "true")
     }
 
-    this.sheet = openDialog(defaultDialogArea(), container, snaps, initial, {
+    this.sheet = openDialog(container, {
       id: this.dialogIdValue || undefined,
       className: "picker-dialog project-picker-dialog",
       position: "bottom",
+      halfSnap: true,
       label: this.labelValue,
       restoreFocus: this.hasTriggerTarget ? this.triggerTarget : undefined,
       autoFocus: false,

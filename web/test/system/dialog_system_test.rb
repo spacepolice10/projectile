@@ -16,10 +16,10 @@ class DialogSystemTest < ActionDispatch::SystemTestCase
   driven_by :selenium, using: :headless_chrome, screen_size: [ 1200, 900 ]
 
   teardown do
-    page.current_window.resize_to(1200, 900)
+    page.current_window.resize_to(1440, 900)
   end
 
-  test "area-scoped dialogs support scroll snap, scroll-driven stacking with --stacking, side sheets, mobile half-open, and independent areas" do
+  test "unified dialogs support half_snap, position side/bottom, and --stacking" do
     owner = users(:one)
     member = users(:two)
     project = owner.projects.create!(name: "Workspace")
@@ -36,7 +36,9 @@ class DialogSystemTest < ActionDispatch::SystemTestCase
     within ".project-sidebar" do
       find("button[aria-label='Open']").click
     end
-    assert_selector "#tabbar_dialog[data-open]"
+    assert_selector "#tabbar_dialog[data-open][data-dialog-position='bottom'][data-dialog-half-snap='true']"
+    page.send_keys(:escape)
+    assert_no_selector "#tabbar_dialog"
 
     state = page.evaluate_script(<<~JS)
       (() => {
@@ -47,20 +49,25 @@ class DialogSystemTest < ActionDispatch::SystemTestCase
           return el
         }
 
-        const first = window.openDialog(area, makeContent("Sheet 1", 30), [0.45, 0.9], 0.45, {
+        const first = window.openDialog(makeContent("Sheet 1", 30), {
           id: "sheet_one",
           label: "Sheet 1",
+          position: "bottom",
+          half_snap: "true",
           instant: true,
         })
-        const second = window.openDialog(area, makeContent("Sheet 2", 8), [0.5, 0.9], 0.5, {
+        const second = window.openDialog(makeContent("Sheet 2", 8), {
           id: "sheet_two",
           label: "Sheet 2",
+          position: "bottom",
+          half_snap: "false",
           stacking: 1.25,
           instant: true,
         })
-        const third = window.openDialog(area, makeContent("Sheet 3", 4), [0.5, 0.9], 0.9, {
+        const third = window.openDialog(makeContent("Sheet 3", 4), {
           id: "sheet_three",
           label: "Sheet 3",
+          position: "side",
           instant: true,
         })
         window.__testSheets = [first, second, third]
@@ -68,6 +75,7 @@ class DialogSystemTest < ActionDispatch::SystemTestCase
         const areaStyle = getComputedStyle(area)
         const firstSection = first.section
         const secondSection = second.section
+        const thirdRect = third.section.getBoundingClientRect()
         const firstBody = first.body
         const firstSectionStyle = getComputedStyle(firstSection)
         return {
@@ -79,11 +87,16 @@ class DialogSystemTest < ActionDispatch::SystemTestCase
           firstStackTimeline: firstSection.style.animationTimeline,
           firstStackComposition: firstSection.style.animationComposition,
           firstHasDescendants: firstSection.dataset.hasDescendants,
-          secondStacking: secondSection.style.getPropertyValue("--stacking").trim(),
-          secondStackAnimation: secondSection.style.animationName,
           firstSnapCount: first.tracker.querySelectorAll(".dialog-snap").length,
           firstScrollTop: first.scroller.scrollTop,
           firstHeight: firstSection.getBoundingClientRect().height,
+          secondStacking: secondSection.style.getPropertyValue("--stacking").trim(),
+          secondStackAnimation: secondSection.style.animationName,
+          secondSnapCount: second.tracker.querySelectorAll(".dialog-snap").length,
+          secondScrollTop: second.scroller.scrollTop,
+          thirdPosition: third.position,
+          thirdRight: thirdRect.right,
+          viewportWidth: window.innerWidth,
           viewportHeight: window.innerHeight,
           bodyMaskImage: getComputedStyle(firstBody).maskImage,
           bodyScrollable: firstBody.scrollHeight > firstBody.clientHeight,
@@ -99,23 +112,21 @@ class DialogSystemTest < ActionDispatch::SystemTestCase
     assert_equal 2, state["firstStackTimeline"].split(",").length
     assert_equal "accumulate", state["firstStackComposition"]
     assert_equal "true", state["firstHasDescendants"]
+    assert_equal 3, state["firstSnapCount"]
+    assert_in_delta state["viewportHeight"] * 0.5, state["firstScrollTop"], 6
+    assert_in_delta state["viewportHeight"] * 0.9, state["firstHeight"], 6
     assert_equal "1.25", state["secondStacking"]
     assert_equal "dialog-stack", state["secondStackAnimation"]
-    assert_equal 3, state["firstSnapCount"]
-    assert_in_delta state["viewportHeight"] * 0.45, state["firstScrollTop"], 6
-    assert_in_delta state["viewportHeight"] * 0.9, state["firstHeight"], 6
+    assert_equal 2, state["secondSnapCount"]
+    assert_in_delta state["viewportHeight"] * 0.9, state["secondScrollTop"], 6
+    assert_equal "side", state["thirdPosition"]
+    assert_in_delta state["viewportWidth"], state["thirdRight"], 4
     assert_includes state["bodyMaskImage"], "linear-gradient"
     assert state["bodyScrollable"]
 
-    sidebar_scope = page.evaluate_script("document.querySelector('[data-dialog-area=\"sidebar\"]').style.timelineScope")
-    viewport_scope = page.evaluate_script("document.getElementById('dialog_area').style.timelineScope")
-    assert_equal 1, sidebar_scope.split(",").length
-    assert_equal 3, viewport_scope.split(",").length
-    refute_includes viewport_scope, sidebar_scope
-
     page.execute_script(<<~JS)
       const [,, third] = window.__testSheets
-      third.scroller.scrollTo({ top: 0, behavior: "smooth" })
+      third.scroller.scrollTo({ left: 0, behavior: "smooth" })
     JS
     assert_no_selector "#sheet_three"
     assert_equal 2, page.evaluate_script("document.getElementById('dialog_area').style.timelineScope.split(',').length")
@@ -129,69 +140,60 @@ class DialogSystemTest < ActionDispatch::SystemTestCase
     assert_no_selector "#sheet_one"
     assert_equal "", page.evaluate_script("document.getElementById('dialog_area').style.timelineScope")
 
-    page.send_keys(:escape)
-    assert_no_selector "#tabbar_dialog"
-
     within ".project-sidebar" do
       find("a[aria-label='Incoming']").click
     end
-    assert_selector "#tray_dialog[data-open] #incoming li", count: 1
+    assert_selector ".dialog-section[data-open][aria-label='Incoming'] #incoming li", count: 1
 
-    within "#tray_dialog" do
+    within ".dialog-section[data-open][aria-label='Incoming']" do
       click_link "Coordinate launch"
     end
-    assert_selector "#workspace_dialog.workspace-side-dialog[data-open][data-dialog-position='right'] article.discussion-detail"
-    assert_selector "#tray_dialog[data-open][data-has-descendants='true']"
+    assert_selector ".dialog-section[data-open][data-dialog-position='bottom'][aria-label='Discussion'] article.discussion-detail"
+    assert_selector ".dialog-section[data-open][aria-label='Incoming'][data-has-descendants='true']"
 
     page.send_keys(:escape)
-    assert_no_selector "#workspace_dialog"
-    assert_selector "#tray_dialog[data-open]"
+    assert_no_selector ".dialog-section[aria-label='Discussion']"
+    assert_selector ".dialog-section[data-open][aria-label='Incoming']"
 
     page.send_keys(:escape)
-    assert_no_selector "#tray_dialog"
-
-    left_pos = page.evaluate_script(<<~JS)
-      (() => {
-        const area = document.getElementById("dialog_area")
-        const sheet = window.openDialog(area, "<p>Left drawer</p>", null, null, {
-          id: "left_sheet",
-          position: "left",
-          maxSize: "20rem",
-          instant: true,
-        })
-        const rect = sheet.section.getBoundingClientRect()
-        return { position: sheet.position, left: rect.left, width: rect.width }
-      })()
-    JS
-    assert_equal "left", left_pos["position"]
-    assert_in_delta 0, left_pos["left"], 2
-    assert_in_delta 320, left_pos["width"], 4
-    page.send_keys(:escape)
-    assert_no_selector "#left_sheet"
+    assert_no_selector ".dialog-section[aria-label='Incoming']"
 
     page.current_window.resize_to(390, 844)
-    mobile_side = page.evaluate_script(<<~JS)
+    mobile_sheets = page.evaluate_script(<<~JS)
       (() => {
-        const area = document.getElementById("dialog_area")
-        const sheet = window.openDialog(area, "<p>Mobile converted side sheet</p>", null, null, {
-          id: "mobile_sheet",
-          position: "right",
+        const half = window.openDialog("<p>Half snap</p>", {
+          id: "mobile_half",
+          position: "side",
+          half_snap: "true",
           instant: true,
         })
-        const rect = sheet.section.getBoundingClientRect()
+        const halfRect = half.section.getBoundingClientRect()
+        half.close({ instant: true })
+
+        const full = window.openDialog("<p>Full screen</p>", {
+          id: "mobile_full",
+          position: "bottom",
+          half_snap: "false",
+          instant: true,
+        })
+        const fullRect = full.section.getBoundingClientRect()
+        full.close({ instant: true })
+
         return {
-          position: sheet.position,
-          top: rect.top,
-          height: rect.height,
+          halfPosition: half.position,
+          halfTop: halfRect.top,
+          halfHeight: halfRect.height,
+          fullTop: fullRect.top,
+          fullHeight: fullRect.height,
           viewportHeight: window.innerHeight,
         }
       })()
     JS
-    assert_equal "bottom", mobile_side["position"]
-    assert_in_delta mobile_side["viewportHeight"] * 0.5, mobile_side["top"], 20
-    assert_in_delta mobile_side["viewportHeight"] * 0.9, mobile_side["height"], 10
-    page.send_keys(:escape)
-    assert_no_selector "#mobile_sheet"
+    assert_equal "bottom", mobile_sheets["halfPosition"]
+    assert_in_delta mobile_sheets["viewportHeight"] * 0.5, mobile_sheets["halfTop"], 20
+    assert_in_delta mobile_sheets["viewportHeight"] * 0.9, mobile_sheets["halfHeight"], 10
+    assert_in_delta 0, mobile_sheets["fullTop"], 4
+    assert_in_delta mobile_sheets["viewportHeight"], mobile_sheets["fullHeight"], 4
   ensure
     page.current_window.resize_to(1200, 900)
   end

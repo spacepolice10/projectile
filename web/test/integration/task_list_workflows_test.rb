@@ -65,15 +65,14 @@ class TaskListWorkflowsTest < ActionDispatch::IntegrationTest
     mobile_headers = { "User-Agent" => "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile/15E148" }
     get project_tasks_path(project), headers: mobile_headers
     assert_response :success
-    assert_select "header.page-header button[aria-label='Task lists'][aria-controls='workspace_sidebar_dialog']"
-    assert_select "turbo-frame#task_list_sidebar button.workspace-sidebar-trigger", text: "Task lists"
-    assert_select "main[data-controller='workspace-sidebar'][data-workspace-sidebar-src-value=?]", project_task_lists_path(project, active: "inbox")
+    assert_select "header.page-header button[aria-label='Task lists'][aria-controls='task_lists_dialog'][data-dialog='true'][data-dialog-position='bottom']"
+    assert_select "turbo-frame#task_list_sidebar button.workspace-sidebar-trigger[data-dialog='true'][data-dialog-src=?]", project_task_lists_path(project, active: "inbox"), text: "Task lists"
     assert_select "#dialog_area.dialog-area"
     assert_select "turbo-frame#task_pane ##{dom_id(project, :inbox_tasks)} li", text: /Plan release/, count: 1
 
-    get project_task_lists_path(project, active: "inbox"), headers: { "Turbo-Frame" => "workspace_sidebar_dialog_frame" }
+    get project_task_lists_path(project, active: "inbox"), headers: { "Turbo-Frame" => "dialog_frame" }
     assert_response :success
-    assert_select "turbo-frame#workspace_sidebar_dialog_frame" do
+    assert_select "turbo-frame#dialog_frame" do
       assert_select "#task_list_inbox a[aria-current='page']"
       assert_select "##{dom_id(launch)} a", text: /Launch Day/
     end

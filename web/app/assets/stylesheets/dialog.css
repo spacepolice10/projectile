@@ -58,22 +58,11 @@
   }
 
   .dialog-area {
-    position: relative;
-    overflow: hidden;
-    container-type: size;
-  }
-
-  .dialog-area--viewport {
     position: fixed;
     inset: 0;
     z-index: var(--z-composer-dialog);
-    pointer-events: none;
-  }
-
-  .dialog-area--contained {
-    position: absolute;
-    inset: 0;
-    z-index: var(--z-dialog);
+    overflow: hidden;
+    container-type: size;
     pointer-events: none;
   }
 
@@ -86,15 +75,6 @@
     animation-timing-function: linear;
     animation-fill-mode: both;
     animation-range: entry;
-
-    &[data-dialog-position="left"] {
-      animation-range: exit;
-      animation-direction: reverse;
-    }
-
-    &[data-dialog-nonmodal="true"] {
-      background-color: transparent;
-    }
   }
 
   .dialog-scroller {
@@ -127,13 +107,15 @@
     pointer-events: none;
   }
 
-  .dialog-scroller:is([data-dialog-position="right"], [data-dialog-position="left"]) {
+  .dialog-scroller[data-dialog-position="side"] {
+    --dialog-width: min(calc(100cqw - var(--space-h)), 36rem);
+
     overflow-x: auto;
     overflow-y: hidden;
     scroll-snap-type: x mandatory;
 
     & > .dialog-tracker {
-      inline-size: calc(100cqw + var(--max, min(36rem, 90cqw)));
+      inline-size: calc(100cqw + var(--dialog-width));
       block-size: 100cqh;
     }
 
@@ -155,7 +137,7 @@
     position: absolute;
     inset-block-start: 100cqh;
     inset-inline: 0;
-    inline-size: min(100cqw, var(--dialog-inline-size, 100cqw));
+    inline-size: min(100cqw, var(--dialog-inline-size, 44rem));
     block-size: var(--max, 90cqh);
     margin-inline: auto;
     display: flex;
@@ -170,38 +152,38 @@
     &:focus {
       outline: none;
     }
+
+    & .workspace {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-v-2);
+      inline-size: 100%;
+
+      & > :not(.workspace-sidebar) {
+        inline-size: 100%;
+      }
+    }
+
+    & [data-list-empty] {
+      color: var(--color-invert-3);
+      text-shadow: none;
+    }
   }
 
-  .dialog-scroller[data-dialog-position="right"] > .dialog-section {
+  .dialog-scroller[data-dialog-position="side"] > .dialog-section {
     --_dialog-stack-x: -1rem;
     --_dialog-stack-y: 0px;
 
     inset-block: 0;
     inset-inline-start: 100cqw;
     inset-inline-end: auto;
-    inline-size: var(--max, min(36rem, 90cqw));
+    inline-size: var(--dialog-width);
     block-size: 100cqh;
     margin-inline: 0;
     border-block: 0;
     border-inline-end: 0;
     border-radius: var(--card-radius) 0 0 var(--card-radius);
     transform-origin: left center;
-  }
-
-  .dialog-scroller[data-dialog-position="left"] > .dialog-section {
-    --_dialog-stack-x: 1rem;
-    --_dialog-stack-y: 0px;
-
-    inset-block: 0;
-    inset-inline-start: 0;
-    inset-inline-end: auto;
-    inline-size: var(--max, min(24rem, 90cqw));
-    block-size: 100cqh;
-    margin-inline: 0;
-    border-block: 0;
-    border-inline-start: 0;
-    border-radius: 0 var(--card-radius) var(--card-radius) 0;
-    transform-origin: right center;
   }
 
   .dialog-handle {
@@ -222,6 +204,35 @@
 
   .dialog-header {
     flex: none;
+  }
+
+  .dialog-header-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-h-half);
+    min-block-size: var(--control-height);
+
+    & > h2 {
+      margin: 0;
+      font-size: var(--font-size-lg);
+      font-weight: var(--font-weight-strong);
+      line-height: var(--line-height-heading);
+    }
+  }
+
+  .dialog-header-leading {
+    display: flex;
+    align-items: center;
+    gap: var(--space-h-half);
+    min-inline-size: 0;
+
+    & > h2 {
+      margin: 0;
+      font-size: var(--font-size-lg);
+      font-weight: var(--font-weight-strong);
+      line-height: var(--line-height-heading);
+    }
   }
 
   .dialog-body {
@@ -252,49 +263,6 @@
     & > turbo-frame {
       display: block;
     }
-  }
-
-  .dialog-section.tray-dialog {
-    --dialog-inline-size: 40rem;
-
-    & .workspace {
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-v-2);
-      inline-size: 100%;
-
-      & > :not(.workspace-sidebar) {
-        inline-size: 100%;
-      }
-    }
-
-    & [data-list-empty] {
-      color: var(--color-invert-3);
-      text-shadow: none;
-    }
-  }
-
-  .tray-dialog-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-h-half);
-    min-block-size: var(--control-height);
-
-    & > h2 {
-      margin: 0;
-      font-size: var(--font-size-lg);
-      font-weight: var(--font-weight-strong);
-      line-height: var(--line-height-heading);
-    }
-  }
-
-  .dialog-section.composer-dialog {
-    --dialog-inline-size: var(--container-sm);
-  }
-
-  .dialog-section.tabbar-dialog {
-    --dialog-inline-size: 100cqw;
   }
 
   .composer-dialog-body--task {
@@ -352,16 +320,16 @@
     .dialog-body {
       padding-inline: 1rem;
     }
-
-    .dialog-section.tabbar-dialog > .dialog-body {
-      padding-inline: var(--space-h-half);
-    }
   }
 
   @media (width <= 40rem) {
     .dialog-section {
       --dialog-inline-size: 100cqw;
       border-inline: 0;
+    }
+
+    .dialog-section[data-dialog-half-snap="false"] {
+      border-radius: 0;
     }
   }
 

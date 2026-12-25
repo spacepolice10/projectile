@@ -34,38 +34,31 @@
     <%= render "shared/toasts_host" %>
     <% if authenticated? %>
       <%
-        dialog_controllers = %w[ composer-dialog search-dialog ]
+        dialog_controllers = %w[ dialog composer quick-search ]
         dialog_actions = [
-          "keydown.shift+t@document->composer-dialog#openTask",
-          "keydown.shift+n@document->composer-dialog#openNote",
-          "turbo:before-cache@document->composer-dialog#close",
-          "turbo:submit-end->composer-dialog#handleSubmitEnd",
-          "click@document->search-dialog#intercept",
-          "keydown@window->search-dialog#typeToSearch",
-          "keydown.meta+k@document->search-dialog#openShortcut",
-          "keydown.ctrl+k@document->search-dialog#openShortcut",
-          "turbo:before-cache@document->search-dialog#close"
+          "click@document->dialog#intercept",
+          "turbo:before-cache@document->dialog#closeAll",
+          "keydown.shift+t@document->composer#openTask",
+          "keydown.shift+n@document->composer#openNote",
+          "turbo:before-cache@document->composer#close",
+          "turbo:submit-end->composer#handleSubmitEnd",
+          "click@document->quick-search#intercept",
+          "keydown@window->quick-search#typeToSearch",
+          "keydown.meta+k@document->quick-search#openShortcut",
+          "keydown.ctrl+k@document->quick-search#openShortcut",
+          "turbo:before-cache@document->quick-search#close"
         ]
-        if project_shell
-          dialog_controllers += %w[ workspace-dialog tray-dialog ]
-          dialog_actions += [
-            "click@document->workspace-dialog#intercept",
-            "turbo:before-cache@document->workspace-dialog#close",
-            "click@document->tray-dialog#intercept",
-            "turbo:before-cache@document->tray-dialog#close"
-          ]
-        end
       %>
       <div class="dialog-host"
            data-controller="<%= dialog_controllers.join(" ") %>"
-           data-search-dialog-path-value="<%= search_path %>"
+           data-quick-search-path-value="<%= search_path %>"
            data-action="<%= dialog_actions.join(" ") %>">
-        <div id="dialog_area" class="dialog-area dialog-area--viewport" data-dialog-area></div>
+        <div id="dialog_area" class="dialog-area" data-dialog-area></div>
         <%= render "shared/composer_dialog" %>
         <%= render "searches/dialog" %>
       </div>
     <% else %>
-      <div id="dialog_area" class="dialog-area dialog-area--viewport" data-dialog-area></div>
+      <div id="dialog_area" class="dialog-area" data-dialog-area></div>
     <% end %>
     <% if project_shell %>
       <% navigation_page = controller_path == "projects" && action_name.in?(%w[ index show ]) %>

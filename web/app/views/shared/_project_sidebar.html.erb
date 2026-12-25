@@ -1,6 +1,5 @@
 <% membership = current_project_membership if project %>
-<aside id="project_sidebar" class="project-sidebar card" aria-label="Project sidebar" data-controller="contained-dialog"
-       data-action="turbo:before-cache@document->contained-dialog#close">
+<aside id="project_sidebar" class="project-sidebar card" aria-label="Project sidebar">
   <header class="project-sidebar-heading">
     <%= link_to search_path,
           class: "project-sidebar-search",
@@ -45,7 +44,7 @@
           <% if project.personal? %>
             <% if membership.allowed_update_project? %>
               <%= link_to "Profile", edit_profile_path,
-                    data: { intent: "default", size: "sm", turbo_frame: "_top", turbo_prefetch: false, workspace_dialog: true, workspace_dialog_label: "Profile" },
+                    data: { intent: "default", size: "sm", turbo_frame: "_top", turbo_prefetch: false, dialog: true, dialog_position: "bottom", dialog_half_snap: "false", dialog_desktop_only: true, dialog_label: "Profile" },
                     aria: { current: ("page" if current_page?(edit_profile_path)) } %>
             <% end %>
           <% else %>

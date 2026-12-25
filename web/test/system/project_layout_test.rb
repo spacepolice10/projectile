@@ -32,26 +32,20 @@ class ProjectLayoutTest < ActionDispatch::SystemTestCase
     within ".project-sidebar" do
       assert_selector ".project-rail .project-sidebar-initials", text: "WO", style: { "width" => "48px", "height" => "48px" }
       find("button[aria-label='Open']").click
-      assert_selector "#tabbar_dialog[data-open]"
     end
-    assert_contained_dialog
-    assert_selector ".project-sidebar .dialog-backdrop", style: { "background-color" => "rgba(0, 0, 0, 0)" }
-    assert_equal "false", find("#tabbar_dialog")["aria-modal"]
+    assert_selector "#dialog_area #tabbar_dialog[data-open][aria-modal='true']"
     page.send_keys :escape
     assert_no_selector "#tabbar_dialog[data-open]"
     assert_selector ".tabbar button[aria-expanded='false']:focus"
 
     within ".project-sidebar" do
       find("button[aria-label='Open']").click
-      assert_selector "#tabbar_dialog[data-open]"
     end
-    find(".project-sidebar .dialog-tracker").click(x: 8, y: 8)
+    assert_selector "#dialog_area #tabbar_dialog[data-open]"
+    find("#dialog_area .dialog-tracker").click(x: 8, y: 8)
     assert_no_selector "#tabbar_dialog[data-open]"
 
     assert_no_selector ".project-content header.page-header"
-    within(".project-sidebar") { find("button[aria-label='Open']").click }
-    assert_selector "#tabbar_dialog[data-open]"
-    within(".project-content") { find(".post-composer .lexxy-editor__content").click }
     visit projects_path
     assert_current_path projects_path
     assert_no_selector "#tabbar_dialog[data-open]"
@@ -62,8 +56,7 @@ class ProjectLayoutTest < ActionDispatch::SystemTestCase
     assert_no_selector ".project-content"
     assert_selector ".project-navigation .project-sidebar-initials", text: "WO"
     within(".project-sidebar") { find("button[aria-label='Open']").click }
-    assert_selector "#tabbar_dialog[data-open]"
-    assert_contained_dialog
+    assert_selector "#dialog_area #tabbar_dialog[data-open]"
     page.send_keys :escape
     assert_no_selector "#tabbar_dialog[data-open]"
     within(".project-sidebar") { click_link "Notes" }
@@ -125,36 +118,4 @@ class ProjectLayoutTest < ActionDispatch::SystemTestCase
     assert_equal "workspace", page.evaluate_script("document.querySelector(\".project-rail a[aria-label='Workspace']\").morphProbe")
     assert_equal "harbor", page.evaluate_script("document.querySelector(\".project-rail a[aria-label='Harbor']\").morphProbe")
   end
-
-  private
-    def assert_contained_dialog
-      bounds = page.evaluate_script(<<~JS)
-        (() => {
-          const aside = document.querySelector(".project-sidebar").getBoundingClientRect()
-          const area = document.querySelector(".project-sidebar .dialog-area")
-          const areaRect = area.getBoundingClientRect()
-          const backdropRect = document.querySelector(".project-sidebar .dialog-backdrop").getBoundingClientRect()
-          const dialogRect = document.querySelector("#tabbar_dialog").getBoundingClientRect()
-          return {
-            aside: aside.toJSON(),
-            area: areaRect.toJSON(),
-            areaOverflow: getComputedStyle(area).overflow,
-            backdrop: backdropRect.toJSON(),
-            dialog: dialogRect.toJSON()
-          }
-        })()
-      JS
-      aside = bounds["aside"]
-      assert_equal "hidden", bounds["areaOverflow"]
-      [ bounds["area"], bounds["backdrop"] ].each do |overlay|
-        assert_operator overlay["left"], :>=, aside["left"] - 1
-        assert_operator overlay["right"], :<=, aside["right"] + 1
-        assert_operator overlay["top"], :>=, aside["top"] - 1
-        assert_operator overlay["bottom"], :<=, aside["bottom"] + 1
-      end
-      dialog = bounds["dialog"]
-      assert_operator dialog["left"], :>=, aside["left"] - 1
-      assert_operator dialog["right"], :<=, aside["right"] + 1
-      assert_operator dialog["top"], :>=, aside["top"] - 1
-    end
 end

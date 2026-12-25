@@ -68,17 +68,12 @@ class TasksTest < ActionDispatch::SystemTestCase
     assert_no_selector ".workspace-sidebar-content", visible: true
     assert_selector "button.workspace-sidebar-trigger", text: "Task lists", visible: true
     assert_operator page.evaluate_script("document.querySelector('#task_list_sidebar').getBoundingClientRect().width"), :<, 80
-    assert_no_selector "#workspace_sidebar_dialog[data-open]"
+    assert_no_selector "#task_lists_dialog[data-open]"
 
     click_button "Task lists"
 
-    within "#workspace_sidebar_dialog.workspace-side-dialog[data-open][data-dialog-position='right']" do
+    within "#task_lists_dialog[data-open][data-dialog-position='bottom']" do
       assert_selector "#task_list_inbox a[aria-current='page']"
-      sleep 0.35
-      rect = page.evaluate_script("document.querySelector('#workspace_sidebar_dialog').getBoundingClientRect().toJSON()")
-      viewport_width = page.evaluate_script("window.innerWidth")
-      assert_operator rect["width"], :<, 420
-      assert_operator rect["right"], :>, viewport_width - 40
       click_link "Launch"
     end
 
@@ -92,7 +87,7 @@ class TasksTest < ActionDispatch::SystemTestCase
     assert_operator header_trigger.rect.y, :<, 120
 
     header_trigger.click
-    within "#workspace_sidebar_dialog[data-open][data-dialog-position='bottom']" do
+    within "#task_lists_dialog[data-open][data-dialog-position='bottom']" do
       assert_selector "##{dom_id(launch)} a[aria-current='page']"
       click_link "Inbox"
     end
@@ -163,12 +158,9 @@ class TasksTest < ActionDispatch::SystemTestCase
       link.hover
       link.click
     end
-    assert_selector "#workspace_dialog.workspace-dialog.workspace-side-dialog[data-open][data-dialog-position='right']"
+    assert_selector ".dialog-section[data-open][data-dialog-position='bottom'][aria-label='Task']"
     assert_equal "same-document", page.evaluate_script("window.__tasksPageMarker")
-    sleep 0.35
-    desktop_task_rect = page.evaluate_script("document.querySelector('#workspace_dialog').getBoundingClientRect().toJSON()")
-    assert_operator desktop_task_rect["right"], :>, page.evaluate_script("window.innerWidth") - 40
-    within "#workspace_dialog article.task-detail" do
+    within ".dialog-section[data-open] article.task-detail" do
       assert_selector ".task-detail-title", text: "Call dentist"
       assert_no_selector "a.task-edit"
       find(".task-detail-title-link").click
@@ -190,7 +182,7 @@ class TasksTest < ActionDispatch::SystemTestCase
       document.addEventListener('auto-save:saved', ({ target }) => target.dataset.saved = 'true')
     JS
 
-    within "#workspace_dialog section[aria-label='Task details']" do
+    within ".dialog-section[data-open] section[aria-label='Task details']" do
       assert_selector ".auto-save-status small", text: "Not saved yet"
       find(".lexxy-editor__content").send_keys("Bring the insurance card")
       assert_selector "form.task-note-form[data-saved='true']", wait: 5
@@ -199,13 +191,13 @@ class TasksTest < ActionDispatch::SystemTestCase
     end
 
     assert_selector "#dialog_area .deadline-picker-dialog[data-open]"
-    assert_selector "#workspace_dialog[data-has-descendants='true']"
+    assert_selector ".dialog-section[aria-label='Task'][data-has-descendants='true']"
     within "#dialog_area .deadline-picker-dialog" do
       find("input[aria-label='Deadline']").send_keys("Feb 18 2027", :enter)
     end
     assert_no_selector "#dialog_area .deadline-picker-dialog[data-open]"
 
-    within "#workspace_dialog section[aria-label='Task details']" do
+    within ".dialog-section[data-open] section[aria-label='Task details']" do
       assert_selector ".deadline-picker:not(.repeat-picker) > button.picker-trigger time[datetime='2027-02-18']", text: "Thu, February 18, 2027"
       find(".repeat-picker > button.picker-trigger").click
     end
@@ -216,11 +208,11 @@ class TasksTest < ActionDispatch::SystemTestCase
     end
     assert_no_selector "#dialog_area .repeat-picker-dialog[data-open]"
 
-    within "#workspace_dialog section[aria-label='Task details']" do
+    within ".dialog-section[data-open] section[aria-label='Task details']" do
       assert_selector ".repeat-picker > button.picker-trigger", text: "Every 2 weeks on Thu"
     end
 
-    within "#workspace_dialog #subtasks" do
+    within ".dialog-section[data-open] #subtasks" do
       find_field("Add a subtask…").send_keys("Find the office number", :enter)
       assert_selector "button[aria-label='Complete Find the office number']"
       assert_field "Add a subtask…", with: ""
@@ -233,17 +225,17 @@ class TasksTest < ActionDispatch::SystemTestCase
       find("button[aria-label='Remove Check opening hours']").click
       assert_no_text "Check opening hours"
     end
-    within "#workspace_dialog article.task-detail" do
+    within ".dialog-section[data-open] article.task-detail" do
       assert_no_selector "a.record-discussion"
     end
     page.send_keys(:escape)
-    assert_no_selector "#workspace_dialog[data-open]"
-    assert_no_selector "#workspace_dialog"
+    assert_no_selector ".dialog-section[data-open]"
+    assert_no_selector ".dialog-section"
 
     within first_task do
       find("a.record-discussion[aria-label='Discussion']").click
     end
-    within "#workspace_dialog.workspace-side-dialog[data-open] article.discussion-detail" do
+    within ".dialog-section[data-open][data-dialog-position='bottom'] article.discussion-detail" do
       assert_no_selector ".discussion-detail-header a"
       assert_selector "h2.utility-line-clamped", text: "Call Dr. Dentist"
       assert_selector "#messages-empty", text: "No messages yet."
@@ -251,8 +243,8 @@ class TasksTest < ActionDispatch::SystemTestCase
       assert_selector "#messages .message-body", text: "Confirmed appointment"
     end
     page.send_keys(:escape)
-    assert_no_selector "#workspace_dialog[data-open]"
-    assert_no_selector "#workspace_dialog"
+    assert_no_selector ".dialog-section[data-open]"
+    assert_no_selector ".dialog-section"
     assert_equal "same-document", page.evaluate_script("window.__tasksPageMarker")
 
     dentist = project.records.tasks.order(:id).last
@@ -305,13 +297,13 @@ class TasksTest < ActionDispatch::SystemTestCase
     page.execute_script("window.__mobileTasksMarker = 'same-document'")
     find("#record_#{short_task.id} a.task-link").click
 
-    assert_selector "#workspace_dialog.workspace-dialog[data-open][data-dialog-position='bottom'] article.task-detail .task-detail-title", text: "Quick errand"
+    assert_selector ".dialog-section[data-open][data-dialog-position='bottom'][data-dialog-half-snap='true'] article.task-detail .task-detail-title", text: "Quick errand"
     assert_equal "same-document", page.evaluate_script("window.__mobileTasksMarker")
     sleep 0.35
     short_metrics = page.evaluate_script(<<~JS)
       (() => {
         const area = document.getElementById("dialog_area")
-        const dialog = document.querySelector("#workspace_dialog")
+        const dialog = document.querySelector(".dialog-section[data-open]")
         const body = dialog.querySelector(".dialog-body")
         const rect = dialog.getBoundingClientRect()
         const bodyStyle = getComputedStyle(body)
@@ -333,18 +325,18 @@ class TasksTest < ActionDispatch::SystemTestCase
     assert_equal "auto", short_metrics["overflowY"]
 
     page.send_keys(:escape)
-    assert_no_selector "#workspace_dialog[data-open]"
-    assert_no_selector "#workspace_dialog"
+    assert_no_selector ".dialog-section[data-open]"
+    assert_no_selector ".dialog-section"
 
     find("#record_#{long_task.id} a.task-link").click
-    assert_selector "#workspace_dialog.workspace-dialog[data-open][data-dialog-position='bottom'] article.task-detail .task-detail-title", text: "Big project"
+    assert_selector ".dialog-section[data-open][data-dialog-position='bottom'] article.task-detail .task-detail-title", text: "Big project"
     sleep 0.35
     page.execute_script(<<~JS)
-      const scroller = document.querySelector("#workspace_dialog").closest(".dialog-scroller")
+      const scroller = document.querySelector(".dialog-section[data-open]").closest(".dialog-scroller")
       const maxSnap = scroller.querySelectorAll(".dialog-snap")[2]
       scroller.scrollTo({ top: maxSnap.offsetTop, behavior: "instant" })
     JS
-    within "#workspace_dialog #subtasks" do
+    within ".dialog-section[data-open] #subtasks" do
       assert_selector "li", count: 9
       find_field("Add a subtask…").send_keys("Subtask 10", :enter)
       assert_selector "li", count: 10
@@ -352,7 +344,7 @@ class TasksTest < ActionDispatch::SystemTestCase
     end
     long_metrics = page.evaluate_script(<<~JS)
       (() => {
-        const dialog = document.querySelector("#workspace_dialog")
+        const dialog = document.querySelector(".dialog-section[data-open]")
         const body = dialog.querySelector(".dialog-body")
         const rect = dialog.getBoundingClientRect()
         return {
@@ -366,15 +358,15 @@ class TasksTest < ActionDispatch::SystemTestCase
     assert_in_delta short_metrics["height"], long_metrics["height"], 10
     assert_operator long_metrics["scrollHeight"], :>, long_metrics["clientHeight"]
 
-    within "#workspace_dialog #subtasks" do
+    within ".dialog-section[data-open] #subtasks" do
       find("button[aria-label='Remove Subtask 10']").click
       assert_selector "li", count: 9
       assert_field "Add a subtask…"
     end
 
     page.send_keys(:escape)
-    assert_no_selector "#workspace_dialog[data-open]"
-    assert_no_selector "#workspace_dialog"
+    assert_no_selector ".dialog-section[data-open]"
+    assert_no_selector ".dialog-section"
   ensure
     page.current_window.resize_to(1440, 900)
   end

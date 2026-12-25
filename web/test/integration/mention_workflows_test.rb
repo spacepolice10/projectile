@@ -58,15 +58,15 @@ class MentionWorkflowsTest < ActionDispatch::IntegrationTest
     sign_in_as @member
     get incoming_path
     assert_response :success
-    assert_select "nav.tabbar a[href=?][data-tray-dialog='true'][data-tray-dialog-label='Incoming']", incoming_path
-    assert_select ".dialog-host[data-controller~='tray-dialog'] #dialog_area.dialog-area"
+    assert_select "nav.tabbar a[href=?][data-dialog='true'][data-dialog-label='Incoming']", incoming_path
+    assert_select ".dialog-host[data-controller~='dialog'] #dialog_area.dialog-area"
     assert_select "#incoming li", count: 1
     assert_select "#incoming li", text: /Alex mentioned you in Ship mentions/
 
-    get incoming_path, headers: { "Turbo-Frame" => "tray_dialog_wrap" }
+    get incoming_path, headers: { "Turbo-Frame" => "dialog_frame" }
     assert_response :success
-    assert_select "turbo-frame#tray_dialog_wrap header.tray-dialog-header h2", text: "Incoming"
-    assert_select "turbo-frame#tray_dialog_wrap #incoming li", count: 1
+    assert_select "turbo-frame#dialog_frame header.dialog-header-bar h2", text: "Incoming"
+    assert_select "turbo-frame#dialog_frame #incoming li", count: 1
 
     get incoming_path, headers: { "Accept" => "application/json" }
     assert_response :success

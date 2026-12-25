@@ -3,12 +3,12 @@
   default_project = projects.find(&:personal?) || projects.first
 %>
 
-<template data-composer-dialog-target="template" data-composer-kind="task">
+<template data-composer-target="template" data-composer-kind="task">
   <%= render "composer/tasks/body", task: Task.new, projects: projects, selected_project: default_project %>
 </template>
-<template data-composer-dialog-target="template" data-composer-kind="note">
+<template data-composer-target="template" data-composer-kind="note">
   <%= render "composer/notes/body", note: Note.new, projects: projects, selected_project: default_project %>
 </template>
-<template data-composer-dialog-target="template" data-composer-kind="post">
+<template data-composer-target="template" data-composer-kind="post">
   <%= render "composer/posts/body", post: Post.new, projects: projects, selected_project: default_project %>
 </template>

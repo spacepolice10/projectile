@@ -39,12 +39,11 @@ class SearchTest < ActionDispatch::SystemTestCase
     within("#search_dialog") { click_link "Build orbital telescope" }
     assert_current_path project_path(project)
     assert_selector "#search_dialog[data-open][data-has-descendants='true']"
-    assert_selector "#workspace_dialog[data-open] .task-detail-title", text: "Build orbital telescope"
+    assert_selector ".dialog-section[data-open][aria-label='Task'] .task-detail-title", text: "Build orbital telescope"
     assert_equal 2, page.evaluate_script("document.getElementById('dialog_area').style.timelineScope.split(',').length")
 
     page.send_keys(:escape)
-    assert_no_selector "#workspace_dialog[data-open]"
-    assert_no_selector "#workspace_dialog"
+    assert_no_selector ".dialog-section[aria-label='Task']"
     assert_selector "#search_dialog[data-open]"
     assert_equal 1, page.evaluate_script("document.getElementById('dialog_area').style.timelineScope.split(',').length")
 
@@ -135,11 +134,10 @@ class SearchTest < ActionDispatch::SystemTestCase
     input.send_keys(:enter)
     assert_current_path project_path(project)
     assert_selector "#search_dialog[data-open]"
-    assert_selector "#workspace_dialog[data-open] article.task-detail"
+    assert_selector ".dialog-section[data-open][aria-label='Task'] article.task-detail"
 
     page.send_keys(:escape)
-    assert_no_selector "#workspace_dialog[data-open]"
-    assert_no_selector "#workspace_dialog"
+    assert_no_selector ".dialog-section[aria-label='Task']"
     assert_selector "#search_dialog[data-open]"
     assert_equal "kite", find("#search_dialog input[name='search_term']").value
 
