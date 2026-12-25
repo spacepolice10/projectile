@@ -72,24 +72,47 @@
 
     /* Controls */
     --coarse-target: 2.75rem;
-    --control-height: 2.125rem;
+    --control-height-sm: 1.875rem;
+    --control-height: 2.25rem;
+    --control-height-lg: 2.625rem;
     --mobile-tabbar-offset: calc(var(--control-height) + var(--space-v-3) + env(safe-area-inset-bottom, 0px));
 
     /* Borders */
-    --border-subtle: 1px solid color-mix(in oklch, var(--color-invert-4) 16%, transparent);
+    --border-subtle: 1px solid light-dark(
+      color-mix(in oklch, var(--color-invert-4) 24%, transparent),
+      color-mix(in oklch, var(--color-invert-4) 28%, transparent)
+    );
     --border-strong: 1px solid color-mix(in oklch, var(--color-invert-2) 38%, transparent);
 
     /* Shadows */
-    --shadow-sm: 0 1px 2px 0 light-dark(oklch(0.18 0.012 280 / 0.02), oklch(0 0 none / 0.06));
-    --shadow-inset: inset 0 1px 1px light-dark(oklch(0.18 0.012 280 / 0.035), oklch(0 0 none / 0.1));
+    --shadow-sm: 0 1px 2px 0 light-dark(oklch(0.18 0.012 80 / 0.04), oklch(0 0 none / 0.16));
+    --shadow-cavited: light-dark(
+      inset 0 1px 3px oklch(0.18 0.012 80 / 0.09),
+      inset 0 1px 5px oklch(0 0 none / 0.45)
+    ),
+    light-dark(
+      0 1px 0 oklch(1 0 none / 0.8),
+      inset 0 -1px 0 oklch(1 0 none / 0.06)
+    );
+    --shadow-raised: light-dark(
+      inset 0 -1px 0 oklch(0.18 0.012 80 / 0.10),
+      inset 0 1px 0 oklch(1 0 none / 0.14)
+    ),
+    light-dark(
+      inset 0 1px 0 oklch(1 0 none / 0.72),
+      inset 0 -1px 0 oklch(0 0 none / 0.28)
+    ),
+    0 1px 2px light-dark(oklch(0.18 0.012 80 / 0.05), oklch(0 0 none / 0.2));
     --shadow-lg:
-      0 4px 6px -2px light-dark(oklch(0.18 0.012 280 / 0.05), oklch(0 0 none / 0.125)),
-      0 10px 15px -3px light-dark(oklch(0.18 0.012 280 / 0.08), oklch(0 0 none / 0.2));
+      0 8px 20px -2px light-dark(oklch(0 0 none / 0.12), oklch(0 0 none / 0.45)),
+      0 2px 6px -1px light-dark(oklch(0 0 none / 0.06), oklch(0 0 none / 0.25));
 
     /* Radii */
     --radius-none: 0;
-    --radius-sm: 10px;
-    --radius-lg: 14px;
+    --radius-xs: 6px;
+    --radius-sm: 8px;
+    --radius-lg: 12px;
+    --radius-xl: 16px;
     --radius-full: 9999px;
 
     /* Opacity */

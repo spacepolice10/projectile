@@ -36,7 +36,7 @@ class TasksTest < ActionDispatch::SystemTestCase
 
     click_button "Task lists"
 
-    within "#task_lists_dialog[data-open][data-dialog-position='bottom']" do
+    within "#task_lists_dialog[data-open][data-dialog-position='side']" do
       assert_selector "#task_list_inbox a[aria-current='page']"
       click_link "Favorites"
     end
@@ -122,59 +122,51 @@ class TasksTest < ActionDispatch::SystemTestCase
       link.hover
       link.click
     end
-    assert_selector ".dialog-section[data-open][data-dialog-position='bottom'][aria-label='Task']"
+    assert_selector ".dialog-section[data-open][data-dialog-position='side'][aria-label='Task']"
     assert_equal "same-document", page.evaluate_script("window.__tasksPageMarker")
     within ".dialog-section[data-open] article.task-detail" do
-      assert_selector ".task-detail-title", text: "Call dentist"
+      assert_selector "input.task-detail-inline-input[aria-label='Task'][value='Call dentist']"
       assert_no_selector "a.task-edit"
-      find(".task-detail-title-link").click
-      find("input.task-detail-inline-input").set("Call Dr. Dentist")
-      click_button "Save"
-      assert_selector ".task-detail-title", text: "Call Dr. Dentist"
-      find(".task-detail-title-link").click
-      find("input.task-detail-inline-input").set("Should not save")
-      click_link "Cancel"
-      assert_selector ".task-detail-title", text: "Call Dr. Dentist"
+      assert_no_selector "lexxy-toolbar"
+      assert_no_selector ".auto-save-status"
       find("button.task-checkbox").click
       assert_selector ".task-rail--completed button.task-checkbox--completed"
       find("button.task-favorite").click
       assert_selector "button.task-favorite--active[aria-pressed='true']"
+      find("input.task-detail-inline-input").set("Call Dr. Dentist")
     end
-    assert_selector "#{first_task} a.task-link", text: "Call Dr. Dentist"
-
-    page.execute_script(<<~JS)
-      document.addEventListener('auto-save:saved', ({ target }) => target.dataset.saved = 'true')
-    JS
 
     within ".dialog-section[data-open] section[aria-label='Task details']" do
-      assert_selector ".auto-save-status small", text: "Not saved yet"
       find(".lexxy-editor__content").send_keys("Bring the insurance card")
-      assert_selector "form.task-note-form[data-saved='true']", wait: 5
-      assert_selector ".auto-save-status small", text: /Saved /
       find(".deadline-picker:not(.repeat-picker) > button.picker-trigger").click
     end
 
     assert_selector "#dialog_area .deadline-picker-dialog[data-open]"
     assert_selector ".dialog-section[aria-label='Task'][data-has-descendants='true']"
     within "#dialog_area .deadline-picker-dialog" do
+      assert_no_selector "input[aria-label='Deadline']:focus"
       find("input[aria-label='Deadline']").send_keys("Feb 18 2027", :enter)
     end
     assert_no_selector "#dialog_area .deadline-picker-dialog[data-open]"
 
     within ".dialog-section[data-open] section[aria-label='Task details']" do
-      assert_selector ".deadline-picker:not(.repeat-picker) > button.picker-trigger time[datetime='2027-02-18']", text: "Thu, February 18, 2027"
+      assert_selector ".deadline-picker:not(.repeat-picker) > button.picker-trigger", text: "Thu, February 18, 2027"
       find(".repeat-picker > button.picker-trigger").click
     end
 
     assert_selector "#dialog_area .repeat-picker-dialog[data-open]"
     within "#dialog_area .repeat-picker-dialog" do
+      assert_no_selector "input[aria-label='Repeat']:focus"
       find("input[aria-label='Repeat']").send_keys("every 2 weeks", :enter)
     end
     assert_no_selector "#dialog_area .repeat-picker-dialog[data-open]"
 
     within ".dialog-section[data-open] section[aria-label='Task details']" do
       assert_selector ".repeat-picker > button.picker-trigger", text: "Every 2 weeks on Thu"
+      click_button "Save"
     end
+
+    assert_selector "#{first_task} a.task-link", text: "Call Dr. Dentist"
 
     within ".dialog-section[data-open] #subtasks" do
       find_field("Add a subtask…").send_keys("Find the office number", :enter)
@@ -199,7 +191,7 @@ class TasksTest < ActionDispatch::SystemTestCase
     within first_task do
       find("a.record-discussion[aria-label='Discussion']").click
     end
-    within ".dialog-section[data-open][data-dialog-position='bottom'] article.discussion-detail" do
+    within ".dialog-section[data-open][data-dialog-position='side'] article.discussion-detail" do
       assert_no_selector ".discussion-detail-header a"
       assert_selector "h2.utility-line-clamped", text: "Call Dr. Dentist"
       assert_selector "#messages-empty", text: "No messages yet."
@@ -211,7 +203,7 @@ class TasksTest < ActionDispatch::SystemTestCase
     assert_no_selector ".dialog-section"
     assert_equal "same-document", page.evaluate_script("window.__tasksPageMarker")
 
-    dentist = project.records.tasks.order(:id).last
+    dentist = project.records.completed_tasks.sole
     visit completed_project_tasks_path(project)
     within "#record_#{dentist.id}" do
       assert_selector ".task-pill-wrap .task-pill time[datetime='2027-02-18']", text: "Feb 18, 2027"
@@ -222,11 +214,12 @@ class TasksTest < ActionDispatch::SystemTestCase
 
     visit project_task_path(project, dentist)
     assert_no_selector "header.page-header", visible: true
-    assert_selector ".task-detail-title", text: "Call Dr. Dentist"
+    assert_selector "input.task-detail-inline-input[aria-label='Task'][value='Call Dr. Dentist']"
     assert_selector ".task-note-form .lexxy-editor__content", text: "Bring the insurance card"
-    assert_selector ".deadline-picker:not(.repeat-picker) > button.picker-trigger time[datetime='2027-02-18']", text: "Thu, February 18, 2027"
+    assert_selector ".deadline-picker:not(.repeat-picker) > button.picker-trigger", text: "Thu, February 18, 2027"
     assert_selector ".repeat-picker > button.picker-trigger", text: "Every 2 weeks on Thu"
     assert_selector ".project-picker > button.picker-trigger", text: project.name
+    assert_button "Save"
     assert_selector "button[aria-label='Reopen Find the office number']"
     assert_no_selector "nav[data-tabs]"
     assert_no_selector "a.record-discussion"
@@ -261,7 +254,7 @@ class TasksTest < ActionDispatch::SystemTestCase
     page.execute_script("window.__mobileTasksMarker = 'same-document'")
     find("#record_#{short_task.id} a.task-link").click
 
-    assert_selector ".dialog-section[data-open][data-dialog-position='bottom'][data-dialog-half-snap='true'] article.task-detail .task-detail-title", text: "Quick errand"
+    assert_selector ".dialog-section[data-open][data-dialog-position='bottom'][data-dialog-half-snap='true'] article.task-detail input.task-detail-inline-input[value='Quick errand']"
     assert_equal "same-document", page.evaluate_script("window.__mobileTasksMarker")
     sleep 0.35
     short_metrics = page.evaluate_script(<<~JS)
@@ -282,8 +275,8 @@ class TasksTest < ActionDispatch::SystemTestCase
         }
       })()
     JS
-    assert_in_delta 0, short_metrics["left"], 1
-    assert_in_delta short_metrics["areaWidth"], short_metrics["width"], 1
+    assert_operator short_metrics["left"], :>, 4
+    assert_operator short_metrics["width"], :<, short_metrics["areaWidth"]
     assert_in_delta short_metrics["viewportHeight"] * 0.5, short_metrics["top"], 40
     assert_in_delta short_metrics["viewportHeight"] * 0.9, short_metrics["height"], 10
     assert_equal "auto", short_metrics["overflowY"]
@@ -293,7 +286,7 @@ class TasksTest < ActionDispatch::SystemTestCase
     assert_no_selector ".dialog-section"
 
     find("#record_#{long_task.id} a.task-link").click
-    assert_selector ".dialog-section[data-open][data-dialog-position='bottom'] article.task-detail .task-detail-title", text: "Big project"
+    assert_selector ".dialog-section[data-open][data-dialog-position='bottom'] article.task-detail input.task-detail-inline-input[value='Big project']"
     sleep 0.35
     page.execute_script(<<~JS)
       const scroller = document.querySelector(".dialog-section[data-open]").closest(".dialog-scroller")

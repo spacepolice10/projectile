@@ -2,8 +2,9 @@
   html::before {
     content: "";
     position: fixed;
-    inset: 0;
-    min-block-size: 100lvh;
+    inset-block-start: 0;
+    inset-inline: 0;
+    block-size: 100lvh;
     z-index: -1;
     background-position: center;
     background-size: cover;

@@ -5,7 +5,7 @@
   </div>
   <%= link_to project_note_path(project, record),
         class: "note-card",
-        data: { turbo_frame: "_top", turbo_prefetch: false, dialog: true, dialog_position: "bottom", dialog_half_snap: "true", dialog_label: "Note" } do %>
+        data: { turbo_frame: "_top", turbo_prefetch: false, dialog: true, dialog_position: "side", dialog_half_snap: "true", dialog_label: "Note" } do %>
     <strong class="note-card-title utility-line-clamped"><%= note.name %></strong>
     <% if (excerpt = note.excerpt) %>
       <p class="note-card-excerpt"><%= excerpt %></p>

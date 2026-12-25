@@ -9,7 +9,7 @@
 
   <div data-layout="column" data-gapped="sm">
     <%= form.label :name %>
-    <%= form.text_field :name, required: true, maxlength: 255, autofocus: true, placeholder: "e.g. Deploy notifications" %>
+    <%= form.text_field :name, required: true, maxlength: 255, placeholder: "e.g. Deploy notifications" %>
 
     <% if webhook.persisted? %>
       <label class="webhook-checkbox">

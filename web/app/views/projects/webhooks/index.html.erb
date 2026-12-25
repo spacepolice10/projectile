@@ -24,7 +24,7 @@
         <div class="webhook-create-fields">
           <%= form.label :name, "Webhook name", class: "visually-hidden" %>
           <%= form.text_field :name, required: true, maxlength: 255, placeholder: "e.g. Deploy notifications" %>
-          <%= form.submit "Create webhook", data: { intent: "accent", size: "sm" } %>
+          <%= form.submit "Create webhook", data: { intent: "accent" } %>
         </div>
       <% end %>
     </section>
@@ -51,7 +51,7 @@
                 <%= form_with model: [ @project, webhook ], class: "webhook-rename-form" do |form| %>
                   <%= form.label :name, "Name", class: "visually-hidden" %>
                   <%= form.text_field :name, required: true, maxlength: 255, id: dom_id(webhook, :name) %>
-                  <%= form.submit "Rename", data: { intent: "default", size: "sm" } %>
+                  <%= form.submit "Rename", data: { intent: "default" } %>
                 <% end %>
 
                 <div class="webhook-controls">

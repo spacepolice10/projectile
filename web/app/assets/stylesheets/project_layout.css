@@ -2,8 +2,7 @@
   body:has(> .project-layout) {
     display: flex;
     flex-direction: column;
-    block-size: 100dvh;
-    overflow: hidden;
+    min-block-size: 100dvh;
   }
 
   .project-brand {
@@ -206,8 +205,15 @@
     & [data-container-size] {
       --layout-padding: 0;
     }
+  }
 
-    &:has(> main > :is(#note-form, .discussion-workspace)) {
+  @media (width > 40rem) {
+    body:has(> .project-layout) {
+      block-size: 100dvh;
+      overflow: hidden;
+    }
+
+    .project-content:has(> main > :is(#note-form, .discussion-workspace)) {
       overflow: hidden;
 
       &>main {
@@ -215,9 +221,7 @@
         gap: var(--space-v);
       }
     }
-  }
 
-  @media (width > 40rem) {
     .project-brand {
       block-size: var(--brand-bar-size);
       max-block-size: var(--brand-bar-size);
@@ -241,17 +245,6 @@
   }
 
   @media (width <=40rem) {
-    body:has(> .project-layout[data-mobile-view="content"]) {
-      block-size: auto;
-      min-block-size: 100lvh;
-      overflow: visible;
-    }
-
-    body:has(> .project-layout[data-mobile-view="content"] > .project-content > main > :is(#note-form, .discussion-workspace)) {
-      block-size: 100dvh;
-      overflow: hidden;
-    }
-
     body:has(> .project-layout[data-mobile-view="content"])>.project-brand {
       display: none;
     }
@@ -269,13 +262,6 @@
       &[data-mobile-view="content"] {
         display: block;
         flex: none;
-        min-block-size: 100lvh;
-
-        &:has(> .project-content > main > :is(#note-form, .discussion-workspace)) {
-          display: grid;
-          flex: 1;
-          min-block-size: 0;
-        }
       }
 
       &[data-mobile-view="content"]>.project-sidebar {
@@ -317,12 +303,6 @@
         &:has(.page-header > :last-child:not(h1, :first-child, [aria-label])) {
           padding-block-end: calc(var(--mobile-tabbar-offset) + var(--coarse-target) + var(--space-v-3));
         }
-
-        &:has(> main > :is(#note-form, .discussion-workspace)) {
-          block-size: 100%;
-          min-block-size: 0;
-          overflow: hidden;
-        }
       }
     }
 
@@ -332,12 +312,10 @@
       inset-inline-start: 0;
       align-self: end;
       margin-inline: var(--space-h-half);
+      margin-block-end: calc(var(--space-v) + env(safe-area-inset-bottom, 0px));
       block-size: auto;
       min-block-size: 30dvh;
-      max-block-size: min(75dvh, 100dvb - var(--space-v) - env(safe-area-inset-top, 0px));
-      border-block-end: 0;
-      border-end-start-radius: var(--radius-none);
-      border-end-end-radius: var(--radius-none);
+      max-block-size: min(75dvh, 100dvb - var(--space-v-4) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
     }
 
     .project-sidebar-search {

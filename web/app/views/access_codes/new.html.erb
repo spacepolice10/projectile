@@ -13,7 +13,7 @@
 
     <div data-layout="column" data-gapped="sm">
       <%= form.label :description, "Description" %>
-      <%= form.text_field :description, maxlength: 255, autofocus: true, placeholder: "e.g. CLI on laptop" %>
+      <%= form.text_field :description, maxlength: 255, placeholder: "e.g. CLI on laptop" %>
     </div>
 
     <%= form.submit "Create access code", data: { intent: "accent", width: "full" } %>

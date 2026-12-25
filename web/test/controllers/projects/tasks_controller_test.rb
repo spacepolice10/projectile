@@ -31,7 +31,7 @@ class Projects::TasksControllerTest < ActionDispatch::IntegrationTest
 
     follow_redirect!
     assert_response :success
-    assert_select "p", text: "First task"
+    assert_select "input.task-detail-inline-input[name='task[body]'][value='First task']"
 
     get project_tasks_path(@project)
     assert_response :success

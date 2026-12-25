@@ -39,7 +39,7 @@ class SearchTest < ActionDispatch::SystemTestCase
     within("#search_dialog") { click_link "Build orbital telescope" }
     assert_current_path project_path(project)
     assert_selector "#search_dialog[data-open][data-has-descendants='true']"
-    assert_selector ".dialog-section[data-open][aria-label='Task'] .task-detail-title", text: "Build orbital telescope"
+    assert_selector ".dialog-section[data-open][aria-label='Task'] input.task-detail-inline-input[value='Build orbital telescope']"
     assert_equal 2, page.evaluate_script("document.getElementById('dialog_area').style.timelineScope.split(',').length")
 
     page.send_keys(:escape)

@@ -58,10 +58,8 @@
     </div>
   <% end %>
 
-  <%= render "projects/notes/editor", form: form, field: :body %>
-  <% if record.persisted? %>
-    <%= render "shared/auto_save_status" %>
-  <% else %>
+  <%= render "projects/notes/editor", form: form, field: :body, autofocus: local_assigns.fetch(:composer, false) %>
+  <% unless record.persisted? %>
     <div class="note-form-footer">
       <%= form.submit submit_label, data: { intent: "accent", size: "sm" } %>
     </div>

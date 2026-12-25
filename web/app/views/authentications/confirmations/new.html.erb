@@ -11,7 +11,7 @@
 
     <div data-layout="column" data-gapped="sm">
       <%= form.label :code, "Sign-in code" %>
-      <%= form.text_field :code, required: true, autofocus: true, autocomplete: "one-time-code", maxlength: AuthCode::CODE_LENGTH %>
+      <%= form.text_field :code, required: true, autocomplete: "one-time-code", maxlength: AuthCode::CODE_LENGTH %>
     </div>
 
     <div data-layout="column" data-gapped="sm">

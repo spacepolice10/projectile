@@ -31,7 +31,7 @@
     margin: 0;
     padding: var(--space-v-half) var(--space-h-half);
     border: 0;
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-xs);
     background: transparent;
     background-image: none;
     box-shadow: none;
@@ -97,24 +97,23 @@
   }
 
   .picker-trigger {
-    --card-radius: var(--radius-sm);
-
     display: flex;
     align-items: center;
     justify-content: flex-start;
     gap: var(--space-h-half);
     inline-size: 100%;
     min-block-size: var(--control-height);
-    padding-block: var(--space-v-half);
+    padding-block: 0;
     padding-inline: 0.75rem;
-    border: var(--card-border);
-    border-radius: var(--card-radius);
-    background-color: var(--card-bg);
+    border: var(--border-subtle);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-1);
     background-image: none;
-    box-shadow: var(--card-shadow);
+    box-shadow: var(--shadow-cavited);
     color: var(--color-invert-1);
     font-size: var(--font-size-base-reading);
     font-weight: var(--font-weight-regular);
+    line-height: var(--line-height-heading);
     text-align: start;
 
     & > .icon-wrap {
@@ -124,19 +123,21 @@
 
     &:focus-visible {
       outline: var(--ring);
-      outline-offset: -2px;
+      outline-offset: -1px;
+      border-color: var(--color-accent-1);
     }
 
     &:active:not(:disabled) {
       background-color: var(--color-2);
       background-image: none;
-      box-shadow: var(--card-shadow);
+      box-shadow: var(--shadow-cavited);
       transform: none;
     }
 
     @media (hover: hover) and (pointer: fine) {
       &:hover:not(:disabled) {
         background-color: var(--color-2);
+        border-color: color-mix(in oklch, var(--color-invert-3) 50%, transparent);
       }
     }
 
@@ -171,14 +172,14 @@
     max-inline-size: 100%;
 
     & > .picker-trigger {
-      --card-radius: var(--radius-full);
+      border-radius: var(--radius-full);
 
       inline-size: auto;
       max-inline-size: 9.5rem;
-      min-block-size: 1.75rem;
+      min-block-size: var(--control-height-sm);
       gap: 0.3rem;
-      padding-block: 0.15rem;
-      padding-inline: 0.45rem;
+      padding-block: 0;
+      padding-inline: 0.5rem;
       font-size: var(--font-size-2xs);
       line-height: 1.2;
 

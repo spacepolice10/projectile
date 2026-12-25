@@ -71,7 +71,7 @@ export default class extends Controller {
       this.sheet = openDialog(results, {
         id: "search_dialog",
         className: "search-dialog",
-        position: "bottom",
+        position: "side",
         halfSnap: false,
         header,
         labelledBy: "search_dialog_title",

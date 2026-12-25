@@ -88,7 +88,7 @@
       oklch(0.22 0.007 82)
     );
     border-block-start: var(--border-subtle);
-    box-shadow: var(--shadow-inset);
+    box-shadow: var(--shadow-cavited);
   }
 
   @media (prefers-reduced-motion: no-preference) {

@@ -98,7 +98,7 @@ export default class extends Controller {
     this.sheet = openDialog(container, {
       id: this.dialogIdValue || undefined,
       className: "picker-dialog deadline-picker-dialog",
-      position: "bottom",
+      position: "side",
       halfSnap: true,
       label: "Deadline",
       restoreFocus: this.hasTriggerTarget ? this.triggerTarget : undefined,
@@ -116,8 +116,6 @@ export default class extends Controller {
     this.sheet.section.addEventListener("keydown", (event) => {
       this.#navigate(event, textfield, defaults, results, search)
     })
-
-    textfield.focus({ preventScroll: true })
   }
 
   close() {

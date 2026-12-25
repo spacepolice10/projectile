@@ -1,42 +1,57 @@
-<% anchor = task.deadline || Date.current %>
-<% repeat = task.repeat %>
-<% wday_code = Task::RepeatRule::WEEKDAYS[anchor.wday] %>
-<% wday_label = Task::RepeatRule::WEEKDAY_LABELS[anchor.wday] %>
-<% presets = [
-  [ "Daily", "daily", "Every day" ],
-  [ "Weekdays", "weekdays", "Mon–Fri" ],
-  [ "Weekly", "weekly:#{wday_code}", "Every #{wday_label}" ],
-  [ "Monthly", "monthly:#{anchor.day}", "On the #{anchor.day.ordinalize}" ],
-  [ "Yearly", format("yearly:%02d-%02d", anchor.month, anchor.day), anchor.strftime("%b %-d") ]
-] %>
+<%
+  mode = local_assigns.fetch(:mode, :patch)
+  editable = local_assigns.fetch(:editable, true)
+  input_name = local_assigns.fetch(:input_name, "task[repeat_rule]")
+  placeholder = local_assigns.fetch(:placeholder, "Add repeat")
+  anchor = task.deadline || Date.current
+  repeat = task.repeat
+  wday_code = Task::RepeatRule::WEEKDAYS[anchor.wday]
+  wday_label = Task::RepeatRule::WEEKDAY_LABELS[anchor.wday]
+  presets = [
+    [ "Daily", "daily", "Every day", "Daily" ],
+    [ "Weekdays", "weekdays", "Mon–Fri", "Weekdays" ],
+    [ "Weekly", "weekly:#{wday_code}", "Every #{wday_label}", "Weekly on #{wday_label}" ],
+    [ "Monthly", "monthly:#{anchor.day}", "On the #{anchor.day.ordinalize}", "Monthly on the #{anchor.day.ordinalize}" ],
+    [ "Yearly", format("yearly:%02d-%02d", anchor.month, anchor.day), anchor.strftime("%b %-d"), "Yearly on #{anchor.strftime('%b %-d')}" ]
+  ]
+  dialog_id = mode == :field ? "#{local_assigns.fetch(:id, :repeat_picker)}_dialog" : dom_id(record, :repeat_picker)
+%>
 
-<%= turbo_frame_tag dom_id(record, :repeat) do %>
+<% picker_markup = capture do %>
   <% if editable %>
-    <% dialog_id = dom_id(record, :repeat_picker) %>
     <div class="picker-field deadline-picker repeat-picker"
          data-controller="repeat-picker"
          data-repeat-picker-anchor-value="<%= anchor.iso8601 %>"
+         data-repeat-picker-mode-value="<%= mode %>"
+         data-repeat-picker-placeholder-value="<%= placeholder %>"
          data-repeat-picker-dialog-id-value="<%= dialog_id %>">
+      <% if mode == :field %>
+        <%= hidden_field_tag input_name, task.repeat_rule, id: local_assigns[:id], data: { repeat_picker_target: "input" } %>
+      <% end %>
+
       <button type="button"
               class="picker-trigger card"
               aria-controls="<%= dialog_id %>"
               aria-haspopup="dialog"
               aria-expanded="false"
+              aria-label="Repeat"
               data-repeat-picker-target="trigger"
               data-action="click->repeat-picker#open">
         <%= icon "calendar-repeat" %>
-        <% if repeat %>
+        <% if mode == :field %>
+          <span class="<%= class_names("picker-trigger-placeholder": repeat.nil?) %>" data-repeat-picker-target="label">
+            <%= repeat ? repeat.label : placeholder %>
+          </span>
+        <% elsif repeat %>
           <span><%= repeat.label %></span>
         <% else %>
-          <span class="picker-trigger-placeholder">Add repeat</span>
+          <span class="picker-trigger-placeholder"><%= placeholder %></span>
         <% end %>
         <span class="picker-trigger-chevron"><%= icon "chevron-down" %></span>
       </button>
 
       <template data-repeat-picker-target="dialogTemplate">
-        <%= form_with model: task, url: project_task_path(project, record), method: :patch,
-              class: "picker--form",
-              data: { turbo_frame: dom_id(record, :repeat) } do %>
+        <% inner_content = capture do %>
           <input type="text"
                  autocomplete="off"
                  class="picker--request"
@@ -45,18 +60,29 @@
                  data-picker-textfield>
 
           <ul class="picker--list" role="list" data-picker-defaults>
-            <% presets.each do |label, value, meta| %>
+            <% presets.each do |name, value, meta, display_label| %>
               <li>
-                <button type="submit" name="task[repeat_rule]" value="<%= value %>" class="picker--item">
+                <%= tag.button type: (mode == :field ? "button" : "submit"),
+                      name: (input_name unless mode == :field),
+                      value: value,
+                      class: "picker--item",
+                      data: { repeat_label: display_label } do %>
                   <%= icon "calendar-repeat" %>
-                  <span><%= label %></span>
+                  <span><%= name %></span>
                   <span class="picker--item-meta"><%= meta %></span>
-                </button>
+                <% end %>
               </li>
             <% end %>
-            <% if repeat %>
+            <% if mode == :field %>
+              <%= tag.li hidden: repeat.nil?, data: { picker_clear: true } do %>
+                <button type="button" value="" class="picker--item picker--item--danger">
+                  <%= icon "x" %>
+                  <span>Remove repeat</span>
+                </button>
+              <% end %>
+            <% elsif repeat %>
               <li>
-                <button type="submit" name="task[repeat_rule]" value="" class="picker--item picker--item--danger">
+                <button type="submit" name="<%= input_name %>" value="" class="picker--item picker--item--danger">
                   <%= icon "x" %>
                   <span>Remove repeat</span>
                 </button>
@@ -72,12 +98,24 @@
 
           <template data-picker-item-template>
             <li>
-              <button type="submit" name="task[repeat_rule]" class="picker--item">
+              <%= tag.button type: (mode == :field ? "button" : "submit"),
+                    name: (input_name unless mode == :field),
+                    class: "picker--item" do %>
                 <%= icon "calendar-repeat" %>
                 <span data-repeat-label></span>
-              </button>
+              <% end %>
             </li>
           </template>
+        <% end %>
+
+        <% if mode == :patch %>
+          <%= form_with model: task, url: project_task_path(project, record), method: :patch, class: "picker--form", data: { turbo_frame: dom_id(record, :repeat) } do %>
+            <%= inner_content %>
+          <% end %>
+        <% else %>
+          <div class="picker--form">
+            <%= inner_content %>
+          </div>
         <% end %>
       </template>
     </div>
@@ -87,4 +125,12 @@
       <span><%= repeat.label %></span>
     </p>
   <% end %>
+<% end %>
+
+<% if mode == :patch %>
+  <%= turbo_frame_tag dom_id(record, :repeat) do %>
+    <%= picker_markup %>
+  <% end %>
+<% else %>
+  <%= picker_markup %>
 <% end %>

@@ -26,7 +26,7 @@
 
           <div data-layout="column" data-gapped="none">
             <strong><%= project.name %></strong>
-            <small>Name and photo come from your <%= link_to "profile", edit_profile_path, data: { turbo_frame: "_top", turbo_prefetch: false, dialog: true, dialog_position: "bottom", dialog_half_snap: "false", dialog_desktop_only: true, dialog_label: "Profile" } %>.</small>
+            <small>Name and photo come from your <%= link_to "profile", edit_profile_path, data: { turbo_frame: "_top", turbo_prefetch: false, dialog: true, dialog_position: "side", dialog_half_snap: "false", dialog_desktop_only: true, dialog_label: "Profile" } %>.</small>
           </div>
         </div>
       <% else %>
@@ -36,7 +36,7 @@
               remove_path: (project_avatar_path(project) if project.persisted?) %>
 
         <%= form.label :name, "Project name" %>
-        <%= form.text_field :name, required: true, autofocus: true, placeholder: "Project name" %>
+        <%= form.text_field :name, required: true, placeholder: "Project name" %>
       <% end %>
 
       <%= form.label :description, "Short description" %>

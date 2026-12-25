@@ -17,7 +17,7 @@
 
     <div data-layout="column" data-gapped="sm">
       <%= form.label :email_address, "Email" %>
-      <%= form.email_field :email_address, required: true, autofocus: true, placeholder: "name@example.com" %>
+      <%= form.email_field :email_address, required: true, placeholder: "name@example.com" %>
       <%= form.label :role, "Role" %>
       <%= form.select :role, ProjectMembership::ASSIGNABLE_ROLE_LIST.map { |role| [ role.humanize, role ] } %>
     </div>

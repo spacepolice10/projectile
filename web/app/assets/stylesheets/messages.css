@@ -1,4 +1,8 @@
 @layer components {
+  .dialog-scroller[data-dialog-position="center"] > .dialog-section:has(.discussion-detail) {
+    block-size: calc(100cqh - var(--_dialog-edge-top) - var(--_dialog-edge-bottom));
+  }
+
   .dialog-body:has(.discussion-detail) {
     display: flex;
     flex-direction: column;

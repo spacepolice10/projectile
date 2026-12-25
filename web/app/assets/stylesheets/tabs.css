@@ -1,37 +1,35 @@
 @layer components {
   :where([data-tabs]) {
     --_tabs-pad: 3px;
-    --_tabs-radius: var(--radius-sm);
+    --_tabs-radius: var(--radius-xs);
 
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: 1fr;
     gap: var(--_tabs-pad);
     padding: var(--_tabs-pad);
-    border: 1px solid light-dark(
-      oklch(0.18 0.012 80 / 0.1),
-      oklch(0 0 none / 0.28)
-    );
+    border: var(--border-subtle);
     border-radius: calc(var(--_tabs-radius) + var(--_tabs-pad));
     background-color: light-dark(
       color-mix(in oklch, var(--color-3) 85%, var(--color-4)),
       oklch(0.20 0.006 82)
     );
-    box-shadow: var(--shadow-inset);
+    box-shadow: var(--shadow-cavited);
 
     & > a {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 0.4ch;
-      min-block-size: calc(var(--control-height) - var(--_tabs-pad) * 2);
-      padding-block: var(--space-v-half);
-      padding-inline: var(--space-h);
+      min-block-size: calc(var(--control-height) - var(--_tabs-pad) * 2 - 2px);
+      padding-block: 0;
+      padding-inline: 0.75rem;
       border: 1px solid transparent;
       border-radius: var(--_tabs-radius);
       color: var(--color-invert-3);
       font-size: var(--font-size-sm);
       font-weight: var(--font-weight-medium);
+      line-height: var(--line-height-heading);
       text-decoration: none;
       user-select: none;
       transition:
@@ -45,7 +43,7 @@
       }
 
       &:active {
-        transform: scale(0.985);
+        transform: scale(0.96);
       }
 
       &[aria-current="page"] {
@@ -53,9 +51,9 @@
         background-image: var(--background-surface-gradient);
         border-color: light-dark(
           oklch(0.18 0.012 80 / 0.1),
-          oklch(1 0 none / 0.08)
+          oklch(1 0 none / 0.12)
         );
-        box-shadow: var(--shadow-sm);
+        box-shadow: var(--shadow-raised);
         color: var(--color-invert-1);
       }
     }

@@ -19,7 +19,7 @@
 
     <div data-layout="column" data-gapped="sm">
       <%= form.label :email_address, "Email address" %>
-      <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", maxlength: 254, placeholder: "name@example.com", value: params[:email_address] %>
+      <%= form.email_field :email_address, required: true, autocomplete: "username", maxlength: 254, placeholder: "name@example.com", value: params[:email_address] %>
     </div>
 
     <%= form.submit "Send sign-in code", data: { intent: "accent", width: "full" } %>

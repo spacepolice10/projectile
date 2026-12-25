@@ -70,12 +70,20 @@ class DialogSystemTest < ActionDispatch::SystemTestCase
           position: "side",
           instant: true,
         })
-        window.__testSheets = [first, second, third]
+        const fourth = window.openDialog(makeContent("Center sheet", 4), {
+          id: "sheet_four",
+          label: "Center sheet",
+          position: "center",
+          instant: true,
+        })
+        window.__testSheets = [first, second, third, fourth]
 
         const areaStyle = getComputedStyle(area)
         const firstSection = first.section
         const secondSection = second.section
+        const secondRect = secondSection.getBoundingClientRect()
         const thirdRect = third.section.getBoundingClientRect()
+        const fourthRect = fourth.section.getBoundingClientRect()
         const firstBody = first.body
         const firstSectionStyle = getComputedStyle(firstSection)
         return {
@@ -90,12 +98,21 @@ class DialogSystemTest < ActionDispatch::SystemTestCase
           firstSnapCount: first.tracker.querySelectorAll(".dialog-snap").length,
           firstScrollTop: first.scroller.scrollTop,
           firstHeight: firstSection.getBoundingClientRect().height,
+          firstScrollPadding: firstSection.dataset.dialogScrollPadding,
           secondStacking: secondSection.style.getPropertyValue("--stacking").trim(),
           secondStackAnimation: secondSection.style.animationName,
           secondSnapCount: second.tracker.querySelectorAll(".dialog-snap").length,
-          secondScrollTop: second.scroller.scrollTop,
+          secondBottomGap: window.innerHeight - secondRect.bottom,
           thirdPosition: third.position,
-          thirdRight: thirdRect.right,
+          thirdRightGap: window.innerWidth - thirdRect.right,
+          thirdTopGap: thirdRect.top,
+          thirdBottomGap: window.innerHeight - thirdRect.bottom,
+          fourthPosition: fourth.position,
+          fourthHasHandle: Boolean(fourth.section.querySelector(".dialog-handle")),
+          fourthTopGap: fourthRect.top,
+          fourthBottomGap: window.innerHeight - fourthRect.bottom,
+          fourthLeftGap: fourthRect.left,
+          fourthRightGap: window.innerWidth - fourthRect.right,
           viewportWidth: window.innerWidth,
           viewportHeight: window.innerHeight,
           bodyMaskImage: getComputedStyle(firstBody).maskImage,
@@ -105,24 +122,37 @@ class DialogSystemTest < ActionDispatch::SystemTestCase
     JS
 
     assert_equal "size", state["containerType"]
-    assert_equal 3, state["timelineScope"].split(",").length
+    assert_equal 4, state["timelineScope"].split(",").length
     assert_match(/\A--dialog-\d+\z/, state["firstViewTimelineName"])
     assert_equal "block", state["firstViewTimelineAxis"]
-    assert_equal "dialog-stack, dialog-stack", state["firstStackAnimation"]
-    assert_equal 2, state["firstStackTimeline"].split(",").length
+    assert_equal "dialog-stack, dialog-stack, dialog-stack", state["firstStackAnimation"]
+    assert_equal 3, state["firstStackTimeline"].split(",").length
     assert_equal "accumulate", state["firstStackComposition"]
     assert_equal "true", state["firstHasDescendants"]
+    assert_equal "false", state["firstScrollPadding"]
     assert_equal 3, state["firstSnapCount"]
     assert_in_delta state["viewportHeight"] * 0.5, state["firstScrollTop"], 6
-    assert_in_delta state["viewportHeight"] * 0.9, state["firstHeight"], 6
+    assert_operator state["firstHeight"], :<=, state["viewportHeight"] * 0.9 + 6
     assert_equal "1.25", state["secondStacking"]
-    assert_equal "dialog-stack", state["secondStackAnimation"]
+    assert_equal "dialog-stack, dialog-stack", state["secondStackAnimation"]
     assert_equal 2, state["secondSnapCount"]
-    assert_in_delta state["viewportHeight"] * 0.9, state["secondScrollTop"], 6
+    assert_operator state["secondBottomGap"], :>, 8
     assert_equal "side", state["thirdPosition"]
-    assert_in_delta state["viewportWidth"], state["thirdRight"], 4
+    assert_operator state["thirdRightGap"], :>, 8
+    assert_operator state["thirdTopGap"], :>, 8
+    assert_operator state["thirdBottomGap"], :>, 8
+    assert_equal "center", state["fourthPosition"]
+    assert_not state["fourthHasHandle"]
+    assert_in_delta state["fourthTopGap"], state["fourthBottomGap"], 4
+    assert_in_delta state["fourthLeftGap"], state["fourthRightGap"], 4
+    assert_operator state["fourthTopGap"], :>, 8
+    assert_operator state["fourthLeftGap"], :>, 8
     assert_includes state["bodyMaskImage"], "linear-gradient"
     assert state["bodyScrollable"]
+
+    page.execute_script("window.__testSheets[3].tracker.click()")
+    assert_no_selector "#sheet_four"
+    assert_equal 3, page.evaluate_script("document.getElementById('dialog_area').style.timelineScope.split(',').length")
 
     page.execute_script(<<~JS)
       const [,, third] = window.__testSheets
@@ -139,6 +169,7 @@ class DialogSystemTest < ActionDispatch::SystemTestCase
     page.execute_script("window.__testSheets[0].close()")
     assert_no_selector "#sheet_one"
     assert_equal "", page.evaluate_script("document.getElementById('dialog_area').style.timelineScope")
+    assert_equal "none", page.evaluate_script("getComputedStyle(document.getElementById('dialog_area')).display")
 
     within ".project-sidebar" do
       find("a[aria-label='Incoming']").click
@@ -148,7 +179,7 @@ class DialogSystemTest < ActionDispatch::SystemTestCase
     within ".dialog-section[data-open][aria-label='Incoming']" do
       click_link "Coordinate launch"
     end
-    assert_selector ".dialog-section[data-open][data-dialog-position='bottom'][aria-label='Discussion'] article.discussion-detail"
+    assert_selector ".dialog-section[data-open][data-dialog-position='side'][aria-label='Discussion'] article.discussion-detail"
     assert_selector ".dialog-section[data-open][aria-label='Incoming'][data-has-descendants='true']"
 
     page.send_keys(:escape)
@@ -170,30 +201,69 @@ class DialogSystemTest < ActionDispatch::SystemTestCase
         const halfRect = half.section.getBoundingClientRect()
         half.close({ instant: true })
 
+        const padded = window.openDialog("<p>Padded full</p>", {
+          id: "mobile_padded",
+          position: "bottom",
+          half_snap: "false",
+          instant: true,
+        })
+        const paddedRect = padded.section.getBoundingClientRect()
+        padded.close({ instant: true })
+
         const full = window.openDialog("<p>Full screen</p>", {
           id: "mobile_full",
           position: "bottom",
           half_snap: "false",
+          scroll_padding: true,
           instant: true,
         })
         const fullRect = full.section.getBoundingClientRect()
         full.close({ instant: true })
 
+        const centered = window.openDialog("<p>Centered</p>", {
+          id: "mobile_center",
+          position: "side",
+          mobilePosition: "center",
+          instant: true,
+        })
+        const centeredRect = centered.section.getBoundingClientRect()
+        centered.close({ instant: true })
+
         return {
           halfPosition: half.position,
           halfTop: halfRect.top,
+          halfLeft: halfRect.left,
           halfHeight: halfRect.height,
+          paddedTop: paddedRect.top,
+          paddedBottomGap: window.innerHeight - paddedRect.bottom,
+          paddedLeft: paddedRect.left,
+          paddedRightGap: window.innerWidth - paddedRect.right,
           fullTop: fullRect.top,
+          fullLeft: fullRect.left,
           fullHeight: fullRect.height,
+          centeredPosition: centered.position,
+          centeredTopGap: centeredRect.top,
+          centeredBottomGap: window.innerHeight - centeredRect.bottom,
+          centeredLeft: centeredRect.left,
+          centeredRightGap: window.innerWidth - centeredRect.right,
           viewportHeight: window.innerHeight,
         }
       })()
     JS
     assert_equal "bottom", mobile_sheets["halfPosition"]
     assert_in_delta mobile_sheets["viewportHeight"] * 0.5, mobile_sheets["halfTop"], 20
-    assert_in_delta mobile_sheets["viewportHeight"] * 0.9, mobile_sheets["halfHeight"], 10
+    assert_operator mobile_sheets["halfLeft"], :>, 4
+    assert_operator mobile_sheets["paddedTop"], :>, 4
+    assert_operator mobile_sheets["paddedBottomGap"], :>, 4
+    assert_operator mobile_sheets["paddedLeft"], :>, 4
+    assert_operator mobile_sheets["paddedRightGap"], :>, 4
     assert_in_delta 0, mobile_sheets["fullTop"], 4
+    assert_in_delta 0, mobile_sheets["fullLeft"], 4
     assert_in_delta mobile_sheets["viewportHeight"], mobile_sheets["fullHeight"], 4
+    assert_equal "center", mobile_sheets["centeredPosition"]
+    assert_in_delta mobile_sheets["centeredTopGap"], mobile_sheets["centeredBottomGap"], 4
+    assert_in_delta mobile_sheets["centeredLeft"], mobile_sheets["centeredRightGap"], 4
+    assert_operator mobile_sheets["centeredLeft"], :>, 4
   ensure
     page.current_window.resize_to(1200, 900)
   end

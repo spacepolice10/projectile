@@ -33,7 +33,7 @@ class NotesTest < ActionDispatch::SystemTestCase
     page.execute_script("window.__notesPageMarker = 'same-document'")
     find("a.note-card", text: "Sprint notes").click
 
-    assert_selector ".dialog-section[data-open][data-dialog-position='bottom'][aria-label='Note']"
+    assert_selector ".dialog-section[data-open][data-dialog-position='side'][aria-label='Note']"
     assert_equal "same-document", page.evaluate_script("window.__notesPageMarker")
 
     page.execute_script(<<~JS)
@@ -45,6 +45,8 @@ class NotesTest < ActionDispatch::SystemTestCase
       assert_no_link "Edit note"
       assert_no_selector "a.record-detail-link"
       assert_selector "footer.record-detail-footer"
+      assert_no_selector "lexxy-toolbar"
+      assert_no_selector ".auto-save-status"
       assert_selector "form#note-form .lexxy-editor__content", text: "Initial draft"
       find("form#note-form .lexxy-editor__content").send_keys(" updated")
       assert_selector "form#note-form[data-saved='true']", wait: 5
@@ -57,7 +59,7 @@ class NotesTest < ActionDispatch::SystemTestCase
       find("a.record-discussion[aria-label='Discussion']").click
     end
 
-    within ".dialog-section[data-open][data-dialog-position='bottom'] article.discussion-detail" do
+    within ".dialog-section[data-open][data-dialog-position='side'] article.discussion-detail" do
       assert_no_selector ".discussion-detail-header a"
       assert_selector "h2.utility-line-clamped", text: "Sprint notes"
       find("form.message-composer .lexxy-editor__content").send_keys("Looks good", :enter)
@@ -100,12 +102,21 @@ class NotesTest < ActionDispatch::SystemTestCase
         }
       })()
     JS
-    assert_in_delta 0, mobile_metrics["left"], 1
-    assert_in_delta mobile_metrics["areaWidth"], mobile_metrics["width"], 1
+    assert_operator mobile_metrics["left"], :>, 4
+    assert_operator mobile_metrics["width"], :<, mobile_metrics["areaWidth"]
     assert_in_delta mobile_metrics["viewportHeight"] * 0.5, mobile_metrics["top"], 40
     assert_equal "auto", mobile_metrics["overflowY"]
     assert_in_delta mobile_metrics["viewportHeight"] * 0.9, mobile_metrics["height"], 10
 
+    page.send_keys(:escape)
+    assert_no_selector ".dialog-section[data-open]"
+    assert_no_selector ".dialog-section"
+
+    within "#record_#{note_record.id}" do
+      find("a.record-discussion[aria-label='Discussion, 1']").click
+    end
+    assert_selector ".dialog-section[data-open][data-dialog-position='center'][data-dialog-half-snap='false'] article.discussion-detail"
+    assert_no_selector ".dialog-section[data-open] .dialog-handle"
     page.send_keys(:escape)
     assert_no_selector ".dialog-section[data-open]"
     assert_no_selector ".dialog-section"
