@@ -2,6 +2,8 @@
 <% in_dialog = turbo_frame_request_id == "dialog_frame" %>
 
 <% access_codes_body = capture do %>
+  <p class="dashboard-meta">Use access codes as bearer tokens to authenticate with the Projectile CLI.</p>
+
   <% if @access_codes.any? %>
     <ul data-list role="list">
       <% @access_codes.each do |access_code| %>
@@ -29,7 +31,12 @@
   <%= turbo_frame_tag "dialog_frame" do %>
     <article data-layout="column" data-gapped="md">
       <header class="dialog-header-bar">
-        <h2>Access codes</h2>
+        <div class="dialog-header-leading">
+          <%= link_to edit_profile_path, data: { intent: "tertiary", size: "sm", circled: true, turbo_frame: "dialog_frame" }, aria: { label: "Back to profile" } do %>
+            <%= icon "arrow-left" %>
+          <% end %>
+          <h2>Access codes</h2>
+        </div>
         <%= link_to "New", new_access_code_path, data: { intent: "accent", size: "sm", turbo_frame: "dialog_frame" } %>
       </header>
 
@@ -39,7 +46,7 @@
 <% else %>
   <main data-layout="column" data-gapped="lg">
     <header class="page-header">
-      <%= link_to root_path, data: { intent: "tertiary", circled: true }, aria: { label: "Back to Projectile" } do %>
+      <%= link_to edit_profile_path, data: { intent: "tertiary", circled: true }, aria: { label: "Back to profile" } do %>
         <%= icon "arrow-left" %>
       <% end %>
       <h1>Access codes</h1>

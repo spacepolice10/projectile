@@ -25,6 +25,18 @@
   <% end %>
 
   <%= render "wallpapers/picker", in_dialog: in_dialog %>
+
+  <section data-container-size="<%= "sm" unless in_dialog %>" data-layout="column" data-gapped="sm" data-surface="linen">
+    <div class="management-rail">
+      <div class="management-info">
+        <strong>Access codes</strong>
+        <small>Create personal codes to sign in from the Projectile CLI.</small>
+      </div>
+      <%= link_to "Manage",
+            access_codes_path,
+            data: { intent: "default", size: "sm", turbo_frame: ("dialog_frame" if in_dialog) } %>
+    </div>
+  </section>
 <% end %>
 
 <% if in_dialog %>
