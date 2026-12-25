@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { openDialog } from "dialog"
 import { deadlineDates } from "helpers/deadline_dates"
 import { navigateCombobox } from "helpers/combobox"
 
@@ -24,70 +25,111 @@ const shortDateWithYearLabel = new Intl.DateTimeFormat("en", {
 })
 
 export default class extends Controller {
-  static targets = [ "trigger", "dialog", "textfield", "defaults", "results", "hint", "template", "input", "label", "clear" ]
+  static targets = [ "trigger", "dialogTemplate", "input", "label" ]
   static values = {
     today: String,
     mode: { type: String, default: "patch" },
     compact: { type: Boolean, default: false },
-    placeholder: { type: String, default: "Add deadline" }
+    placeholder: { type: String, default: "Add deadline" },
+    dialogId: String
   }
 
-  connect() {
-    this.search()
+  sheet = null
+
+  disconnect() {
+    this.sheet?.close({ instant: true })
+    this.sheet = null
   }
 
-  toggle(event) {
-    const open = event.newState === "open"
-    if (this.hasTriggerTarget) {
-      this.triggerTarget.setAttribute("aria-expanded", String(open))
+  open() {
+    if (!this.hasDialogTemplateTarget) return
+    if (this.sheet?.isOpen()) {
+      this.close()
+      return
     }
-    if (!open) return
 
-    this.textfieldTarget.value = ""
-    this.search()
-    this.textfieldTarget.focus()
+    const fragment = this.dialogTemplateTarget.content.cloneNode(true)
+    const container = fragment.firstElementChild
+    if (!container) return
+
+    const textfield = container.querySelector("[data-picker-textfield]")
+    const defaults = container.querySelector("[data-picker-defaults]")
+    const results = container.querySelector("[data-picker-results]")
+    const hint = container.querySelector("[data-picker-hint]")
+    const itemTemplate = container.querySelector("[data-picker-item-template]")
+    const clearItem = container.querySelector("[data-picker-clear]")
+
+    if (clearItem && this.hasInputTarget) {
+      clearItem.hidden = !this.inputTarget.value
+    }
+
+    const search = () => {
+      const query = textfield.value.trim()
+      const dates = deadlineDates(query, this.todayValue)
+      defaults.hidden = !!query
+      results.hidden = !query
+      hint.hidden = !query || dates.length > 0
+      results.replaceChildren(...dates.map((date) => {
+        const item = itemTemplate.content.firstElementChild.cloneNode(true)
+        item.querySelector("button").value = date
+        item.querySelector("[data-date-label]").textContent = fullDateLabel.format(new Date(`${date}T00:00:00Z`))
+        return item
+      }))
+    }
+
+    textfield.addEventListener("input", search)
+
+    if (this.modeValue === "field") {
+      container.addEventListener("click", (event) => {
+        const button = event.target.closest("button.picker--item")
+        if (!button) return
+        event.preventDefault()
+        this.#applyDeadline(button.value || "")
+        this.close()
+      })
+    } else if (container.tagName === "FORM") {
+      container.addEventListener("turbo:submit-end", () => this.close())
+    }
+
+    if (this.hasTriggerTarget) {
+      this.triggerTarget.setAttribute("aria-expanded", "true")
+    }
+
+    this.sheet = openDialog(container, {
+      id: this.dialogIdValue || undefined,
+      className: "picker-dialog deadline-picker-dialog",
+      position: "bottom",
+      halfSnap: true,
+      label: "Deadline",
+      restoreFocus: this.hasTriggerTarget ? this.triggerTarget : undefined,
+      autoFocus: false,
+      onClose: (handle) => {
+        if (this.sheet === handle) this.sheet = null
+        if (this.hasTriggerTarget) {
+          this.triggerTarget.setAttribute("aria-expanded", "false")
+        }
+      },
+    })
+
+    if (!this.sheet) return
+
+    this.sheet.section.addEventListener("keydown", (event) => {
+      this.#navigate(event, textfield, defaults, results, search)
+    })
+
+    textfield.focus({ preventScroll: true })
   }
 
   close() {
-    if (this.hasDialogTarget) {
-      if (this.dialogTarget.matches(":popover-open")) {
-        this.dialogTarget.hidePopover()
-      } else if (this.dialogTarget.open) {
-        this.dialogTarget.close()
-      }
-    }
-    if (this.hasTriggerTarget) this.triggerTarget.focus()
+    this.sheet?.close()
   }
 
-  select(event) {
-    if (this.modeValue !== "field") return
-    event.preventDefault()
-
-    const date = event.currentTarget.value || ""
-    this.#applyDeadline(date)
-    this.close()
-  }
-
-  search() {
-    const query = this.textfieldTarget.value.trim()
-    const dates = deadlineDates(query, this.todayValue)
-    this.defaultsTarget.hidden = !!query
-    this.resultsTarget.hidden = !query
-    this.hintTarget.hidden = !query || dates.length > 0
-    this.resultsTarget.replaceChildren(...dates.map((date) => {
-      const item = this.templateTarget.content.firstElementChild.cloneNode(true)
-      item.querySelector("button").value = date
-      item.querySelector("[data-date-label]").textContent = fullDateLabel.format(new Date(`${date}T00:00:00Z`))
-      return item
-    }))
-  }
-
-  navigate(event) {
+  #navigate(event, textfield, defaults, results, search) {
     if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
-    const list = this.defaultsTarget.hidden ? this.resultsTarget : this.defaultsTarget
-    const buttons = [...list.querySelectorAll("li:not([hidden]) button")]
+    const list = defaults.hidden ? results : defaults
+    const buttons = [ ...list.querySelectorAll("li:not([hidden]) button") ]
 
-    if (event.key === "Enter" && event.target === this.textfieldTarget) {
+    if (event.key === "Enter" && event.target === textfield) {
       event.preventDefault()
       if (buttons[0]) {
         if (this.modeValue === "field") {
@@ -96,19 +138,19 @@ export default class extends Controller {
           buttons[0].form.requestSubmit(buttons[0])
         }
       }
-    } else if (["ArrowDown", "ArrowUp"].includes(event.key)) {
+    } else if ([ "ArrowDown", "ArrowUp" ].includes(event.key)) {
       event.preventDefault()
       const direction = event.key === "ArrowDown" ? "down" : "up"
       const index = navigateCombobox(buttons.indexOf(event.target), direction, buttons.length)
-      const target = buttons[index] || this.textfieldTarget
-      target.focus()
+      const target = buttons[index] || textfield
+      target.focus({ preventScroll: true })
     } else if (event.key === "Escape") {
       event.preventDefault()
       event.stopPropagation()
-      if (this.textfieldTarget.value.trim()) {
-        this.textfieldTarget.value = ""
-        this.search()
-        this.textfieldTarget.focus()
+      if (textfield.value.trim()) {
+        textfield.value = ""
+        search()
+        textfield.focus({ preventScroll: true })
       } else {
         this.close()
       }
@@ -117,8 +159,6 @@ export default class extends Controller {
 
   #applyDeadline(isoDate) {
     if (this.hasInputTarget) this.inputTarget.value = isoDate
-    if (this.hasClearTarget) this.clearTarget.hidden = !isoDate
-
     if (!this.hasLabelTarget) return
 
     if (!isoDate) {

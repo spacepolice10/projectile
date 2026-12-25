@@ -295,23 +295,8 @@
         box-shadow: none;
         pointer-events: none;
 
-        &>:not(.tabbar, #tabbar_dialog, .contained-dialog-backdrop) {
+        &>:not(.tabbar) {
           display: none;
-        }
-
-        &>.contained-dialog-backdrop {
-          position: fixed;
-          inset: 0;
-          pointer-events: auto;
-        }
-
-        &>dialog.dialog {
-          position: fixed;
-          inset-block-end: 0;
-          inset-inline: 0;
-          max-block-size: min(75dvh, 100dvb - env(safe-area-inset-top, 0px));
-          box-shadow: var(--shadow-lg);
-          pointer-events: auto;
         }
       }
 

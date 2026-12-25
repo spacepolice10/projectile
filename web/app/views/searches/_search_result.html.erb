@@ -11,10 +11,10 @@
 
   if dialog_record
     data[:turbo_prefetch] = false
-    data[:workspace_dialog] = true
-    data[:workspace_dialog_mobile] = true
-    data[:workspace_dialog_side] = true
-    data[:workspace_dialog_label] = record.search_result_type
+    data[:dialog] = true
+    data[:dialog_position] = "bottom"
+    data[:dialog_half_snap] = "true"
+    data[:dialog_label] = record.search_result_type
   end
 
   if record
@@ -26,8 +26,8 @@
   end
 
   if combobox
-    data[:search_dialog_target] = "item"
-    actions << "click->search-dialog#close" unless dialog_record
+    data[:quick_search_target] = "item"
+    actions << "click->quick-search#close" unless dialog_record
   end
 
   data[:action] = actions.join(" ") if actions.any?
@@ -36,6 +36,7 @@
   <%= link_to path,
         class: class_names("search-result-link", ("search-dialog-item" if combobox), link_class),
         role: ("option" if combobox),
+        aria: ({ selected: "false" } if combobox),
         tabindex: ("-1" if combobox),
         data: data do %>
     <%= yield %>

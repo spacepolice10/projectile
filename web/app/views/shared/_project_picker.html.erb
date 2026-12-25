@@ -13,18 +13,21 @@
   <div class="<%= class_names("picker-field", "project-picker", "picker-field--compact": compact) %>"
        data-controller="project-picker"
        data-project-picker-mode-value="<%= mode %>"
-       data-project-picker-selected-id-value="<%= current_project&.id %>">
+       data-project-picker-selected-id-value="<%= current_project&.id %>"
+       data-project-picker-dialog-id-value="<%= dialog_id %>"
+       data-project-picker-label-value="<%= label %>">
     <% if mode == :field %>
       <%= hidden_field_tag input_name, current_project&.id, id: field_id, data: { project_picker_target: "input" } %>
     <% end %>
 
     <button type="button"
             class="picker-trigger card"
-            popovertarget="<%= dialog_id %>"
+            aria-controls="<%= dialog_id %>"
             aria-haspopup="dialog"
             aria-expanded="false"
             aria-label="<%= label %>"
-            data-project-picker-target="trigger">
+            data-project-picker-target="trigger"
+            data-action="click->project-picker#open">
       <span class="project-picker-avatar" aria-hidden="true" data-project-picker-target="triggerAvatar">
         <% if current_project %>
           <%= project_sidebar_avatar(current_project) %>
@@ -36,22 +39,16 @@
       <span class="picker-trigger-chevron"><%= icon "chevron-down" %></span>
     </button>
 
-    <dialog id="<%= dialog_id %>"
-            class="dialog card picker-dialog"
-            popover
-            aria-label="<%= label %>"
-            data-project-picker-target="dialog"
-            data-action="toggle->project-picker#toggle keydown->project-picker#navigate">
+    <template data-project-picker-target="dialogTemplate">
       <% list_content = capture do %>
         <input type="text"
                autocomplete="off"
                class="picker--request"
                placeholder="Filter projects…"
                aria-label="Filter <%= label.downcase %>"
-               data-project-picker-target="textfield"
-               data-action="input->project-picker#search">
+               data-picker-textfield>
 
-        <ul class="picker--list" role="list" data-project-picker-target="list">
+        <ul class="picker--list" role="list" data-picker-list>
           <% projects.each do |item| %>
             <% selected = item.id == current_project&.id %>
             <li>
@@ -62,8 +59,7 @@
                         class="picker--item"
                         aria-pressed="<%= selected %>"
                         data-project-id="<%= item.id %>"
-                        data-search-text="<%= item.name.downcase %>"
-                        data-action="click->project-picker#choosePatch">
+                        data-search-text="<%= item.name.downcase %>">
                   <span class="project-picker-avatar" aria-hidden="true"><%= project_sidebar_avatar(item) %></span>
                   <span class="project-picker-name"><%= item.name %></span>
                   <%= tag.span icon("check"), class: "picker--item-meta project-picker-check", hidden: !selected, aria: { hidden: true } %>
@@ -73,8 +69,7 @@
                         class="picker--item"
                         aria-pressed="<%= selected %>"
                         data-project-id="<%= item.id %>"
-                        data-search-text="<%= item.name.downcase %>"
-                        data-action="click->project-picker#select">
+                        data-search-text="<%= item.name.downcase %>">
                   <span class="project-picker-avatar" aria-hidden="true"><%= project_sidebar_avatar(item) %></span>
                   <span class="project-picker-name"><%= item.name %></span>
                   <%= tag.span icon("check"), class: "picker--item-meta project-picker-check", hidden: !selected, aria: { hidden: true } %>
@@ -84,7 +79,7 @@
           <% end %>
         </ul>
 
-        <p class="picker--hint" hidden data-project-picker-target="hint">
+        <p class="picker--hint" hidden data-picker-hint>
           No matching projects.
         </p>
       <% end %>
@@ -98,7 +93,7 @@
           <%= list_content %>
         </div>
       <% end %>
-    </dialog>
+    </template>
   </div>
 <% elsif current_project %>
   <div class="picker-trigger picker-trigger--static card" aria-label="<%= label %>: <%= current_project.name %>">
