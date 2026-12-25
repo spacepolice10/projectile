@@ -21,14 +21,15 @@
       align-items: center;
       justify-content: center;
       gap: 0.4ch;
-      min-block-size: calc(var(--control-height) - var(--_tabs-pad) * 2);
-      padding-block: var(--space-v-half);
-      padding-inline: var(--space-h);
+      min-block-size: calc(var(--control-height) - var(--_tabs-pad) * 2 - 2px);
+      padding-block: 0;
+      padding-inline: 0.75rem;
       border: 1px solid transparent;
       border-radius: var(--_tabs-radius);
       color: var(--color-invert-3);
       font-size: var(--font-size-sm);
       font-weight: var(--font-weight-medium);
+      line-height: var(--line-height-heading);
       text-decoration: none;
       user-select: none;
       transition:

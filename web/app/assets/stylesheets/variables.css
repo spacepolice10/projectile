@@ -72,7 +72,9 @@
 
     /* Controls */
     --coarse-target: 2.75rem;
-    --control-height: 2.125rem;
+    --control-height-sm: 1.875rem;
+    --control-height: 2.25rem;
+    --control-height-lg: 2.625rem;
     --mobile-tabbar-offset: calc(var(--control-height) + var(--space-v-3) + env(safe-area-inset-bottom, 0px));
 
     /* Borders */

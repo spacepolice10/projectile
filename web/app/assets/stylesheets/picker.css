@@ -103,7 +103,7 @@
     gap: var(--space-h-half);
     inline-size: 100%;
     min-block-size: var(--control-height);
-    padding-block: var(--space-v-half);
+    padding-block: 0;
     padding-inline: 0.75rem;
     border: var(--border-subtle);
     border-radius: var(--radius-sm);
@@ -113,6 +113,7 @@
     color: var(--color-invert-1);
     font-size: var(--font-size-base-reading);
     font-weight: var(--font-weight-regular);
+    line-height: var(--line-height-heading);
     text-align: start;
 
     & > .icon-wrap {
@@ -175,10 +176,10 @@
 
       inline-size: auto;
       max-inline-size: 9.5rem;
-      min-block-size: 1.75rem;
+      min-block-size: var(--control-height-sm);
       gap: 0.3rem;
-      padding-block: 0.15rem;
-      padding-inline: 0.45rem;
+      padding-block: 0;
+      padding-inline: 0.5rem;
       font-size: var(--font-size-2xs);
       line-height: 1.2;
 

@@ -15,15 +15,16 @@
   ) {
     display: block;
     inline-size: 100%;
-    min-block-size: var(--control-height);
-    padding-block: var(--space-v-half);
-    padding-inline: var(--space-h-half);
+    block-size: var(--control-height);
+    padding-block: 0;
+    padding-inline: 0.75rem;
     border: var(--border-subtle);
     border-radius: var(--radius-sm);
     background-color: var(--color-1);
     box-shadow: var(--shadow-cavited);
     color: var(--color-invert-1);
     font-size: var(--font-size-base-typing);
+    line-height: var(--line-height-heading);
     caret-color: var(--color-accent-1);
     transition:
       border-color var(--duration-fast) ease-out,
@@ -62,9 +63,11 @@
   }
 
   :where(textarea) {
+    block-size: auto;
     min-block-size: 4lh;
     max-block-size: 18lh;
     padding-block: var(--space-v);
+    line-height: var(--line-height-body);
   }
 
   :where(input[type="file"]) {
@@ -76,9 +79,9 @@
     &::file-selector-button {
       display: inline-flex;
       align-items: center;
-      min-block-size: var(--control-height);
-      padding-block: var(--space-v-half);
-      padding-inline: var(--space-h);
+      block-size: var(--control-height);
+      padding-block: 0;
+      padding-inline: 0.75rem;
       margin-inline-end: var(--space-h-half);
       border: 1px solid light-dark(
         color-mix(in oklch, var(--color-2), oklch(0 0 none) 12%),
@@ -154,11 +157,15 @@
       ),
       textarea
     ) {
-      min-block-size: var(--coarse-target);
+      block-size: var(--coarse-target);
+    }
+
+    :where(textarea) {
+      block-size: auto;
     }
 
     :where(input[type="file"])::file-selector-button {
-      min-block-size: var(--coarse-target);
+      block-size: var(--coarse-target);
     }
   }
 }
@@ -255,7 +262,7 @@ lexxy-editor lexxy-toolbar {
 
 @layer components {
   :is(.message-composer, .post-composer, .task-composer) {
-    --_composer-padding: var(--space-v-half);
+    --_composer-padding: 0.25rem;
     --_composer-radius: var(--radius-sm);
     --_composer-surface: light-dark(
       oklch(0.99 0.002 80 / 0.88),

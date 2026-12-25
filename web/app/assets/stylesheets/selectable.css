@@ -4,15 +4,16 @@
     align-items: center;
     gap: var(--space-h-half);
     max-inline-size: 100%;
-    min-block-size: var(--control-height);
-    padding-block: var(--space-v-half);
-    padding-inline: var(--space-h);
+    block-size: var(--control-height);
+    padding-block: 0;
+    padding-inline: 0.75rem;
     border: var(--border-subtle);
     border-radius: var(--radius-sm);
     background-color: var(--color-1);
     box-shadow: var(--shadow-cavited);
     color: var(--color-invert-1);
     font-size: var(--font-size-base-typing);
+    line-height: var(--line-height-heading);
     cursor: pointer;
     touch-action: manipulation;
     transition:
@@ -103,7 +104,7 @@
 
   @media (pointer: coarse) {
     :where(select:not(.pressable)) {
-      min-block-size: var(--coarse-target);
+      block-size: var(--coarse-target);
     }
   }
 }
