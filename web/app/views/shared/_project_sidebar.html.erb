@@ -51,7 +51,7 @@
           <% else %>
             <%= link_to "People", project_people_path(project), data: { intent: "default", size: "sm" }, aria: { current: ("page" if people_section) } %>
           <% end %>
-          <% if membership.allowed_create_record? %>
+          <% if membership.allowed_update_project? %>
             <%= link_to "Webhooks", project_webhooks_path(project), data: { intent: "default", size: "sm" }, aria: { current: ("page" if webhook_section) } %>
           <% end %>
         </div>

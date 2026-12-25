@@ -32,11 +32,6 @@
     <% if @webhooks.any? %>
       <ul data-list role="list">
         <% @webhooks.each do |webhook| %>
-          <% subtitle_parts = [ webhook.active? ? "Active" : "Paused" ] %>
-          <% if current_project_membership.creator? && webhook.user_id != Current.user.id %>
-            <% subtitle_parts << (webhook.user.name.presence || "User ##{webhook.user_id}") %>
-          <% end %>
-
           <li>
             <details data-list-item name="project-webhook">
               <summary class="webhook-rail">
@@ -46,7 +41,7 @@
                   <small>
                     <code><%= webhook.code_prefix %>…</code>
                     <span aria-hidden="true">·</span>
-                    <span><%= subtitle_parts.join(" · ") %></span>
+                    <span><%= webhook.active? ? "Active" : "Paused" %></span>
                   </small>
                 </div>
                 <span class="webhook-chevron"><%= icon "chevron-down" %></span>

@@ -4,7 +4,6 @@ class Webhook < ApplicationRecord
   PREFIX_DISPLAY_LENGTH = 8
   RECORDABLE_TYPES = { "task" => Task, "note" => Note }.freeze
 
-  belongs_to :user
   belongs_to :project
 
   attr_reader :code
@@ -14,7 +13,6 @@ class Webhook < ApplicationRecord
   validates :name, presence: true, length: { maximum: 255 }
   validates :code_digest, :code_prefix, presence: true
   validates :code_digest, uniqueness: true
-  validate :allowed_project, on: :create
 
   before_validation :generate_code, on: :create
 
@@ -28,10 +26,6 @@ class Webhook < ApplicationRecord
     Digest::SHA256.hexdigest(code)
   end
 
-  def allowed_create_record?
-    project.membership_of(user)&.allowed_create_record?
-  end
-
   def create_record!(type:, body:)
     recordable_class = RECORDABLE_TYPES[type]
     unless recordable_class && body.is_a?(String) && body.present?
@@ -39,16 +33,13 @@ class Webhook < ApplicationRecord
       raise ActiveRecord::RecordInvalid, self
     end
 
-    record = project.records.create!(user: user, recordable: recordable_class.new(body: ERB::Util.html_escape(body).to_s.gsub("\n", "<br>")))
-    record.record_activity(:created, creator: user)
+    author = project.user
+    record = project.records.create!(user: author, recordable: recordable_class.new(body: ERB::Util.html_escape(body).to_s.gsub("\n", "<br>")))
+    record.record_activity(:created, creator: author)
     record
   end
 
   private
-    def allowed_project
-      errors.add(:project, "does not allow record creation") unless project && user && allowed_create_record?
-    end
-
     def generate_code
       return if code_digest.present?
 

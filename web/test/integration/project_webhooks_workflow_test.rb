@@ -53,66 +53,51 @@ class ProjectWebhooksWorkflowTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
-  test "enforces creator, contributor, follower, and non-member boundaries on project webhooks" do
+  test "enforces project ownership boundaries on project webhooks" do
     creator = users(:one)
     contributor = users(:two)
-    follower = User.create!(email_address: "follower@example.com", name: "Follower")
+    follower = User.create!(email_address: "follower@example.com", name: "Follower", onboarding_finished_at: Time.current)
     project = creator.projects.create!(name: "Shared ops", visibility: :public)
+    other_project = creator.projects.create!(name: "Other ops")
     project.project_memberships.create!(user: contributor, role: :contributor)
     project.project_memberships.create!(user: follower, role: :follower)
 
-    creator_hook = creator.webhooks.create!(project: project, name: "Creator hook")
-    contributor_hook = contributor.webhooks.create!(project: project, name: "Contributor hook")
+    hook = project.webhooks.create!(name: "Project hook")
+    other_hook = other_project.webhooks.create!(name: "Other hook")
 
-    sign_in_as(contributor)
-    get project_path(project)
-    assert_response :success
-    assert_select ".project-navigation-actions a[href=?]", project_webhooks_path(project), text: "Webhooks"
+    [ contributor, follower ].each do |member|
+      sign_in_as(member)
+      get project_path(project)
+      assert_response :success
+      assert_select ".project-navigation-actions a[href=?]", project_webhooks_path(project), count: 0
 
-    get project_webhooks_path(project)
-    assert_response :success
-    assert_includes response.body, "Contributor hook"
-    assert_not_includes response.body, "Creator hook"
+      get project_webhooks_path(project)
+      assert_response :forbidden
 
-    patch project_webhook_path(project, creator_hook), params: { webhook: { name: "Hijacked" } }
-    assert_response :not_found
-    assert_equal "Creator hook", creator_hook.reload.name
+      post project_webhooks_path(project), params: { webhook: { name: "Forbidden" } }
+      assert_response :forbidden
 
-    delete project_webhook_path(project, creator_hook)
-    assert_response :not_found
+      patch project_webhook_path(project, hook), params: { webhook: { name: "Hijacked" } }
+      assert_response :forbidden
+      assert_equal "Project hook", hook.reload.name
 
-    delete project_webhook_path(project, contributor_hook)
-    assert_redirected_to project_webhooks_path(project)
-
-    contributor_hook = contributor.webhooks.create!(project: project, name: "Contributor second hook")
-
-    sign_in_as(follower)
-    get project_path(project)
-    assert_response :success
-    assert_select ".project-navigation-actions a[href=?]", project_webhooks_path(project), count: 0
-
-    get project_webhooks_path(project)
-    assert_response :forbidden
-
-    post project_webhooks_path(project), params: { webhook: { name: "Forbidden" } }
-    assert_response :forbidden
+      delete project_webhook_path(project, hook)
+      assert_response :forbidden
+    end
 
     sign_in_as(creator)
-    get project_webhooks_path(project)
-    assert_response :success
-    assert_includes response.body, "Creator hook"
-    assert_includes response.body, "Contributor second hook"
+    get project_webhook_path(project, other_hook)
+    assert_response :not_found
 
-    delete project_webhook_path(project, contributor_hook)
+    delete project_webhook_path(project, hook)
     assert_redirected_to project_webhooks_path(project)
-    assert_not Webhook.exists?(contributor_hook.id)
+    assert_not Webhook.exists?(hook.id)
+    assert Webhook.exists?(other_hook.id)
   end
 
-  test "supports full JSON API workflow for project webhooks without leaking secret or email" do
+  test "supports full JSON API workflow for project webhooks without leaking secret" do
     creator = users(:one)
-    contributor = users(:two)
     project = creator.projects.create!(name: "API webhooks", visibility: :public)
-    project.project_memberships.create!(user: contributor, role: :contributor)
     creator_headers = { "Accept" => "application/json", "Authorization" => "Bearer #{creator.access_codes.create!.code}" }
 
     post project_webhooks_path(project), params: { webhook: { name: "" } }, headers: creator_headers, as: :json
@@ -128,8 +113,6 @@ class ProjectWebhooksWorkflowTest < ActionDispatch::IntegrationTest
     assert_equal expected_url, created["url"]
     assert_equal project.id, created["project_id"]
     assert_match %r{/webhooks/wh_}, created["intake_url"]
-    assert_not created["creator"].key?("email_address")
-    assert_not_includes response.body, creator.email_address
 
     get project_webhooks_path(project), headers: creator_headers
     assert_response :ok
@@ -137,7 +120,6 @@ class ProjectWebhooksWorkflowTest < ActionDispatch::IntegrationTest
     assert_equal created["id"], listed["id"]
     assert_nil listed["intake_url"]
     assert_not_includes response.body, created["intake_url"]
-    assert_not_includes response.body, creator.email_address
 
     get project_webhook_path(project, created["id"]), headers: creator_headers
     assert_response :ok

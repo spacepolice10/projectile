@@ -1,26 +1,26 @@
 class Projects::WebhooksController < ApplicationController
   include ProjectScoped
 
-  require_project_permission :allowed_create_record?
+  require_project_permission :allowed_update_project?
   before_action :set_webhook, only: %i[ show edit update destroy ]
 
   def index
-    @webhooks = scoped_webhooks.includes(user: :avatar_attachment).order(created_at: :desc, id: :desc)
-    @webhook = @project.webhooks.new(user: Current.user)
+    @webhooks = @project.webhooks.order(created_at: :desc, id: :desc)
+    @webhook = @project.webhooks.new
   end
 
   def show
   end
 
   def new
-    @webhook = @project.webhooks.new(user: Current.user)
+    @webhook = @project.webhooks.new
   end
 
   def edit
   end
 
   def create
-    @webhook = Current.user.webhooks.new(create_webhook_params.merge(project: @project))
+    @webhook = @project.webhooks.new(create_webhook_params)
 
     if @webhook.save
       response.headers["Cache-Control"] = "no-store"
@@ -31,7 +31,7 @@ class Projects::WebhooksController < ApplicationController
     else
       respond_to do |format|
         format.html do
-          @webhooks = scoped_webhooks.includes(user: :avatar_attachment).order(created_at: :desc, id: :desc)
+          @webhooks = @project.webhooks.order(created_at: :desc, id: :desc)
           render :index, status: :unprocessable_entity
         end
         format.json { render json: { errors: @webhook.errors.to_hash }, status: :unprocessable_entity }
@@ -68,16 +68,8 @@ class Projects::WebhooksController < ApplicationController
   end
 
   private
-    def scoped_webhooks
-      if current_project_membership.creator?
-        @project.webhooks
-      else
-        @project.webhooks.where(user: Current.user)
-      end
-    end
-
     def set_webhook
-      @webhook = scoped_webhooks.includes(user: :avatar_attachment).find(params[:id])
+      @webhook = @project.webhooks.find(params[:id])
     end
 
     def create_webhook_params

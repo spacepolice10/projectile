@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_223000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_090823) do
   create_table "access_codes", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "code_digest", null: false
@@ -269,7 +269,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_223000) do
   end
 
   create_table "webhooks", force: :cascade do |t|
-    t.integer "user_id", null: false
     t.integer "project_id", null: false
     t.string "name", null: false
     t.string "code_digest", null: false
@@ -279,7 +278,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_223000) do
     t.datetime "updated_at", null: false
     t.index ["code_digest"], name: "index_webhooks_on_code_digest", unique: true
     t.index ["project_id"], name: "index_webhooks_on_project_id"
-    t.index ["user_id"], name: "index_webhooks_on_user_id"
   end
 
   add_foreign_key "access_codes", "users"
@@ -307,7 +305,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_223000) do
   add_foreign_key "subtasks", "tasklists"
   add_foreign_key "tasklists", "tasks"
   add_foreign_key "webhooks", "projects"
-  add_foreign_key "webhooks", "users"
 
   # Virtual tables defined in this database.
   # Note that virtual tables may not work with other database engines. Be careful if changing database.

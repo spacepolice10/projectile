@@ -70,7 +70,7 @@ class ActivityWorkflowsTest < ActionDispatch::IntegrationTest
     assert_response :ok
     assert_equal %w[ note_updated note_created ], response.parsed_body.pluck("action")
 
-    webhook = @owner.webhooks.create!(project: @project, name: "CI")
+    webhook = @project.webhooks.create!(name: "CI")
     post webhook_intake_path(webhook.code), params: { type: "task", body: "From webhook" }, as: :json
     assert_response :created
 
