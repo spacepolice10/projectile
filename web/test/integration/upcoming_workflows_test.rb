@@ -27,8 +27,8 @@ class UpcomingWorkflowsTest < ActionDispatch::IntegrationTest
     sign_in_as @owner
     get upcoming_path
     assert_response :success
-    assert_select "nav.tabbar a[href=?][data-workspace-dialog='true'][data-workspace-dialog-label='Upcoming']", upcoming_path
-    assert_select "turbo-frame#workspace_dialog_frame" do
+    assert_select "nav.tabbar a[href=?][data-dialog='true'][data-dialog-label='Upcoming']", upcoming_path
+    assert_select "turbo-frame#dialog_frame" do
       assert_select "li", text: /Due today/
       assert_select "li", text: /Due in 5 days/
       assert_select "li", text: /Due in 6 days/, count: 0

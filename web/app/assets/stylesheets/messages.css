@@ -1,8 +1,10 @@
 @layer components {
-  dialog.workspace-dialog[open]:has(.discussion-detail) {
+  .dialog-body:has(.discussion-detail) {
     display: flex;
     flex-direction: column;
     overflow: hidden;
+    animation: none;
+    mask-image: none;
 
     & > turbo-frame {
       flex: 1;
@@ -30,6 +32,8 @@
   }
 
   .discussion-scroll {
+    --dialog-fade-size: 1.5rem;
+
     flex: 1;
     min-block-size: 0;
     display: flex;
@@ -37,6 +41,19 @@
     gap: var(--space-v);
     overflow-y: auto;
     overscroll-behavior: contain;
+    scroll-timeline: --discussion-scroll block;
+    animation:
+      dialog-body-fade-top linear both,
+      dialog-body-fade-bottom linear both;
+    animation-timeline: --discussion-scroll, --discussion-scroll;
+    animation-range: 0px 2rem, calc(100% - 2rem) 100%;
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 0,
+      black var(--_dialog-fade-top),
+      black calc(100% - var(--_dialog-fade-bottom)),
+      transparent 100%
+    );
 
     & > .messages-list {
       margin-block-start: auto;

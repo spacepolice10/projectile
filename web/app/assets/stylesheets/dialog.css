@@ -1,105 +1,156 @@
+@property --_dialog-fade-top {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --_dialog-fade-bottom {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
 @layer components {
-  .contained-dialog-backdrop {
+  @keyframes dialog-backdrop-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes dialog-stack {
+    from {
+      transform: translate3d(0, 0, 0) scale(1);
+      filter: brightness(1);
+    }
+    to {
+      transform: translate3d(
+        calc(var(--_dialog-stack-x, 0px) * var(--stacking, 1)),
+        calc(var(--_dialog-stack-y, -1rem) * var(--stacking, 1)),
+        0
+      ) scale(calc(1 - var(--dialog-stack-scale, 0.05) * var(--stacking, 1)));
+      filter: brightness(calc(1 - var(--dialog-stack-dim, 0.08) * var(--stacking, 1)));
+    }
+  }
+
+  @keyframes dialog-body-fade-top {
+    from {
+      --_dialog-fade-top: 0px;
+    }
+    to {
+      --_dialog-fade-top: var(--dialog-fade-size, 1.5rem);
+    }
+  }
+
+  @keyframes dialog-body-fade-bottom {
+    from {
+      --_dialog-fade-bottom: var(--dialog-fade-size, 1.5rem);
+    }
+    to {
+      --_dialog-fade-bottom: 0px;
+    }
+  }
+
+  .dialog-host {
+    display: contents;
+  }
+
+  .dialog-area {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-composer-dialog);
+    overflow: hidden;
+    container-type: size;
+    pointer-events: none;
+  }
+
+  .dialog-backdrop {
     position: absolute;
     inset: 0;
-    z-index: var(--z-dialog-backdrop);
+    background-color: var(--dialog-backdrop-bg, oklch(0% 0 0 / 0.35));
+    pointer-events: none;
+    animation-name: dialog-backdrop-fade;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-range: entry;
   }
 
-  :is(dialog.dialog, dialog.composer-dialog) {
-    --card-border: 1px solid light-dark(oklch(0.18 0.012 80 / 0.16), oklch(1 0 none / 0.14));
-    --card-shadow: var(--shadow-lg);
-
-    padding-block: var(--space-v);
-    padding-inline: var(--space-h-half);
-    opacity: 0;
-    translate: 0 100%;
-    transition:
-      translate var(--duration-fast) ease,
-      opacity var(--duration-fast) ease,
-      display var(--duration-fast) allow-discrete,
-      overlay var(--duration-fast) allow-discrete;
-    transition-behavior: allow-discrete;
-
-    &:modal,
-    &[open],
-    &:popover-open {
-      display: block;
-      opacity: 1;
-      translate: 0 0;
-
-      @starting-style {
-        opacity: 0;
-        translate: 0 100%;
-      }
-    }
-  }
-
-  .project-sidebar > dialog.dialog {
+  .dialog-scroller {
     position: absolute;
-    inset-block-end: var(--space-v-half);
-    inset-inline: var(--space-h-half);
-    inline-size: calc(100% - var(--space-h));
-    max-block-size: calc(100% - var(--space-v));
-  }
-
-  dialog.dialog {
-    position: fixed;
-    z-index: var(--z-dialog);
-    inset-block-start: auto;
-    inset-block-end: calc(var(--space-v) + env(safe-area-inset-bottom, 0px));
-    inset-inline: var(--space-h-half);
-    inline-size: min(calc(100% - var(--space-h)), var(--container-sm));
-    max-block-size: min(75dvh, 100dvb - env(safe-area-inset-top, 0px));
-    margin-block: auto 0;
-    margin-inline: auto;
-    overflow: auto;
-    overscroll-behavior: none;
-
-    &::backdrop {
-      background-color: oklch(0% 0 0 / 0);
-      transition:
-        background-color 140ms ease,
-        display 140ms allow-discrete,
-        overlay 140ms allow-discrete;
-      transition-behavior: allow-discrete;
-    }
-
-    &:modal::backdrop,
-    &[open]::backdrop,
-    &:popover-open::backdrop {
-      background-color: oklch(0% 0 0 / 0.35);
-
-      @starting-style {
-        background-color: oklch(0% 0 0 / 0);
-      }
-    }
-  }
-
-  dialog.tray-dialog {
-    inset-block: auto 0;
-    inset-inline: 0;
-    inline-size: 100%;
-    max-inline-size: 100%;
-    block-size: auto;
-    max-block-size: min(85dvh, 100dvb - var(--space-v-4) - env(safe-area-inset-top, 0px));
-    margin-block: auto 0;
-    margin-inline: auto;
-    padding-block: var(--space-v-2) calc(var(--space-v-2) + env(safe-area-inset-bottom, 0px));
-    padding-inline: var(--space-h-half);
-    border-inline: 0;
-    border-block-end: 0;
-    border-end-start-radius: 0;
-    border-end-end-radius: 0;
+    inset: 0;
     overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior: contain;
+    scroll-snap-type: y mandatory;
+    scrollbar-width: none;
+    pointer-events: auto;
 
-    & > turbo-frame {
-      display: block;
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
 
-      &[busy] {
-        min-block-size: 6rem;
-      }
+  .dialog-tracker {
+    position: relative;
+    inline-size: 100%;
+    block-size: calc(100cqh + var(--max, 90cqh));
+  }
+
+  .dialog-snap {
+    position: absolute;
+    inset-inline: 0;
+    block-size: 1px;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    pointer-events: none;
+  }
+
+  .dialog-scroller[data-dialog-position="side"] {
+    --dialog-width: min(calc(100cqw - var(--space-h)), 36rem);
+
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+
+    & > .dialog-tracker {
+      inline-size: calc(100cqw + var(--dialog-width));
+      block-size: 100cqh;
+    }
+
+    & .dialog-snap {
+      inset-inline: auto;
+      inset-block: 0;
+      inline-size: 1px;
+      block-size: auto;
+    }
+  }
+
+  .dialog-section {
+    --card-border: 1px solid light-dark(oklch(0.18 0.012 80 / 0.16), oklch(1 0 none / 0.14));
+    --card-shadow: var(--shadow-lg);
+    --stacking: 1;
+    --_dialog-stack-x: 0px;
+    --_dialog-stack-y: -1rem;
+
+    position: absolute;
+    inset-block-start: 100cqh;
+    inset-inline: 0;
+    inline-size: min(100cqw, var(--dialog-inline-size, 44rem));
+    block-size: var(--max, 90cqh);
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-block-end: 0;
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+    transform-origin: center top;
+    will-change: transform, filter;
+
+    &:focus {
+      outline: none;
     }
 
     & .workspace {
@@ -119,7 +170,43 @@
     }
   }
 
-  .tray-dialog-header {
+  .dialog-scroller[data-dialog-position="side"] > .dialog-section {
+    --_dialog-stack-x: -1rem;
+    --_dialog-stack-y: 0px;
+
+    inset-block: 0;
+    inset-inline-start: 100cqw;
+    inset-inline-end: auto;
+    inline-size: var(--dialog-width);
+    block-size: 100cqh;
+    margin-inline: 0;
+    border-block: 0;
+    border-inline-end: 0;
+    border-radius: var(--card-radius) 0 0 var(--card-radius);
+    transform-origin: left center;
+  }
+
+  .dialog-handle {
+    flex: none;
+    display: grid;
+    place-items: center;
+    padding-block: 0.5rem 0.25rem;
+    cursor: grab;
+
+    &::before {
+      content: "";
+      inline-size: 2.25rem;
+      block-size: 0.25rem;
+      border-radius: var(--radius-full);
+      background-color: color-mix(in oklch, var(--color-invert-4) 45%, transparent);
+    }
+  }
+
+  .dialog-header {
+    flex: none;
+  }
+
+  .dialog-header-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -134,30 +221,48 @@
     }
   }
 
-  @media (width > 40rem) {
-    dialog.tray-dialog {
-      inline-size: min(calc(100% - var(--space-h)), 40rem);
-      padding-inline: 1rem;
-      border-inline: var(--card-border);
+  .dialog-header-leading {
+    display: flex;
+    align-items: center;
+    gap: var(--space-h-half);
+    min-inline-size: 0;
+
+    & > h2 {
+      margin: 0;
+      font-size: var(--font-size-lg);
+      font-weight: var(--font-weight-strong);
+      line-height: var(--line-height-heading);
     }
   }
 
-  .composer-dialog-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: var(--z-composer-dialog-backdrop);
-    background-color: oklch(0% 0 0 / 0.14);
-  }
+  .dialog-body {
+    --dialog-fade-size: 1.5rem;
 
-  dialog.composer-dialog {
-    position: fixed;
-    z-index: var(--z-composer-dialog);
-    inset-block-start: auto;
-    inset-block-end: calc(var(--space-v) + env(safe-area-inset-bottom, 0px));
-    inset-inline: var(--space-h-half);
-    inline-size: min(calc(100% - var(--space-h)), var(--container-sm));
-    margin: 0 auto;
-    overflow: visible;
+    flex: 1;
+    min-block-size: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: auto;
+    padding-block: var(--space-v) calc(var(--space-v-2) + env(safe-area-inset-bottom, 0px));
+    padding-inline: var(--space-h-half);
+    scroll-padding-block: var(--dialog-fade-size);
+    scroll-timeline: --dialog-body-scroll block;
+    animation:
+      dialog-body-fade-top linear both,
+      dialog-body-fade-bottom linear both;
+    animation-timeline: --dialog-body-scroll, --dialog-body-scroll;
+    animation-range: 0px 2rem, calc(100% - 2rem) 100%;
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 0,
+      black var(--_dialog-fade-top),
+      black calc(100% - var(--_dialog-fade-bottom)),
+      transparent 100%
+    );
+
+    & > turbo-frame {
+      display: block;
+    }
   }
 
   .composer-dialog-body--task {
@@ -198,15 +303,9 @@
     padding: 0;
   }
 
-  dialog.composer-dialog > turbo-frame {
-    display: block;
-    max-block-size: inherit;
-  }
-
   .composer-dialog-body--note {
     display: flex;
     flex-direction: column;
-    max-block-size: calc(100dvb - var(--space-v-4) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
     min-block-size: 0;
   }
 
@@ -218,17 +317,31 @@
   }
 
   @media (width > 40rem) {
-    dialog.composer-dialog:is([data-composer-kind="task"], [data-composer-kind="note"], [data-composer-kind="post"]) {
-      inset-block: 50% auto;
-      transform: translateY(-50%);
+    .dialog-body {
+      padding-inline: 1rem;
+    }
+  }
+
+  @media (width <= 40rem) {
+    .dialog-section {
+      --dialog-inline-size: 100cqw;
+      border-inline: 0;
+    }
+
+    .dialog-section[data-dialog-half-snap="false"] {
+      border-radius: 0;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    dialog.dialog,
-    dialog.dialog::backdrop,
-    dialog.composer-dialog {
-      transition: none;
+    .dialog-scroller {
+      scroll-behavior: auto;
+    }
+
+    .dialog-section {
+      --_dialog-stack-x: 0px;
+      --_dialog-stack-y: 0px;
+      --dialog-stack-scale: 0;
     }
   }
 }

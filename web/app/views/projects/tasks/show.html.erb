@@ -1,6 +1,6 @@
 <% content_for(:title, "Task · #{@project.name} · Projectile") %>
 <% editable = current_project_membership.allowed_update_record?(@record) %>
-<% in_dialog = turbo_frame_request_id == "workspace_dialog_frame" %>
+<% in_dialog = turbo_frame_request_id == "dialog_frame" %>
 
 <% task_detail = capture do %>
   <%= render "projects/tasks/detail_header", project: @project, record: @record %>
@@ -38,7 +38,7 @@
 <% end %>
 
 <% if in_dialog %>
-  <%= turbo_frame_tag "workspace_dialog_frame" do %>
+  <%= turbo_frame_tag "dialog_frame" do %>
     <article class="task-detail" data-layout="column" data-gapped="md">
       <%= task_detail %>
     </article>
@@ -55,7 +55,7 @@
 
     <div class="workspace">
       <article class="task-detail card" data-layout="column" data-gapped="md" data-surface="linen">
-        <%= turbo_frame_tag "workspace_dialog_frame" do %>
+        <%= turbo_frame_tag "dialog_frame" do %>
           <div data-layout="column" data-gapped="md">
             <%= task_detail %>
           </div>

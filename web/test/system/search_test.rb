@@ -1,14 +1,16 @@
 require "test_helper"
 require "action_dispatch/system_test_case"
 
-module CapybaraChromeStorageReset
-  def reset!
-    super
-  rescue Selenium::WebDriver::Error::InvalidArgumentError => error
-    raise unless error.message.include?("not a valid URL")
+unless defined?(CapybaraChromeStorageReset)
+  module CapybaraChromeStorageReset
+    def reset!
+      super
+    rescue Selenium::WebDriver::Error::InvalidArgumentError => error
+      raise unless error.message.include?("not a valid URL")
+    end
   end
+  Capybara::Selenium::Driver::ChromeDriver.prepend(CapybaraChromeStorageReset)
 end
-Capybara::Selenium::Driver::ChromeDriver.prepend(CapybaraChromeStorageReset)
 
 class SearchTest < ActionDispatch::SystemTestCase
   driven_by :selenium, using: :headless_chrome, screen_size: [ 1200, 900 ]
@@ -24,7 +26,7 @@ class SearchTest < ActionDispatch::SystemTestCase
 
     within(".project-sidebar > header.project-sidebar-heading") { find("a[aria-label='Search']").click }
     assert_current_path project_path(project)
-    assert_selector "dialog#search_dialog[open]"
+    assert_selector "#search_dialog[data-open]"
     assert_selector "#search_dialog .search-dialog-empty", text: "Type to search tasks, notes, and posts."
 
     input = find("#search_dialog input[name='search_term']")
@@ -36,15 +38,18 @@ class SearchTest < ActionDispatch::SystemTestCase
 
     within("#search_dialog") { click_link "Build orbital telescope" }
     assert_current_path project_path(project)
-    assert_selector "dialog#search_dialog[open]"
-    assert_selector "dialog#workspace_dialog[open] .task-detail-title", text: "Build orbital telescope"
+    assert_selector "#search_dialog[data-open][data-has-descendants='true']"
+    assert_selector ".dialog-section[data-open][aria-label='Task'] .task-detail-title", text: "Build orbital telescope"
+    assert_equal 2, page.evaluate_script("document.getElementById('dialog_area').style.timelineScope.split(',').length")
 
     page.send_keys(:escape)
-    assert_no_selector "dialog#workspace_dialog[open]"
-    assert_selector "dialog#search_dialog[open]"
+    assert_no_selector ".dialog-section[aria-label='Task']"
+    assert_selector "#search_dialog[data-open]"
+    assert_equal 1, page.evaluate_script("document.getElementById('dialog_area').style.timelineScope.split(',').length")
 
     page.send_keys(:escape)
-    assert_no_selector "dialog#search_dialog[open]"
+    assert_no_selector "#search_dialog[data-open]"
+    assert_no_selector "#search_dialog"
 
     within(".project-sidebar > header.project-sidebar-heading") { find("a[aria-label='Search']").click }
     assert_selector "#search_dialog .search-dialog-heading", text: "Recent"
@@ -56,11 +61,11 @@ class SearchTest < ActionDispatch::SystemTestCase
 
     input.send_keys(:escape)
     assert_equal "", input.value
-    assert_selector "dialog#search_dialog[open]"
+    assert_selector "#search_dialog[data-open]"
     assert_selector "#search_dialog .search-dialog-heading", text: "Recent"
 
     input.send_keys(:escape)
-    assert_no_selector "dialog#search_dialog[open]"
+    assert_no_selector "#search_dialog[data-open]"
 
     within(".project-sidebar > header.project-sidebar-heading") { find("a[aria-label='Search']").click }
     input = find("#search_dialog input[name='search_term']")
@@ -83,30 +88,31 @@ class SearchTest < ActionDispatch::SystemTestCase
     visit project_path(project)
 
     find("body").send_keys("4", ".", "/", :space, :arrow_down)
-    assert_no_selector "dialog#search_dialog[open]"
+    assert_no_selector "#search_dialog[data-open]"
 
     page.execute_script(<<~JS)
       for (const options of [{ctrlKey: true}, {metaKey: true}, {altKey: true}, {isComposing: true}, {keyCode: 229}, {repeat: true}]) {
         document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "a", bubbles: true, cancelable: true, ...options }))
       }
     JS
-    assert_no_selector "dialog#search_dialog[open]"
+    assert_no_selector "#search_dialog[data-open]"
 
     editor = find(".post-composer .lexxy-editor__content")
     editor.click
     editor.send_keys("Draft post")
     assert_equal "Draft post", editor.text
-    assert_no_selector "dialog#search_dialog[open]"
+    assert_no_selector "#search_dialog[data-open]"
     page.execute_script("document.activeElement.blur()")
 
     find("body").send_keys([ :shift, "t" ])
-    assert_selector "#composer_dialog[open][data-composer-kind='task']"
-    assert_no_selector "dialog#search_dialog[open]"
+    assert_selector "#composer_dialog[data-open][data-composer-kind='task']"
+    assert_no_selector "#search_dialog[data-open]"
     page.send_keys(:escape)
-    assert_no_selector "#composer_dialog[open]"
+    assert_no_selector "#composer_dialog[data-open]"
+    assert_no_selector "#composer_dialog"
 
     find("body").send_keys("k")
-    input = find("dialog#search_dialog[open] input[name='search_term']:focus")
+    input = find("#search_dialog[data-open] input[name='search_term']:focus")
     assert_equal "k", input.value
 
     input.send_keys("ite")
@@ -127,23 +133,24 @@ class SearchTest < ActionDispatch::SystemTestCase
 
     input.send_keys(:enter)
     assert_current_path project_path(project)
-    assert_selector "dialog#search_dialog[open]"
-    assert_selector "dialog#workspace_dialog[open] article.task-detail"
+    assert_selector "#search_dialog[data-open]"
+    assert_selector ".dialog-section[data-open][aria-label='Task'] article.task-detail"
 
     page.send_keys(:escape)
-    assert_no_selector "dialog#workspace_dialog[open]"
-    assert_selector "dialog#search_dialog[open]"
+    assert_no_selector ".dialog-section[aria-label='Task']"
+    assert_selector "#search_dialog[data-open]"
     assert_equal "kite", find("#search_dialog input[name='search_term']").value
 
     page.send_keys(:escape)
     assert_equal "", find("#search_dialog input[name='search_term']").value
-    assert_selector "dialog#search_dialog[open]"
+    assert_selector "#search_dialog[data-open]"
 
     page.send_keys(:escape)
-    assert_no_selector "dialog#search_dialog[open]"
+    assert_no_selector "#search_dialog[data-open]"
+    assert_no_selector "#search_dialog"
 
     find("body").send_keys([ :control, "k" ])
-    assert_selector "dialog#search_dialog[open] input[name='search_term']:focus"
+    assert_selector "#search_dialog[data-open] input[name='search_term']:focus"
     assert_equal "", find("#search_dialog input[name='search_term']").value
   end
 
@@ -159,7 +166,7 @@ class SearchTest < ActionDispatch::SystemTestCase
     visit project_path(workspace)
 
     find("body").send_keys([ :control, "k" ])
-    assert_selector "dialog#search_dialog[open]"
+    assert_selector "#search_dialog[data-open]"
     assert_no_selector "#search_dialog a.search-dialog-item[href='#{favorites_path}']"
 
     input = find("#search_dialog input[name='search_term']")
@@ -173,17 +180,17 @@ class SearchTest < ActionDispatch::SystemTestCase
 
     input.send_keys(:enter)
     assert_current_path project_notes_path(harbor)
-    assert_no_selector "dialog#search_dialog[open]"
+    assert_no_selector "#search_dialog[data-open]"
 
     find("body").send_keys("f")
-    input = find("dialog#search_dialog[open] input[name='search_term']:focus")
+    input = find("#search_dialog[data-open] input[name='search_term']:focus")
     input.send_keys("avorites")
     assert_selector "#search_dialog a.search-dialog-item[href='#{favorites_path}'][aria-selected='true']"
     input.send_keys(:enter)
     assert_current_path favorites_path
 
     find("body").send_keys("s")
-    input = find("dialog#search_dialog[open] input[name='search_term']:focus")
+    input = find("#search_dialog[data-open] input[name='search_term']:focus")
     input.send_keys("ecretvault")
     assert_selector "#search_dialog .search-dialog-empty", text: /No results/
     assert_no_selector "#search_dialog a.search-dialog-item"
