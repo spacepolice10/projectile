@@ -31,6 +31,7 @@
     </div>
 
     <% task = record.task %>
+    <% assignee = task.assignee %>
     <% repeat = task.repeat %>
     <% has_note = task.note.present? %>
     <%= link_to project_task_path(project, record),
@@ -39,8 +40,14 @@
       <p class="task-body">
         <%= task.body.to_plain_text.presence || "Untitled task" %>
       </p>
-      <% if task.deadline || repeat || has_note %>
+      <% if task.deadline || repeat || has_note || assignee %>
         <ul class="task-pill-wrap" role="list">
+          <% if assignee %>
+            <li class="task-pill task-pill--assignee">
+              <span class="project-picker-avatar" aria-hidden="true"><%= avatar assignee, size: 24 %></span>
+              <span><%= assignee.name.presence || "User ##{assignee.id}" %></span>
+            </li>
+          <% end %>
           <% if task.deadline %>
             <% today = Date.current %>
             <% deadline_label = if task.deadline == today

@@ -42,6 +42,12 @@ class Project < ApplicationRecord
     user&.id ? where(id: ProjectMembership.follower.where(user: user).select(:project_id)) : none
   end
 
+  def assignable_members
+    members.where(project_memberships: { role: %i[ contributor creator ] })
+           .includes(:avatar_attachment)
+           .order(:name, :id)
+  end
+
   def membership_of(user)
     return unless persisted? && user&.id
 

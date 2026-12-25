@@ -1,12 +1,13 @@
 class UpcomingController < ApplicationController
   def show
     range = Date.current..(Date.current + 5.days)
-    @records = Current.user.records
+    @records = Record
       .where(recordable_type: "Task", project_id: Project.joined_by(Current.user).select(:id))
       .joins("INNER JOIN tasks ON records.recordable_id = tasks.id")
       .where(tasks: { completed: false, deadline: range })
+      .where("records.user_id = :user_id OR tasks.assignee_id = :user_id", user_id: Current.user.id)
       .order("tasks.deadline ASC", "records.id ASC")
-      .preload(:project, :favorites, user: :avatar_attachment, recordable: :rich_text_body)
+      .preload(:project, :favorites, user: :avatar_attachment, recordable: [ :rich_text_body, { assignee: :avatar_attachment } ])
 
     unless request.format.json?
       records = @records.to_a

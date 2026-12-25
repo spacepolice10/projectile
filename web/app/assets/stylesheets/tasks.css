@@ -323,6 +323,11 @@
     color: var(--color-invert-negative);
   }
 
+  .task-pill--assignee .project-picker-avatar {
+    inline-size: 0.9rem;
+    block-size: 0.9rem;
+  }
+
   .task-checkbox:disabled {
     opacity: 1;
     cursor: default;

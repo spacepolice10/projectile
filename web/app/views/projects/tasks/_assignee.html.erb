@@ -1,0 +1,148 @@
+<%
+  mode = local_assigns.fetch(:mode, :patch)
+  editable = local_assigns.fetch(:editable, true)
+  compact = local_assigns.fetch(:compact, false)
+  members = local_assigns.fetch(:assignable_members, [])
+  current_assignee = task.assignee
+  field_id = local_assigns.fetch(:id) { mode == :patch ? dom_id(record, :assignee_picker) : :assignee_picker }
+  dialog_id = "#{field_id}_dialog"
+  assignee_label = current_assignee ? (current_assignee.name.presence || "User ##{current_assignee.id}") : "Unassigned"
+%>
+
+<% picker_content = capture do %>
+  <% if editable && members.any? %>
+    <div class="<%= class_names("picker-field", "assignee-picker", "picker-field--compact": compact) %>"
+         data-controller="assignee-picker"
+         data-assignee-picker-mode-value="<%= mode %>"
+         data-assignee-picker-selected-id-value="<%= current_assignee&.id.to_s %>">
+      <% if mode == :field %>
+        <%= hidden_field_tag "task[assignee_id]", current_assignee&.id, id: field_id, data: { assignee_picker_target: "input" } %>
+      <% end %>
+
+      <button type="button"
+              class="picker-trigger card"
+              popovertarget="<%= dialog_id %>"
+              aria-haspopup="dialog"
+              aria-expanded="false"
+              aria-label="Assignee"
+              data-assignee-picker-target="trigger">
+        <span class="project-picker-avatar" aria-hidden="true" data-assignee-picker-target="triggerAvatar">
+          <% if current_assignee %>
+            <%= avatar(current_assignee, size: 32) %>
+          <% else %>
+            <%= icon "user" %>
+          <% end %>
+        </span>
+        <span class="<%= class_names("project-picker-name", "picker-trigger-placeholder": current_assignee.nil?) %>"
+              data-assignee-picker-target="triggerName"><%= assignee_label %></span>
+        <span class="picker-trigger-chevron"><%= icon "chevron-down" %></span>
+      </button>
+
+      <dialog id="<%= dialog_id %>"
+              class="dialog card picker-dialog"
+              popover
+              aria-label="Assignee"
+              data-assignee-picker-target="dialog"
+              data-action="toggle->assignee-picker#toggle keydown->assignee-picker#navigate">
+        <% list_content = capture do %>
+          <input type="text"
+                 autocomplete="off"
+                 class="picker--request"
+                 placeholder="Filter people…"
+                 aria-label="Filter assignee"
+                 data-assignee-picker-target="textfield"
+                 data-action="input->assignee-picker#search">
+
+          <ul class="picker--list" role="list" data-assignee-picker-target="list">
+            <li>
+              <% if mode == :patch %>
+                <button type="submit"
+                        name="task[assignee_id]"
+                        value=""
+                        class="picker--item"
+                        aria-pressed="<%= current_assignee.nil? %>"
+                        data-assignee-id=""
+                        data-search-text="unassigned none"
+                        data-action="click->assignee-picker#choosePatch">
+                  <span class="project-picker-avatar" aria-hidden="true"><%= icon "user" %></span>
+                  <span class="project-picker-name">Unassigned</span>
+                  <%= tag.span icon("check"), class: "picker--item-meta project-picker-check", hidden: current_assignee.present?, aria: { hidden: true } %>
+                </button>
+              <% else %>
+                <button type="button"
+                        class="picker--item"
+                        aria-pressed="<%= current_assignee.nil? %>"
+                        data-assignee-id=""
+                        data-search-text="unassigned none"
+                        data-action="click->assignee-picker#select">
+                  <span class="project-picker-avatar" aria-hidden="true"><%= icon "user" %></span>
+                  <span class="project-picker-name">Unassigned</span>
+                  <%= tag.span icon("check"), class: "picker--item-meta project-picker-check", hidden: current_assignee.present?, aria: { hidden: true } %>
+                </button>
+              <% end %>
+            </li>
+
+            <% members.each do |member| %>
+              <% member_name = member.name.presence || "User ##{member.id}" %>
+              <% selected = member.id == current_assignee&.id %>
+              <li>
+                <% if mode == :patch %>
+                  <button type="submit"
+                          name="task[assignee_id]"
+                          value="<%= member.id %>"
+                          class="picker--item"
+                          aria-pressed="<%= selected %>"
+                          data-assignee-id="<%= member.id %>"
+                          data-search-text="<%= member_name.downcase %>"
+                          data-action="click->assignee-picker#choosePatch">
+                    <span class="project-picker-avatar" aria-hidden="true"><%= avatar(member, size: 32) %></span>
+                    <span class="project-picker-name"><%= member_name %></span>
+                    <%= tag.span icon("check"), class: "picker--item-meta project-picker-check", hidden: !selected, aria: { hidden: true } %>
+                  </button>
+                <% else %>
+                  <button type="button"
+                          class="picker--item"
+                          aria-pressed="<%= selected %>"
+                          data-assignee-id="<%= member.id %>"
+                          data-search-text="<%= member_name.downcase %>"
+                          data-action="click->assignee-picker#select">
+                    <span class="project-picker-avatar" aria-hidden="true"><%= avatar(member, size: 32) %></span>
+                    <span class="project-picker-name"><%= member_name %></span>
+                    <%= tag.span icon("check"), class: "picker--item-meta project-picker-check", hidden: !selected, aria: { hidden: true } %>
+                  </button>
+                <% end %>
+              </li>
+            <% end %>
+          </ul>
+
+          <p class="picker--hint" hidden data-assignee-picker-target="hint">
+            No matching people.
+          </p>
+        <% end %>
+
+        <% if mode == :patch %>
+          <%= form_with model: task, url: project_task_path(project, record), method: :patch, class: "picker--form" do %>
+            <%= list_content %>
+          <% end %>
+        <% else %>
+          <div class="picker--form">
+            <%= list_content %>
+          </div>
+        <% end %>
+      </dialog>
+    </div>
+  <% elsif current_assignee %>
+    <div class="picker-trigger picker-trigger--static card" aria-label="Assignee: <%= assignee_label %>">
+      <span class="project-picker-avatar" aria-hidden="true"><%= avatar(current_assignee, size: 32) %></span>
+      <span class="project-picker-name"><%= assignee_label %></span>
+    </div>
+  <% end %>
+<% end %>
+
+<% if mode == :patch %>
+  <%= turbo_frame_tag dom_id(record, :assignee) do %>
+    <%= picker_content %>
+  <% end %>
+<% else %>
+  <%= picker_content %>
+<% end %>

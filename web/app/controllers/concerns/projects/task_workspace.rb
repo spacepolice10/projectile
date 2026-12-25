@@ -25,7 +25,8 @@ module Projects::TaskWorkspace
       @empty_id = "#{@collection_id}-empty"
 
       set_record_page scope
-      ActiveRecord::Associations::Preloader.new(records: @page.records.map(&:recordable), associations: :rich_text_note).call unless request.format.json?
+      associations = request.format.json? ? { assignee: :avatar_attachment } : [ :rich_text_note, { assignee: :avatar_attachment } ]
+      ActiveRecord::Associations::Preloader.new(records: @page.records.map(&:recordable), associations: associations).call
       set_task_sidebar unless request.format.json? || (request.format.turbo_stream? && params[:page].present?)
 
       respond_to do |format|
